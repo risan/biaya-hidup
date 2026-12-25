@@ -6,8 +6,10 @@ export function showSelected(list) {
     return;
   }
 
-  const left = selected.offsetLeft - list.scrollLeft;
-  const right = left + selected.offsetWidth - list.clientWidth;
+  const outer = list.getBoundingClientRect();
+  const inner = selected.getBoundingClientRect();
+  const left = inner.left - outer.left;
+  const right = inner.right - outer.right;
 
   if (left < 0) {
     list.scrollLeft += left;

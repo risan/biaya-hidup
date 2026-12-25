@@ -100,6 +100,17 @@ export function toCsv(days) {
   return `${['date', ...columns].join(',')}\n${lines.join('\n')}\n`;
 }
 
+// Late reports and corrections of the source win, but a price that disappears there stays here.
+export function mergeDays(saved, found) {
+  const days = new Map(saved);
+
+  for (const [day, prices] of found) {
+    days.set(day, { ...days.get(day), ...prices });
+  }
+
+  return days;
+}
+
 async function readDays(path) {
   const text = await readFile(path, 'utf8').catch((error) => {
     if (error.code === 'ENOENT') {
@@ -180,10 +191,9 @@ async function main() {
 
       if (found.size) {
         const path = `${DATA}retail/${food.id}/${start.slice(0, 4)}.csv`;
-        const days = new Map([...(await readDays(path)), ...found]);
 
         await mkdir(dirname(path), { recursive: true });
-        await writeFile(path, toCsv(days));
+        await writeFile(path, toCsv(mergeDays(await readDays(path), found)));
         count += found.size;
         newest = [newest, ...found.keys()].sort().at(-1);
       }

@@ -105,6 +105,39 @@ test('the chart of a food compares the average with a city', async ({ page }) =>
   }).toPass();
 });
 
+test('the chart joins two files by day when one is from an older version of the site', async ({ page }) => {
+  await page.route('**/api/cities/bandung.json', async (route) => {
+    const response = await route.fetch();
+    const file = await response.json();
+
+    // The older file has no prices of the last 100 days, and ends with a price that no other file has.
+    const foods = Object.fromEntries(
+      Object.entries(file.foods).map(([id, prices]) => [id, [...prices.slice(0, -101), 987_650]]),
+    );
+
+    await route.fulfill({ response, json: { dates: file.dates.slice(0, -100), foods } });
+  });
+  await page.goto('/harga/bawang-merah/');
+  await page.getByLabel('Bandingkan dengan').selectOption('bandung');
+  await expect(page.locator('.chart-legend')).toContainText('Bandung');
+
+  const box = await page.locator('.chart-box .u-over').boundingBox();
+  const tip = page.locator('.chart-tip');
+
+  // 100 survey days are about 40% of a year.
+  await page.mouse.move(box.x + box.width * 0.9, box.y + 100);
+  await expect(tip).toContainText(/Bandung\s*–/);
+  await page.mouse.move(box.x + box.width * 0.3, box.y + 100);
+  await expect(tip).toContainText(/Bandung\s*Rp/);
+});
+
+test('the language switch keeps the page', async ({ page }) => {
+  await page.goto('/kota/bandung/');
+  await page.getByTitle('English').click();
+  await expect(page).toHaveURL('/en/kota/bandung/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Food prices in Bandung');
+});
+
 test('a city has the price of each food', async ({ page }) => {
   await page.goto('/kota/bandung/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Harga pangan di Bandung');

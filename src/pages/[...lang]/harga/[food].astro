@@ -7,6 +7,7 @@ import { formatDate, formatPrice } from '../../../lib/format.js';
 import { localePaths, localizeHref } from '../../../lib/i18n.js';
 import { icon } from '../../../lib/icons.js';
 import { chartLabels, cityOptions } from '../../../lib/labels.js';
+import { changeOf } from '../../../lib/prices.js';
 import * as m from '../../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths(foods.map(({ id }) => ({ params: { food: id } })));
@@ -24,7 +25,7 @@ const lowName = name[0].toLowerCase() + name.slice(1);
 const date = formatDate(DATA_DATE, locale);
 const reported = cities.filter(({ code }) => raw.get(code).at(-1) !== null).length;
 // On a day when few cities report, the official average can be far from ours.
-const isOfficialOff = official.at(-1) !== null && Math.abs(official.at(-1) / price - 1) > 0.01;
+const isOfficialOff = Math.abs(changeOf(official.at(-1), price) ?? 0) > 0.01;
 const cityHref = (city) => localizeHref(`/kota/${city.slug}/`, locale);
 ---
 
@@ -43,13 +44,15 @@ const cityHref = (city) => localizeHref(`/kota/${city.slug}/`, locale);
     <div><dt>{m.fact_week()}</dt><dd><Change value={changes.week} /></dd></div>
     <div><dt>{m.fact_month()}</dt><dd><Change value={changes.month} /></dd></div>
     <div><dt>{m.fact_year()}</dt><dd><Change value={changes.year} /></dd></div>
-    <div><dt>{m.fact_lowest()}</dt><dd>{formatPrice(rows[0].price, locale)} <a href={cityHref(rows[0].city)}>{rows[0].city.name}</a></dd></div>
-    <div><dt>{m.fact_highest()}</dt><dd>{formatPrice(rows.at(-1).price, locale)} <a href={cityHref(rows.at(-1).city)}>{rows.at(-1).city.name}</a></dd></div>
+    {rows.length > 0 && <div><dt>{m.fact_lowest()}</dt><dd>{formatPrice(rows[0].price, locale)} <a href={cityHref(rows[0].city)}>{rows[0].city.name}</a></dd></div>}
+    {rows.length > 0 && <div><dt>{m.fact_highest()}</dt><dd>{formatPrice(rows.at(-1).price, locale)} <a href={cityHref(rows.at(-1).city)}>{rows.at(-1).city.name}</a></dd></div>}
   </dl>
   {isOfficialOff && <p class="muted small">{m.official_note({ official: formatPrice(official.at(-1), locale), count: reported, total: rows.length })}</p>}
 
   <h2>{m.history_title()}</h2>
   <PriceChart client:load foods={[{ id: food.id, name }]} food={food.id} cities={cityOptions()} labels={chartLabels(locale)} />
+
+  {!rows.length && <p class="notice">{m.no_prices()}</p>}
 
   <h2>{m.by_city_title()}</h2>
   <p class="muted small">{m.by_city_note()}</p>
@@ -72,7 +75,7 @@ const cityHref = (city) => localizeHref(`/kota/${city.slug}/`, locale);
             <td><a href={cityHref(row.city)}>{row.city.name}</a></td>
             <td>{row.city.province}</td>
             <td class="num"><strong>{formatPrice(row.price, locale)}</strong></td>
-            <td class="num"><Change value={row.price / price - 1} /></td>
+            <td class="num"><Change value={changeOf(row.price, price)} /></td>
             <td class="num"><Change value={row.changes.month} /></td>
             <td class="num"><Change value={row.changes.year} /></td>
             <td class="num muted">{formatDate(row.date, locale)}</td>

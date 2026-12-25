@@ -28,6 +28,15 @@ const hasFailed = ref(false);
 const rangeOptions = Object.keys(RANGES).map((value) => ({ value, label: props.labels.ranges[value] }));
 const provinces = [...Map.groupBy(props.cities, ({ province }) => province)];
 const cityName = computed(() => props.cities.find(({ slug }) => slug === city.value)?.name);
+
+// One of two files can be older, from a cache, so the days can differ.
+function pricesOn(days, file) {
+  const prices = fillForward(file.foods[food.value], file.dates);
+  const byDay = new Map(file.dates.map((day, index) => [day, prices[index]]));
+
+  return days.map((day) => byDay.get(day) ?? null);
+}
+
 const lines = computed(() => {
   const names = ['indonesia', city.value].filter(Boolean);
 
@@ -43,10 +52,7 @@ const lines = computed(() => {
     times.findIndex((time) => time >= from),
   );
 
-  return [
-    times.slice(first),
-    ...names.map((name) => fillForward(files.value[name].foods[food.value], dates).slice(first)),
-  ];
+  return [times.slice(first), ...names.map((name) => pricesOn(dates, files.value[name]).slice(first))];
 });
 let chart = null;
 let Plot = null;
@@ -54,7 +60,8 @@ let observer = null;
 let tipTimer = null;
 
 async function load() {
-  const missing = ['indonesia', city.value].filter((name) => name && !files.value[name]);
+  const wanted = city.value;
+  const missing = ['indonesia', wanted].filter((name) => name && !files.value[name]);
 
   hasFailed.value = false;
 
@@ -74,7 +81,8 @@ async function load() {
     files.value = { ...files.value, ...Object.fromEntries(loaded) };
   } catch (error) {
     console.warn(error);
-    hasFailed.value = true;
+    // The reader can have chosen another city in the meantime.
+    hasFailed.value = wanted === city.value;
   }
 }
 
@@ -120,6 +128,7 @@ function followTouch(event) {
 }
 
 function draw() {
+  clearTimeout(tipTimer);
   chart?.destroy();
   chart = null;
   tip.value = null;

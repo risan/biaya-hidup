@@ -27,7 +27,7 @@ export function fillForward(prices, dates) {
 
 // Leaves out typing errors of the source: a price far from both the one before and the one after it. A price that stays
 // high or low is real: chili can become three times as expensive in a week. The newest price has nothing after it, so
-// a big jump waits one survey for its proof.
+// a big jump waits one survey for its proof, also when the price is the same then.
 export function withoutMistakes(prices) {
   const runs = [];
 
@@ -47,7 +47,7 @@ export function withoutMistakes(prices) {
     // The first price has nothing before it, so the two after it count.
     const others = last ? [last, next ?? last] : [next, runs[index + 2]?.price];
     const isMistake =
-      days.length <= MAX_MISTAKE_DAYS &&
+      days.length <= (next ? MAX_MISTAKE_DAYS : 1) &&
       (others.every((other) => price > other * FAR) || others.every((other) => price * FAR < other));
 
     if (isMistake) {

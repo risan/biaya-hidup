@@ -131,5 +131,6 @@
   "not_found_text": "Alamat ini tidak ada. Coba dari halaman utama.",
   "back_home": "Ke halaman utama",
   "limit_oil": "Bank Indonesia menulis minyak goreng per kg di tabel harganya, tetapi per liter di penjelasannya. Kami mengikuti tabelnya.",
-  "method_mistakes": "Kami melewatkan salah ketik: harga yang tiba-tiba lebih dari 2,5 kali (atau kurang dari 0,4 kali) harga sebelumnya dan sesudahnya. Lonjakan besar pada hari terbaru baru muncul setelah survei berikutnya. Berkas CSV tetap berisi semua angka asli."
+  "method_mistakes": "Kami melewatkan salah ketik: harga yang tiba-tiba lebih dari 2,5 kali (atau kurang dari 0,4 kali) harga sebelumnya dan sesudahnya. Lonjakan besar pada hari terbaru baru muncul setelah survei berikutnya. Berkas CSV tetap berisi semua angka asli.",
+  "no_prices": "Tidak ada harga dalam 14 hari terakhir."
 }

@@ -8,6 +8,7 @@ import { formatDate, formatPrice } from '../../../lib/format.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
 import { icon } from '../../../lib/icons.js';
 import { chartLabels, cityOptions, foodOptions } from '../../../lib/labels.js';
+import { changeOf } from '../../../lib/prices.js';
 import * as m from '../../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths(cities.map(({ slug }) => ({ params: { city: slug } })));
@@ -26,6 +27,8 @@ const rows = foodOptions(locale)
     return { food, ...summarize(prices), average: national.at(-1), trend: prices.slice(-TREND_DAYS), date: lastDate(raw.get(code)) };
   })
   .filter((row) => row.price !== null);
+// The chart also has the foods that the survey here stopped.
+const chartFoods = foodOptions(locale).filter(({ id }) => foodSeries(id).raw.get(code).some((price) => price !== null));
 ---
 
 <Base title={m.city_title({ name })} description={m.city_description({ name, province, date })} section="cities">
@@ -54,7 +57,7 @@ const rows = foodOptions(locale)
           <tr>
             <td><a href={localizeHref(`/harga/${row.food.id}/`, locale)}>{row.food.name}</a></td>
             <td class="num"><strong>{formatPrice(row.price, locale)}</strong></td>
-            <td class="num"><Change value={row.price / row.average - 1} /></td>
+            <td class="num"><Change value={changeOf(row.price, row.average)} /></td>
             <td class="num"><Change value={row.changes.week} /></td>
             <td class="num"><Change value={row.changes.month} /></td>
             <td class="num"><Change value={row.changes.year} /></td>
@@ -66,11 +69,13 @@ const rows = foodOptions(locale)
     </table>
   </div>
 
+  {!rows.length && <p class="notice">{m.no_prices()}</p>}
+
   <h2>{m.history_title()}</h2>
   <PriceChart
     client:load
-    foods={rows.map(({ food }) => ({ id: food.id, name: food.name }))}
-    food={rows[0].food.id}
+    foods={chartFoods}
+    food={chartFoods[0].id}
     cities={cityOptions().filter((option) => option.slug === slug)}
     city={slug}
     labels={chartLabels(locale)}

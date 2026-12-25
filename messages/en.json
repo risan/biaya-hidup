@@ -131,5 +131,6 @@
   "not_found_text": "This address does not exist. Try the home page.",
   "back_home": "To the home page",
   "limit_oil": "Bank Indonesia lists cooking oil per kg in its price table, but per litre in its explanation. We follow the table.",
-  "method_mistakes": "We leave out typing errors: a price that is suddenly more than 2.5 times (or less than 0.4 times) the prices before and after it. A big jump on the newest day appears only after the next survey. The CSV files keep all original numbers."
+  "method_mistakes": "We leave out typing errors: a price that is suddenly more than 2.5 times (or less than 0.4 times) the prices before and after it. A big jump on the newest day appears only after the next survey. The CSV files keep all original numbers.",
+  "no_prices": "No prices in the last 14 days."
 }

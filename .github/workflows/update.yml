@@ -39,4 +39,6 @@ jobs:
             exit 0
           fi
           git commit -m "Update data $(TZ=Asia/Jakarta date +%Y-%m-%d)"
+          # A pull request can have been merged in the meantime.
+          git pull --rebase
           git push

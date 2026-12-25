@@ -20,6 +20,8 @@ test('a price that jumps and comes straight back is a typing error', () => {
 test('a price that stays high is real', () => {
   assert.deepEqual(withoutMistakes([28, 29, 137, 142, 150]), [28, 29, 137, 142, 150]);
   assert.deepEqual(withoutMistakes([60, 94, 197, 120, 74]), [60, 94, 197, 120, 74]);
+  assert.deepEqual(withoutMistakes([100, 300, null, 300]), [100, 300, null, 300]);
+  assert.deepEqual(withoutMistakes([100, ...Array(11).fill(300), 100, 101]), [100, ...Array(11).fill(300), 100, 101]);
   assert.deepEqual(withoutMistakes([100, ...Array(11).fill(300)]), [100, ...Array(11).fill(300)]);
   assert.deepEqual(withoutMistakes([null, 100]), [null, 100]);
 });

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readTable, splitRange, toCsv } from './pihps.js';
+import { mergeDays, readTable, splitRange, toCsv } from './pihps.js';
 
 const codes = new Map([
   ['Aceh|Kota Banda Aceh', '11.71'],
@@ -42,6 +42,22 @@ test('an unknown city or a strange price stops the update', () => {
 
   assert.throws(read('Kota Baru', '15,000'), /Unknown city Kota Baru in Aceh/);
   assert.throws(read('Kota Banda Aceh', '15.000,00'), /Unexpected price/);
+});
+
+test('a new download adds and corrects prices, and removes none', () => {
+  const saved = new Map([
+    ['2026-12-22', { official: 100, 11.71: 100 }],
+    ['2026-12-23', { official: 100, 11.71: 100, 36.73: 100 }],
+  ]);
+  const found = new Map([
+    ['2026-12-23', { official: 110, 11.71: 120 }],
+    ['2026-12-24', { 36.73: 130 }],
+  ]);
+
+  assert.equal(
+    toCsv(mergeDays(saved, found)),
+    'date,official,11.71,36.73\n2026-12-22,100,100,\n2026-12-23,110,120,100\n2026-12-24,,,130\n',
+  );
 });
 
 test('a long range is split, and each part stays in one year', () => {
