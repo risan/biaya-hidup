@@ -43,7 +43,7 @@ The price data of the WFP and the World Bank for Indonesia uses the same survey,
   reports looks like a change of the price. On the evening of 24 December 2026, only 26 of 100 cities had reported green
   bird's eye chili. The official average was 25% lower, but the price in those 26 cities fell by only 0.8%.
 - **Typing errors:** we leave out a price that is more than 2.5 times, or less than 0.4 times, both the price before and
-  the price after it. That is about 1 in 40,000 prices. Real jumps last longer and stay. A big jump on the newest day
+  the price after it. That is about 1 in 35,000 prices. Real jumps last longer and stay. A big jump on the newest day
   waits for the next survey. The CSV files keep every original number; the JSON files leave these errors out.
 - **Unit:** the price table of the source says kg for cooking oil, but its explanation says litre. We follow the table.
 - **History:** the survey grew from about 80 to 110 cities. Going back from today, the average only follows the change in
