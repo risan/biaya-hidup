@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { parseCsv } from './csv.js';
-import { changeOf, fillForward, indexBefore, linkedAverage, PERIODS } from './prices.js';
+import { changeOf, fillForward, indexBefore, linkedAverage, PERIODS, withoutMistakes } from './prices.js';
 
 export const DATA_DIR = path.resolve('data');
 // The column of the official average.
@@ -58,10 +58,17 @@ export const DATA_DATE = dates.at(-1);
 function readFood(id) {
   const byDate = new Map(rowsByFood.get(id).map((row) => [row.date, row]));
   const column = (name) => dates.map((date) => Number(byDate.get(date)?.[name]) || null);
-  const raw = new Map(cities.map(({ code }) => [code, column(code)]));
+  const original = new Map(cities.map(({ code }) => [code, column(code)]));
+  const raw = new Map([...original].map(([code, prices]) => [code, withoutMistakes(prices)]));
   const filled = new Map([...raw].map(([code, prices]) => [code, fillForward(prices, dates)]));
 
-  return { raw, filled, official: column(OFFICIAL), national: linkedAverage([...filled.values()], sourceProvinces) };
+  return {
+    original,
+    raw,
+    filled,
+    official: column(OFFICIAL),
+    national: linkedAverage([...filled.values()], sourceProvinces),
+  };
 }
 
 const seriesByFood = new Map(foods.map(({ id }) => [id, readFood(id)]));

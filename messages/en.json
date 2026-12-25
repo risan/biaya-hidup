@@ -121,7 +121,7 @@
   "trust_title": "Can you trust these numbers?",
   "trust_single": "All prices here come from one institution. We have not yet compared them with a source that is truly separate.",
   "trust_others": "The price data of the WFP (UN) and the World Bank is open and widely used, but for Indonesia the WFP uses the numbers of Bank Indonesia and BPS. So that data is not a separate check.",
-  "trust_change": "We do not change the prices of the cities. The downloads have the original numbers of the source, so anyone can check them.",
+  "trust_change": "We do not change the prices of the cities. The CSV files have the original numbers of the source, so anyone can check them.",
   "limits_title": "Keep in mind",
   "limit_cities": "Only {count} cities and regencies have prices. The color of a province on the map is the average of its surveyed cities.",
   "limit_market": "Prices in small shops, supermarkets and online shops can differ.",
@@ -130,5 +130,6 @@
   "not_found_title": "Page not found",
   "not_found_text": "This address does not exist. Try the home page.",
   "back_home": "To the home page",
-  "limit_oil": "Bank Indonesia lists cooking oil per kg in its price table, but per litre in its explanation. We follow the table."
+  "limit_oil": "Bank Indonesia lists cooking oil per kg in its price table, but per litre in its explanation. We follow the table.",
+  "method_mistakes": "We leave out typing errors: a price that is suddenly more than 2.5 times (or less than 0.4 times) the prices before and after it. A big jump on the newest day appears only after the next survey. The CSV files keep all original numbers."
 }

@@ -13,6 +13,8 @@ const PAUSE = 1000;
 // The official average of all cities, which can jump when only a few cities report.
 const NATIONAL = 'official';
 const TRADITIONAL_MARKETS = 1;
+// A province and a city of the end of 2021.
+const TEST_ROW = 'Dum';
 
 const isoDay = (time) => new Date(time).toISOString().slice(0, 10);
 const cityKey = (province, name) => `${province}|${name}`;
@@ -38,18 +40,12 @@ function price(text, place) {
     return null;
   }
 
-  const value = /^\d{1,3}(,\d{3})*$/.test(text) ? Number(text.replaceAll(',', '')) : NaN;
-
-  // The server sends 0 for a city without a price.
-  if (value === 0) {
-    return null;
-  }
-
-  if (!(value >= 500 && value <= 1_000_000)) {
+  if (!/^\d{1,3}(,\d{3})*$/.test(text)) {
     throw new Error(`Unexpected price ${text} for ${place}`);
   }
 
-  return value;
+  // The server sends 0 for a city without a price. Wrong prices stay as they are; the site leaves them out.
+  return Number(text.replaceAll(',', '')) || null;
 }
 
 // Returns day -> column -> price. `codes` has the region code of each city, by cityKey.
@@ -60,6 +56,10 @@ export function readTable(rows, codes) {
   for (const row of rows) {
     const name = row.name.trim();
     let column;
+
+    if (name === TEST_ROW) {
+      continue;
+    }
 
     if (row.level === 0) {
       column = NATIONAL;

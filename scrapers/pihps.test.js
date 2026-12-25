@@ -23,12 +23,25 @@ test('a table becomes prices by day and region code', () => {
   assert.equal(toCsv(days), 'date,official,11.71,36.73\n2026-12-23,15150,15200,\n2026-12-24,15100,,15100\n');
 });
 
+test('a test row of the source is left out, and a wrong price stays', () => {
+  const days = readTable(
+    [
+      row(1, 'Dum', { '08/06/2021': '9,000' }),
+      row(2, 'Dum', { '08/06/2021': '9,000' }),
+      row(1, 'Aceh', {}),
+      row(2, 'Kota Banda Aceh', { '08/06/2021': '100' }),
+    ],
+    codes,
+  );
+
+  assert.equal(toCsv(days), 'date,11.71\n2021-06-08,100\n');
+});
+
 test('an unknown city or a strange price stops the update', () => {
   const read = (name, price) => () => readTable([row(1, 'Aceh', {}), row(2, name, { '23/12/2026': price })], codes);
 
   assert.throws(read('Kota Baru', '15,000'), /Unknown city Kota Baru in Aceh/);
   assert.throws(read('Kota Banda Aceh', '15.000,00'), /Unexpected price/);
-  assert.throws(read('Kota Banda Aceh', '15'), /Unexpected price/);
 });
 
 test('a long range is split, and each part stays in one year', () => {

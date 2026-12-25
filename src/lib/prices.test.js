@@ -1,12 +1,27 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { average, changeOf, fillForward, indexBefore, linkedAverage, priceSteps } from './prices.js';
+import { average, changeOf, fillForward, indexBefore, linkedAverage, priceSteps, withoutMistakes } from './prices.js';
 
 test('a city keeps its last price for two weeks', () => {
   const dates = ['2026-12-01', '2026-12-02', '2026-12-15', '2026-12-16', '2026-12-17'];
 
   assert.deepEqual(fillForward([null, null, null, null, 7], dates), [null, null, null, null, 7]);
   assert.deepEqual(fillForward([5, null, null, null, 7], dates), [5, 5, 5, null, 7]);
+});
+
+test('a price that jumps and comes straight back is a typing error', () => {
+  assert.deepEqual(withoutMistakes([100, 101, 300, 300, 102]), [100, 101, null, null, 102]);
+  assert.deepEqual(withoutMistakes([100, null, 10, 105]), [100, null, null, 105]);
+  // At the start, and on the newest day.
+  assert.deepEqual(withoutMistakes([4, 100, 101]), [null, 100, 101]);
+  assert.deepEqual(withoutMistakes([100, 300]), [100, null]);
+});
+
+test('a price that stays high is real', () => {
+  assert.deepEqual(withoutMistakes([28, 29, 137, 142, 150]), [28, 29, 137, 142, 150]);
+  assert.deepEqual(withoutMistakes([60, 94, 197, 120, 74]), [60, 94, 197, 120, 74]);
+  assert.deepEqual(withoutMistakes([100, ...Array(11).fill(300)]), [100, ...Array(11).fill(300)]);
+  assert.deepEqual(withoutMistakes([null, 100]), [null, 100]);
 });
 
 test('each province counts once, and unknown prices do not count', () => {

@@ -121,7 +121,7 @@
   "trust_title": "Apakah angka ini dapat dipercaya?",
   "trust_single": "Semua harga di sini berasal dari satu lembaga. Kami belum membandingkannya dengan sumber yang benar-benar terpisah.",
   "trust_others": "Data harga dari WFP (PBB) dan Bank Dunia terbuka dan banyak dipakai, tetapi untuk Indonesia WFP memakai angka Bank Indonesia dan BPS. Jadi data itu bukan pembanding yang terpisah.",
-  "trust_change": "Kami tidak mengubah harga kota. Berkas unduhan berisi angka asli dari sumbernya, jadi siapa pun dapat memeriksanya.",
+  "trust_change": "Kami tidak mengubah harga kota. Berkas CSV berisi angka asli dari sumbernya, jadi siapa pun dapat memeriksanya.",
   "limits_title": "Yang perlu diingat",
   "limit_cities": "Hanya {count} kota dan kabupaten yang punya harga. Warna provinsi di peta adalah rata-rata kota yang disurvei di provinsi itu.",
   "limit_market": "Harga di warung, swalayan, dan toko online bisa berbeda.",
@@ -130,5 +130,6 @@
   "not_found_title": "Halaman tidak ditemukan",
   "not_found_text": "Alamat ini tidak ada. Coba dari halaman utama.",
   "back_home": "Ke halaman utama",
-  "limit_oil": "Bank Indonesia menulis minyak goreng per kg di tabel harganya, tetapi per liter di penjelasannya. Kami mengikuti tabelnya."
+  "limit_oil": "Bank Indonesia menulis minyak goreng per kg di tabel harganya, tetapi per liter di penjelasannya. Kami mengikuti tabelnya.",
+  "method_mistakes": "Kami melewatkan salah ketik: harga yang tiba-tiba lebih dari 2,5 kali (atau kurang dari 0,4 kali) harga sebelumnya dan sesudahnya. Lonjakan besar pada hari terbaru baru muncul setelah survei berikutnya. Berkas CSV tetap berisi semua angka asli."
 }

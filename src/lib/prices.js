@@ -6,6 +6,10 @@ const MAX_AGE = 14;
 // The days that a change looks back. A day means the survey day before.
 export const PERIODS = { day: 0, week: 7, month: 30, year: 365 };
 
+// Many mistakes are the sum of three markets, and some stay for a week.
+const FAR = 2.5;
+const MAX_MISTAKE_DAYS = 10;
+
 const age = (from, to) => (Date.parse(to) - Date.parse(from)) / DAY;
 
 // Gives each day without a price the last one before it: [100, null, 120] is [100, 100, 120].
@@ -19,6 +23,43 @@ export function fillForward(prices, dates) {
 
     return last >= 0 && age(dates[last], dates[index]) <= MAX_AGE ? prices[last] : null;
   });
+}
+
+// Leaves out typing errors of the source: a price far from both the one before and the one after it. A price that stays
+// high or low is real: chili can become three times as expensive in a week. The newest price has nothing after it, so
+// a big jump waits one survey for its proof.
+export function withoutMistakes(prices) {
+  const runs = [];
+
+  prices.forEach((price, index) => {
+    if (price !== null && price === runs.at(-1)?.price) {
+      runs.at(-1).days.push(index);
+    } else if (price !== null) {
+      runs.push({ price, days: [index] });
+    }
+  });
+
+  const result = [...prices];
+  let last;
+
+  runs.forEach(({ price, days }, index) => {
+    const next = runs[index + 1]?.price;
+    // The first price has nothing before it, so the two after it count.
+    const others = last ? [last, next ?? last] : [next, runs[index + 2]?.price];
+    const isMistake =
+      days.length <= MAX_MISTAKE_DAYS &&
+      (others.every((other) => price > other * FAR) || others.every((other) => price * FAR < other));
+
+    if (isMistake) {
+      for (const day of days) {
+        result[day] = null;
+      }
+    } else {
+      last = price;
+    }
+  });
+
+  return result;
 }
 
 const mean = (prices) => prices.reduce((total, price) => total + price, 0) / prices.length;

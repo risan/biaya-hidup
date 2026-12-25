@@ -9,14 +9,14 @@ const csvs = new Map();
 // One row for each day, one column for each city, with the prices as the source has them.
 export function foodCsv(id) {
   if (!csvs.has(id)) {
-    const { raw, official, national } = foodSeries(id);
-    const known = cities.filter(({ code }) => raw.get(code).some((price) => price !== null));
+    const { original, official, national } = foodSeries(id);
+    const known = cities.filter(({ code }) => original.get(code).some((price) => price !== null));
     const rows = dates
       .map((date, index) => [
         date,
         national[index] === null ? null : Math.round(national[index]),
         official[index],
-        ...known.map(({ code }) => raw.get(code)[index]),
+        ...known.map(({ code }) => original.get(code)[index]),
       ])
       .filter((row) => row.slice(3).some((price) => price !== null));
 
