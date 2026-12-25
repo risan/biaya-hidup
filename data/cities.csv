@@ -1,0 +1,111 @@
+code,name,region,province_code,source_province,source_name,lat,lng
+11.05,Meulaboh,Kabupaten Aceh Barat,11,Aceh,Kota Meulaboh,4.3218,96.09648
+11.71,Banda Aceh,Kota Banda Aceh,11,Aceh,Kota Banda Aceh,5.54964,95.32245
+11.73,Lhokseumawe,Kota Lhokseumawe,11,Aceh,Kota Lhokseumawe,5.17037,97.13078
+12.71,Medan,Kota Medan,12,Sumatera Utara,Kota Medan,3.58428,98.68472
+12.72,Pematangsiantar,Kota Pematangsiantar,12,Sumatera Utara,Kota Pematang Siantar,2.95749,99.0656
+12.73,Sibolga,Kota Sibolga,12,Sumatera Utara,Kota Sibolga,1.73619,98.78789
+12.77,Padangsidimpuan,Kota Padangsidimpuan,12,Sumatera Utara,Kota Padang Sidempuan,1.39004,99.28035
+12.78,Gunungsitoli,Kota Gunungsitoli,12,Sumatera Utara,Kota Gunung Sitoli,1.25779,97.60465
+13.71,Padang,Kota Padang,13,Sumatera Barat,Kota Padang,-0.9426,100.38257
+13.75,Bukittinggi,Kota Bukittinggi,13,Sumatera Barat,Kota Bukittinggi,-0.30386,100.37733
+14.04,Tembilahan,Kabupaten Indragiri Hilir,14,Riau,Kota Tembilahan,-0.29487,103.27267
+14.71,Pekanbaru,Kota Pekanbaru,14,Riau,Kota Pekanbaru,0.5225,101.44235
+14.72,Dumai,Kota Dumai,14,Riau,Kota Dumai,1.66863,101.41519
+15.08,Kab. Bungo,Kabupaten Bungo,15,Jambi,Kab. Bungo,-1.52151,101.9563
+15.71,Jambi,Kota Jambi,15,Jambi,Kota Jambi,-1.60642,103.61413
+16.71,Palembang,Kota Palembang,16,Sumatera Selatan,Kota Palembang,-2.98389,104.76067
+16.73,Lubuk Linggau,Kota Lubuk Linggau,16,Sumatera Selatan,Kota Lubuk Linggau,-3.28452,102.87
+17.71,Bengkulu,Kota Bengkulu,17,Bengkulu,Kota Bengkulu,-3.79671,102.2783
+18.71,Bandar Lampung,Kota Bandar Lampung,18,Lampung,Kota Bandar Lampung,-5.41003,105.26154
+18.72,Metro,Kota Metro,18,Lampung,Kota Metro,-5.12247,105.30455
+19.02,Tanjung Pandan,Kabupaten Belitung,19,Kepulauan Bangka Belitung,Kota Tanjung Pandan,-2.7516,107.66098
+19.71,Pangkal Pinang,Kota Pangkal Pinang,19,Kepulauan Bangka Belitung,Kota Pangkal Pinang,-2.12692,106.11302
+21.71,Batam,Kota Batam,21,Kepulauan Riau,Kota Batam,1.06556,103.98607
+21.72,Tanjung Pinang,Kota Tanjung Pinang,21,Kepulauan Riau,Kota Tanjung Pinang,0.91639,104.45852
+31.71,Jakarta Pusat,Kota Administrasi Jakarta Pusat,31,DKI Jakarta,Kota Jakarta Pusat,-6.18326,106.84036
+32.06,Kab. Tasikmalaya,Kabupaten Tasikmalaya,32,Jawa Barat,Kab. Tasikmalaya,-7.40025,108.14383
+32.09,Kab. Cirebon,Kabupaten Cirebon,32,Jawa Barat,Kab. Cirebon,-6.75525,108.51751
+32.71,Bogor,Kota Bogor,32,Jawa Barat,Kota Bogor,-6.58655,106.79852
+32.72,Sukabumi,Kota Sukabumi,32,Jawa Barat,Kota Sukabumi,-6.93569,106.92288
+32.73,Bandung,Kota Bandung,32,Jawa Barat,Kota Bandung,-6.92784,107.62084
+32.74,Cirebon,Kota Cirebon,32,Jawa Barat,Kota Cirebon,-6.72775,108.56231
+32.75,Bekasi,Kota Bekasi,32,Jawa Barat,Kota Bekasi,-6.26438,106.96928
+32.76,Depok,Kota Depok,32,Jawa Barat,Kota Depok,-6.3945,106.81125
+32.78,Tasikmalaya,Kota Tasikmalaya,32,Jawa Barat,Kota Tasikmalaya,-7.33713,108.21193
+33.01,Kab. Cilacap,Kabupaten Cilacap,33,Jawa Tengah,Kab. Cilacap,-7.57706,108.9147
+33.02,Kab. Banyumas,Kabupaten Banyumas,33,Jawa Tengah,Kab. Banyumas,-7.43931,109.22628
+33.09,Kab. Boyolali,Kabupaten Boyolali,33,Jawa Tengah,Kab. Boyolali,-7.47136,110.66961
+33.10,Kab. Klaten,Kabupaten Klaten,33,Jawa Tengah,Kab. Klaten,-7.68577,110.63042
+33.11,Kab. Sukoharjo,Kabupaten Sukoharjo,33,Jawa Tengah,Kab. Sukoharjo,-7.65344,110.80538
+33.12,Kab. Wonogiri,Kabupaten Wonogiri,33,Jawa Tengah,Kab. Wonogiri,-7.8826,111.01812
+33.13,Kab. Karanganyar,Kabupaten Karanganyar,33,Jawa Tengah,Kab. Karanganyar,-7.59303,111.00124
+33.14,Kab. Sragen,Kabupaten Sragen,33,Jawa Tengah,Kab. Sragen,-7.40348,110.95344
+33.19,Kab. Kudus,Kabupaten Kudus,33,Jawa Tengah,Kab. Kudus,-6.80153,110.85079
+33.72,Surakarta,Kota Surakarta,33,Jawa Tengah,Kota Surakarta (Solo),-7.56934,110.82458
+33.74,Semarang,Kota Semarang,33,Jawa Tengah,Kota Semarang,-6.99278,110.41761
+33.76,Tegal,Kota Tegal,33,Jawa Tengah,Kota Tegal,-6.87735,109.12154
+34.71,Yogyakarta,Kota Yogyakarta,34,DI Yogyakarta,Kota Yogyakarta,-7.79943,110.37365
+35.09,Kab. Jember,Kabupaten Jember,35,Jawa Timur,Kab. Jember,-8.19147,113.65007
+35.10,Kab. Banyuwangi,Kabupaten Banyuwangi,35,Jawa Timur,Kab. Banyuwangi,-8.2997,114.27814
+35.29,Kab. Sumenep,Kabupaten Sumenep,35,Jawa Timur,Kab. Sumenep,-7.00582,113.86422
+35.71,Kediri,Kota Kediri,35,Jawa Timur,Kota Kediri,-7.82574,112.01611
+35.72,Blitar,Kota Blitar,35,Jawa Timur,Kota Blitar,-8.10181,112.16588
+35.73,Malang,Kota Malang,35,Jawa Timur,Kota Malang,-7.97283,112.63473
+35.74,Probolinggo,Kota Probolinggo,35,Jawa Timur,Kota Probolinggo,-7.77924,113.21295
+35.77,Madiun,Kota Madiun,35,Jawa Timur,Kota Madiun,-7.62791,111.52471
+35.78,Surabaya,Kota Surabaya,35,Jawa Timur,Kota Surabaya,-7.27193,112.73697
+36.71,Tangerang,Kota Tangerang,36,Banten,Kota Tangerang,-6.19008,106.65707
+36.72,Cilegon,Kota Cilegon,36,Banten,Kota Cilegon,-6.01369,106.03527
+36.73,Serang,Kota Serang,36,Banten,Kota Serang,-6.13832,106.17337
+51.02,Kab. Tabanan,Kabupaten Tabanan,51,Bali,Kab. Tabanan,-8.48558,115.11207
+51.03,Kab. Badung,Kabupaten Badung,51,Bali,Kab. Badung,-8.57471,115.19322
+51.08,Singaraja,Kabupaten Buleleng,51,Bali,Kota Singaraja,-8.18151,115.08191
+51.71,Denpasar,Kota Denpasar,51,Bali,Kota Denpasar,-8.65521,115.22093
+52.03,Kab. Lombok Timur,Kabupaten Lombok Timur,52,Nusa Tenggara Barat,Kab. Lombok Timur,-8.63005,116.50309
+52.04,Kab. Sumbawa,Kabupaten Sumbawa,52,Nusa Tenggara Barat,Kab. Sumbawa,-8.58282,117.45732
+52.71,Mataram,Kota Mataram,52,Nusa Tenggara Barat,Kota Mataram,-8.59118,116.11139
+52.72,Bima,Kota Bima,52,Nusa Tenggara Barat,Kota Bima,-8.46531,118.748
+53.07,Maumere,Kabupaten Sikka,53,Nusa Tenggara Timur,Kota Maumere,-8.67444,122.21646
+53.11,Kab. Sumba Timur,Kabupaten Sumba Timur,53,Nusa Tenggara Timur,Kab. Sumba Timur,-9.89388,120.27904
+53.71,Kupang,Kota Kupang,53,Nusa Tenggara Timur,Kota Kupang,-10.1739,123.59383
+61.05,Kab. Sintang,Kabupaten Sintang,61,Kalimantan Barat,Kab. Sintang,-0.00837,111.59463
+61.71,Pontianak,Kota Pontianak,61,Kalimantan Barat,Kota Pontianak,-0.03219,109.33391
+61.72,Singkawang,Kota Singkawang,61,Kalimantan Barat,Kota Singkawang,0.91077,109.01327
+62.02,Sampit,Kabupaten Kotawaringin Timur,62,Kalimantan Tengah,Kota Sampit,-2.15126,112.77555
+62.71,Palangkaraya,Kota Palangkaraya,62,Kalimantan Tengah,Kota Palangkaraya,-2.12479,113.8563
+63.02,Kab. Kotabaru,Kabupaten Kotabaru,63,Kalimantan Selatan,Kab. Kotabaru,-3.12434,116.20516
+63.09,Tanjung,Kabupaten Tabalong,63,Kalimantan Selatan,Kota Tanjung,-2.15923,115.40393
+63.71,Banjarmasin,Kota Banjarmasin,63,Kalimantan Selatan,Kota Banjarmasin,-3.32391,114.59224
+64.71,Balikpapan,Kota Balikpapan,64,Kalimantan Timur,Kota Balikpapan,-1.23462,116.84872
+64.72,Samarinda,Kota Samarinda,64,Kalimantan Timur,Kota Samarinda,-0.503,117.15167
+64.74,Bontang,Kota Bontang,64,Kalimantan Timur,Kota Bontang,0.13177,117.48996
+65.01,Kab. Bulungan,Kabupaten Bulungan,65,Kalimantan Utara,Kab. Bulungan,2.84941,117.18531
+65.03,Kab. Nunukan,Kabupaten Nunukan,65,Kalimantan Utara,Kab. Nunukan,3.9246,116.44543
+65.71,Tarakan,Kota Tarakan,65,Kalimantan Utara,Kota Tarakan,3.30761,117.58835
+71.71,Manado,Kota Manado,71,Sulawesi Utara,Kota Manado,1.4872,124.84495
+71.74,Kotamobagu,Kota Kotamobagu,71,Sulawesi Utara,Kota Kotamobagu,0.73018,124.3129
+72.01,Kab. Banggai,Kabupaten Banggai,72,Sulawesi Tengah,Kab. Banggai,-0.89908,122.60857
+72.71,Palu,Kota Palu,72,Sulawesi Tengah,Kota Palu,-0.89048,119.86613
+73.02,Kab. Bulukumba,Kabupaten Bulukumba,73,Sulawesi Selatan,Kab. Bulukumba,-5.44316,120.19979
+73.08,Watampone,Kabupaten Bone,73,Sulawesi Selatan,Kota Watampone,-4.58857,120.2178
+73.71,Makassar,Kota Makassar,73,Sulawesi Selatan,Kota Makassar,-5.14118,119.42532
+73.72,Parepare,Kota Parepare,73,Sulawesi Selatan,Kota Parepare,-4.0134,119.62756
+73.73,Palopo,Kota Palopo,73,Sulawesi Selatan,Kota Palopo,-2.99425,120.18876
+74.71,Kendari,Kota Kendari,74,Sulawesi Tenggara,Kota Kendari,-3.9673,122.53015
+74.72,Bau Bau,Kota Bau Bau,74,Sulawesi Tenggara,Kota Bau-Bau,-5.46027,122.61742
+75.01,Kab. Gorontalo,Kabupaten Gorontalo,75,Gorontalo,Kab. Gorontalo,0.61455,122.8673
+75.71,Gorontalo,Kota Gorontalo,75,Gorontalo,Kota Gorontalo,0.5499,123.05509
+76.02,Mamuju,Kabupaten Mamuju,76,Sulawesi Barat,Kota Mamuju,-2.56512,119.14243
+76.04,Kab. Polewali Mandar,Kabupaten Polewali Mandar,76,Sulawesi Barat,Kab. Polewali Mandar,-3.40402,119.16086
+76.05,Kab. Majene,Kabupaten Majene,76,Sulawesi Barat,Kab. Majene,-3.32878,118.87959
+81.71,Ambon,Kota Ambon,81,Maluku,Kota Ambon,-3.69482,128.1928
+81.72,Tual,Kota Tual,81,Maluku,Kota Tual,-5.56501,132.33468
+82.71,Ternate,Kota Ternate,82,Maluku Utara,Kota Ternate,0.79151,127.37658
+91.71,Jayapura,Kota Jayapura,91,Papua,Kota Jayapura,-2.57972,140.70742
+92.02,Kab. Manokwari,Kabupaten Manokwari,92,Papua Barat,Kab. Manokwari,-0.93263,133.98138
+93.01,Kab. Merauke,Kabupaten Merauke,93,Papua,Kab. Merauke,-8.13443,140.37245
+94.01,Kab. Nabire,Kabupaten Nabire,94,Papua,Kab. Nabire,-3.37123,135.55883
+94.04,Kab. Mimika,Kabupaten Mimika,94,Papua,Kab. Mimika,-4.48977,136.88712
+95.01,Kab. Jayawijaya,Kabupaten Jayawijaya,95,Papua,Kab. Jayawijaya,-4.01663,138.8668
+96.71,Sorong,Kota Sorong,96,Papua Barat,Kota Sorong,-0.87644,131.27718

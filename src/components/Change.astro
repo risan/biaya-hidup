@@ -1,0 +1,7 @@
+---
+import { changeTone, formatChange } from '../lib/format.js';
+
+const { value } = Astro.props;
+---
+
+<span class:list={['change', changeTone(value)]}>{formatChange(value, Astro.currentLocale)}</span>

@@ -1,0 +1,78 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Change from '../../../components/Change.astro';
+import PriceChart from '../../../components/PriceChart.vue';
+import Sparkline from '../../../components/Sparkline.vue';
+import { cities, DATA_DATE, foodSeries, lastDate, summarize } from '../../../lib/data.js';
+import { formatDate, formatPrice } from '../../../lib/format.js';
+import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
+import { icon } from '../../../lib/icons.js';
+import { chartLabels, cityOptions, foodOptions } from '../../../lib/labels.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths(cities.map(({ slug }) => ({ params: { city: slug } })));
+
+// Five survey days a week for 90 days.
+const TREND_DAYS = 64;
+const locale = Astro.currentLocale ?? 'id';
+const city = cities.find(({ slug }) => slug === Astro.params.city);
+const { name, province, region, code, slug } = city;
+const date = formatDate(DATA_DATE, locale);
+const rows = foodOptions(locale)
+  .map((food) => {
+    const { raw, filled, national } = foodSeries(food.id);
+    const prices = filled.get(code);
+
+    return { food, ...summarize(prices), average: national.at(-1), trend: prices.slice(-TREND_DAYS), date: lastDate(raw.get(code)) };
+  })
+  .filter((row) => row.price !== null);
+---
+
+<Base title={m.city_title({ name })} description={m.city_description({ name, province, date })} section="cities">
+  <h1 class="page-title">{m.city_title({ name })}</h1>
+  <p class="lede" set:html={m.city_lede({ region: anchor(`https://wilayah.risanb.com/kode/${code}/`, region), province })} />
+  <p class="actions">
+    <a class="btn" href={localizeHref(`/?kota=${code}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
+    <a class="btn" href={`/api/cities/${slug}.json`} data-pagepulse-click="Download data"><Fragment set:html={icon('download', { size: 15 })} />{m.download_json()}</a>
+  </p>
+  <div class="table-scroll">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th scope="col">{m.col_food()}</th>
+          <th scope="col" class="num">{m.col_price()}</th>
+          <th scope="col" class="num">{m.col_versus()}</th>
+          <th scope="col" class="num">{m.fact_week()}</th>
+          <th scope="col" class="num">{m.fact_month()}</th>
+          <th scope="col" class="num">{m.fact_year()}</th>
+          <th scope="col">{m.col_trend()}</th>
+          <th scope="col" class="num">{m.col_date()}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            <td><a href={localizeHref(`/harga/${row.food.id}/`, locale)}>{row.food.name}</a></td>
+            <td class="num"><strong>{formatPrice(row.price, locale)}</strong></td>
+            <td class="num"><Change value={row.price / row.average - 1} /></td>
+            <td class="num"><Change value={row.changes.week} /></td>
+            <td class="num"><Change value={row.changes.month} /></td>
+            <td class="num"><Change value={row.changes.year} /></td>
+            <td><Sparkline series={row.trend} label={m.trend_label()} /></td>
+            <td class="num muted">{formatDate(row.date, locale)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>{m.history_title()}</h2>
+  <PriceChart
+    client:load
+    foods={rows.map(({ food }) => ({ id: food.id, name: food.name }))}
+    food={rows[0].food.id}
+    cities={cityOptions().filter((option) => option.slug === slug)}
+    city={slug}
+    labels={chartLabels(locale)}
+  />
+</Base>

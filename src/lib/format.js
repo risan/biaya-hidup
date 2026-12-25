@@ -1,0 +1,33 @@
+import { intlLocale } from './i18n.js';
+
+export const formatDate = (isoDate, locale) =>
+  new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: 'medium', timeZone: 'UTC' }).format(
+    new Date(`${isoDate}T00:00:00Z`),
+  );
+
+export const formatNumber = (value, locale) => new Intl.NumberFormat(intlLocale(locale)).format(value);
+
+// The source rounds its prices to 50 rupiah, so an average must not look more exact.
+export const formatPrice = (value, locale) =>
+  value === null || value === undefined ? '–' : `Rp${formatNumber(Math.round(value / 50) * 50, locale)}`;
+
+// 0.0123 is "+1,2%" in Indonesian.
+export const formatChange = (value, locale) =>
+  value === null || value === undefined
+    ? '–'
+    : new Intl.NumberFormat(intlLocale(locale), {
+        style: 'percent',
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+        signDisplay: 'exceptZero',
+      }).format(value);
+
+// 42,500 is "42,5 rb" in Indonesian.
+export const formatShort = (value, locale) =>
+  new Intl.NumberFormat(intlLocale(locale), { notation: 'compact', maximumFractionDigits: 1 }).format(value);
+
+export const formatBytes = (bytes) =>
+  bytes < 1024 * 1024 ? `${Math.ceil(bytes / 1024)} KiB` : `${(bytes / (1024 * 1024)).toFixed(1)} MiB`;
+
+// A higher price is bad news for a buyer, so it has the colour of a warning.
+export const changeTone = (value) => (Math.abs(value ?? 0) < 0.0005 ? 'is-flat' : value > 0 ? 'is-up' : 'is-down');

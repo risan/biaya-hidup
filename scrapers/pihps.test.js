@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readTable, splitRange, toCsv } from './pihps.js';
+
+const codes = new Map([
+  ['Aceh|Kota Banda Aceh', '11.71'],
+  ['Banten|Kota Serang', '36.73'],
+]);
+const row = (level, name, prices) => ({ no: '1', level, name, ...prices });
+
+test('a table becomes prices by day and region code', () => {
+  const days = readTable(
+    [
+      row(0, 'Semua Provinsi', { '23/12/2026': '15,150', '24/12/2026': '15,100' }),
+      row(1, 'Aceh', { '23/12/2026': '15,200', '24/12/2026': '-' }),
+      row(2, 'Kota Banda Aceh ', { '23/12/2026': '15,200', '24/12/2026': '-' }),
+      row(1, 'Banten', { '23/12/2026': '15,000', '24/12/2026': '15,100' }),
+      row(2, 'Kota Serang', { '23/12/2026': '0', '24/12/2026': '15,100' }),
+    ],
+    codes,
+  );
+
+  assert.equal(toCsv(days), 'date,official,11.71,36.73\n2026-12-23,15150,15200,\n2026-12-24,15100,,15100\n');
+});
+
+test('an unknown city or a strange price stops the update', () => {
+  const read = (name, price) => () => readTable([row(1, 'Aceh', {}), row(2, name, { '23/12/2026': price })], codes);
+
+  assert.throws(read('Kota Baru', '15,000'), /Unknown city Kota Baru in Aceh/);
+  assert.throws(read('Kota Banda Aceh', '15.000,00'), /Unexpected price/);
+  assert.throws(read('Kota Banda Aceh', '15'), /Unexpected price/);
+});
+
+test('a long range is split, and each part stays in one year', () => {
+  assert.deepEqual(splitRange('2025-10-01', '2026-01-02'), [
+    ['2025-10-01', '2025-12-31'],
+    ['2026-01-01', '2026-01-02'],
+  ]);
+  assert.deepEqual(splitRange('2026-12-24', '2026-12-24'), [['2026-12-24', '2026-12-24']]);
+});

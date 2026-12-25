@@ -1,0 +1,96 @@
+// The calculations with prices. Runs both at build time and in the browser, so it must not import Node modules.
+const DAY = 86_400_000;
+
+// A city that did not report keeps its last price for this many days.
+const MAX_AGE = 14;
+// The days that a change looks back. A day means the survey day before.
+export const PERIODS = { day: 0, week: 7, month: 30, year: 365 };
+
+const age = (from, to) => (Date.parse(to) - Date.parse(from)) / DAY;
+
+// Gives each day without a price the last one before it: [100, null, 120] is [100, 100, 120].
+export function fillForward(prices, dates) {
+  let last = -1;
+
+  return prices.map((price, index) => {
+    if (price !== null) {
+      last = index;
+    }
+
+    return last >= 0 && age(dates[last], dates[index]) <= MAX_AGE ? prices[last] : null;
+  });
+}
+
+const mean = (prices) => prices.reduce((total, price) => total + price, 0) / prices.length;
+
+// The average of the province averages, as the source does it: a province with ten cities counts as much as one with two.
+// `provinces` has the province of each price.
+export function average(prices, provinces) {
+  const byProvince = Map.groupBy(
+    prices.map((price, index) => ({ price, province: provinces[index] })).filter(({ price }) => price !== null),
+    ({ province }) => province,
+  );
+
+  return byProvince.size ? mean([...byProvince.values()].map((group) => mean(group.map(({ price }) => price)))) : null;
+}
+
+// The average of the cities on the last day, and from there back in time by the change in the cities that have a price
+// on both days. So a city that joins or leaves the survey does not look like a change of the price.
+export function linkedAverage(cities, provinces) {
+  const length = cities[0]?.length ?? 0;
+  const levels = Array(length).fill(null);
+
+  for (let index = length - 1; index >= 0; index -= 1) {
+    const next = levels[index + 1] ?? null;
+    const today = cities.map((prices) => prices[index]);
+
+    if (next === null) {
+      levels[index] = average(today, provinces);
+    } else {
+      const isInBoth = cities.map((prices) => prices[index] !== null && prices[index + 1] !== null);
+      const averageOf = (day) =>
+        average(
+          cities.map((prices, city) => (isInBoth[city] ? prices[day] : null)),
+          provinces,
+        );
+
+      levels[index] = isInBoth.includes(true) ? (next * averageOf(index)) / averageOf(index + 1) : null;
+    }
+  }
+
+  return levels;
+}
+
+// The position of the day to compare the last day with, or -1.
+export function indexBefore(dates, period) {
+  const last = dates.length - 1;
+
+  if (period === 'day') {
+    return last - 1;
+  }
+
+  const target = new Date(Date.parse(dates[last]) - PERIODS[period] * DAY).toISOString().slice(0, 10);
+  const index = dates.findLastIndex((date) => date <= target);
+
+  return index >= 0 && age(dates[index], target) <= MAX_AGE ? index : -1;
+}
+
+export const changeOf = (now, before) => (now && before ? now / before - 1 : null);
+
+// The limits between the colours of the map, so that each colour has about the same number of cities.
+export function priceSteps(prices, count = 6) {
+  const known = prices.filter((price) => price !== null).sort((a, b) => a - b);
+
+  if (!known.length) {
+    return [];
+  }
+
+  const size = known.at(-1) >= 20_000 ? 1000 : 500;
+  const limits = Array.from({ length: count - 1 }, (_, index) => {
+    const limit = known[Math.floor((known.length * (index + 1)) / count)];
+
+    return Math.round(limit / size) * size;
+  });
+
+  return [...new Set(limits)].filter((limit) => limit > known[0]);
+}

@@ -1,0 +1,46 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { cities } from '../../../lib/data.js';
+import { anchor, localePaths } from '../../../lib/i18n.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths();
+
+const survey = anchor('https://www.bi.go.id/hargapangan', 'PIHPS, Bank Indonesia');
+---
+
+<Base title={m.sources_title()} description={m.sources_lede()} section="sources">
+  <h1 class="page-title">{m.sources_title()}</h1>
+  <p class="lede">{m.sources_lede()}</p>
+  <div class="method">
+    <h2>{m.source_title()}</h2>
+    <p set:html={m.source_text({ link: survey })} />
+
+    <h2>{m.method_title()}</h2>
+    <p>{m.method_average()}</p>
+    <p>{m.method_missing()} {m.method_example()}</p>
+    <p>{m.method_history()}</p>
+
+    <h2>{m.trust_title()}</h2>
+    <p>{m.trust_change()}</p>
+    <p>{m.trust_single()} {m.trust_others()}</p>
+
+    <h2>{m.limits_title()}</h2>
+    <ul>
+      <li>{m.limit_cities({ count: cities.length })}</li>
+      <li>{m.limit_market()}</li>
+      <li>{m.limit_oil()}</li>
+      <li>{m.limit_holiday()}</li>
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .method {
+    max-width: 68ch;
+  }
+
+  .method p {
+    margin: 0 0 var(--s-3);
+  }
+</style>
