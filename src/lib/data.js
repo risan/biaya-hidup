@@ -42,6 +42,9 @@ export const foodName = (food, locale) => (locale === 'en' ? food.nameEn : food.
 
 export const GROUPS = [...new Set(foods.map(({ group }) => group))];
 
+// Rounded here, so that the pages and the JSON files show the same numbers.
+const rounded = (value, digits) => (value === null ? null : Number(value.toFixed(digits)));
+
 const sourceProvinces = cities.map(({ sourceProvince }) => sourceProvince);
 
 const readRows = (id) =>
@@ -67,7 +70,7 @@ function readFood(id) {
     raw,
     filled,
     official: column(OFFICIAL),
-    national: linkedAverage([...filled.values()], sourceProvinces),
+    national: linkedAverage([...filled.values()], sourceProvinces).map((price) => rounded(price, 2)),
   };
 }
 
@@ -81,7 +84,10 @@ const before = Object.fromEntries(Object.keys(PERIODS).map((period) => [period, 
 export const summarize = (prices) => ({
   price: prices.at(-1),
   changes: Object.fromEntries(
-    Object.entries(before).map(([period, index]) => [period, changeOf(prices.at(-1), prices[index] ?? null)]),
+    Object.entries(before).map(([period, index]) => [
+      period,
+      rounded(changeOf(prices.at(-1), prices[index] ?? null), 6),
+    ]),
   ),
 });
 
