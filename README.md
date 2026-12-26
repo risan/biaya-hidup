@@ -30,10 +30,32 @@ An empty cell means that the city did not report.
 
 ## Source
 
-All prices come from [PIHPS](https://www.bi.go.id/hargapangan), the food price survey of Bank Indonesia. The rights to
+All prices of the map, the charts and the downloads come from [PIHPS](https://www.bi.go.id/hargapangan), the food price survey of Bank Indonesia. The rights to
 the prices stay with Bank Indonesia. Name it as the source when you use them.
 
 The price data of the WFP and the World Bank for Indonesia uses the same survey, so it is not a separate check.
+
+## Comparison With an Online Shop
+
+[The comparison page](https://pangan.risanb.com/perbandingan/) shows the survey in Jakarta beside the prices of
+[Sayurbox](https://www.sayurbox.com), an online shop that delivers there. The shop's prices are used only on that page,
+never in the averages, the map or the downloads.
+
+- `data/shop/products.csv` has one normal product for each of 12 foods: the largest pack up to 1 kg, or 5 kg for rice. A
+  change of a product goes into this file.
+- `data/shop/prices.csv` has the price of the pack on each day, and the amount in the pack: kg, or litre for cooking oil.
+  An empty price means out of stock. No row means that the price could not be collected. The page shows the newest day
+  with a row for every product.
+- `scrapers/sayurbox.js` opens these 12 product pages once a day, with a pause between them. The `robots.txt` of the shop
+  allows these pages. A price is not saved, and the run fails, when the product has another name (the name has the size
+  of the pack), when the place of delivery has changed, or when the price is more than 2.5 times, or less than 0.4 times,
+  the last one. The first price of a food is compared with the survey. A real jump needs a row by hand.
+- After a change in `products.csv`, also check the amount, and run `node scrapers/sayurbox.js` in the same pull request.
+  Without new prices, the page is empty until the next day.
+- A pack of eggs weighs 0.9 to 1 kg and counts as 0.95 kg. Cooking oil has no difference, because the survey does not say
+  clearly if its price is per kg or per litre.
+
+This project does not work with Sayurbox. The rights to its prices stay with Sayurbox.
 
 ## How We Calculate
 
@@ -55,9 +77,10 @@ The price data of the WFP and the World Bank for Indonesia uses the same survey,
 ```bash
 npm run scrape                                          # the last 14 days
 npm run scrape -- --from 2020-01-01 --to 2020-12-31     # another range
+node scrapers/sayurbox.js                               # the online shop, today
 ```
 
-GitHub Actions runs this twice a day and commits the changes. Cloudflare then builds the site.
+GitHub Actions collects the survey twice a day and the shop once a day, and commits the changes. Cloudflare then builds the site.
 
 The collector stops at an unknown city, a price it cannot read, or when there is no price for 14 days. For a new city, add a
 line to `data/cities.csv`.
@@ -90,6 +113,7 @@ npm run test:e2e
 |---|---|
 | `data/retail/<food>/<year>.csv` | The prices as collected |
 | `data/{foods,cities,provinces}.csv` | The names and codes |
-| `scrapers/` | The collector |
+| `data/shop/` | The products and prices of the online shop |
+| `scrapers/` | The collectors |
 | `src/lib/prices.js` | The calculations |
 | `src/` | The site: Astro, Vue and MapLibre |

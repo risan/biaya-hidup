@@ -1,0 +1,53 @@
+name: Update shop prices
+
+on:
+  schedule:
+    # 10:10 WIB, when the shop has most products in stock.
+    - cron: "10 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-shop
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # A repeated run must start from the prices that the first one saved.
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+
+      # The collector has no dependencies.
+      - run: node --test scrapers/sayurbox.test.js
+      - run: node scrapers/sayurbox.js
+
+      - name: Commit data
+        # Also when one product failed: the other prices of the day cannot be collected later.
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/shop
+          if git diff --cached --quiet; then
+            echo "No data changes."
+            exit 0
+          fi
+          git commit -m "Update shop prices $(TZ=Asia/Jakarta date +%Y-%m-%d)"
+          # The other workflow can push at the same moment.
+          for attempt in 1 2 3; do
+            if git pull --rebase && git push; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
