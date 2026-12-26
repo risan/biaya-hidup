@@ -50,7 +50,7 @@ const cityHref = (city) => localizeHref(`/kota/${city.slug}/`, locale);
   {isOfficialOff && <p class="muted small">{m.official_note({ official: formatPrice(official.at(-1), locale), count: reported, total: rows.length })}</p>}
 
   <h2>{m.history_title()}</h2>
-  <PriceChart client:load foods={[{ id: food.id, name }]} food={food.id} cities={cityOptions()} labels={chartLabels(locale)} />
+  <PriceChart client:load foods={[{ id: food.id, name }]} food={food.id} cities={cityOptions(cities)} labels={chartLabels(locale)} />
 
   {!rows.length && <p class="notice">{m.no_prices()}</p>}
 

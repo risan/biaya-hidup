@@ -76,8 +76,8 @@ test('a city that the browser restores with the address stays chosen', async ({ 
 test('choices made before the scripts start stay in the chart', async ({ page }) => {
   const chart = /\/_astro\/PriceChart[^/]*\.js$/;
 
-  await useEarly(page, '/harga/bawang-merah/', chart, () => page.locator('#chart-city').selectOption('bandung'));
-  await expect(page.locator('#chart-city')).toHaveValue('bandung');
+  await useEarly(page, '/harga/bawang-merah/', chart, () => page.locator('#cities-city').selectOption('bandung'));
+  await expect(page.locator('#cities-city')).toHaveValue('bandung');
   await expect(page.locator('.chart-legend')).toContainText('Bandung');
 });
 
@@ -87,16 +87,16 @@ test('a chart downloads each file once, and an error goes away with the next cho
   page.on('request', (request) => asked.push(new URL(request.url()).pathname));
   await page.route('**/api/cities/medan.json', (route) => route.abort());
   await useEarly(page, '/harga/bawang-merah/', /\/_astro\/PriceChart[^/]*\.js$/, () =>
-    page.locator('#chart-city').selectOption('bandung'),
+    page.locator('#cities-city').selectOption('bandung'),
   );
   await expect(page.locator('.chart-box canvas')).toBeVisible();
   expect(asked.filter((path) => path.startsWith('/api/cities/')).sort()).toEqual([
     '/api/cities/bandung.json',
     '/api/cities/indonesia.json',
   ]);
-  await page.locator('#chart-city').selectOption('medan');
+  await page.locator('#cities-city').selectOption('medan');
   await expect(page.getByRole('alert')).toBeVisible();
-  await page.locator('#chart-city').selectOption('bandung');
+  await page.locator('#cities-city').selectOption('bandung');
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.locator('.chart-box canvas')).toBeVisible();
 });
@@ -209,7 +209,9 @@ test('a city has the price of each food', async ({ page }) => {
   await page.goto('/kota/bandung/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Harga pangan di Bandung');
   expect(await page.locator('.tbl tbody tr').count()).toBeGreaterThan(15);
-  await page.getByRole('combobox', { name: 'Pangan' }).selectOption('gula-lokal');
+  // A chart starts when the reader scrolls to it.
+  await page.locator('#cities-food').scrollIntoViewIfNeeded();
+  await page.locator('#cities-food').selectOption('gula-lokal');
   await expect(page.locator('.chart-box canvas')).toBeVisible();
 });
 
@@ -252,4 +254,84 @@ test('the menu fits next to the other controls at every width', async ({ page })
       expect(await overflow(page), `${path} ${width}`).toBe(0);
     }
   }
+});
+
+test('the survey of the ministry has prices in more regions, and the address keeps it', async ({ page }) => {
+  await page.goto('/?pangan=daging-sapi-1&kota=32.73');
+  await expect(page.locator('#place')).toHaveValue('Bandung');
+  await page.getByRole('button', { name: 'Kemendag', exact: true }).click();
+  // The same food and city, from the other survey.
+  await expect(page.locator('.map-card')).toContainText('Daging sapi paha belakang');
+  await expect(page.locator('#place')).toHaveValue('Bandung');
+  await expect(page).toHaveURL(/survei=kemendag/);
+  await page.locator('#place').click();
+  await page.locator('#place').pressSequentially('asmat');
+  await page.getByRole('option', { name: 'Kab. Asmat' }).click();
+  await foodRow(page, 'Minyakita').getByRole('button').click();
+  await expect(page.locator('.map-legend')).toContainText('Rupiah per liter');
+
+  const price = foodRow(page, 'Minyakita').locator('.food-price');
+
+  await expect(price).toContainText('Rp');
+
+  const before = await price.textContent();
+
+  await page.reload();
+  await expect(page.locator('#place')).toHaveValue('Kab. Asmat');
+  await expect(price).toHaveText(before);
+  // Bank Indonesia has no prices there.
+  await page.getByRole('button', { name: 'Bank Indonesia', exact: true }).click();
+  await expect(page.locator('#place')).toHaveValue('Semua kota (rata-rata)');
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test('a click on a regency of the map chooses it, and its tip says since when the price is the same', async ({
+  page,
+}) => {
+  await page.goto('/?survei=kemendag');
+  await expect(page.locator('.map-legend')).toBeVisible();
+
+  const box = await page.locator('.maplibregl-canvas').boundingBox();
+  const tip = page.locator('.map-tip');
+  // In the middle of Kalimantan.
+  let point = null;
+
+  await expect(async () => {
+    for (let x = 0.34; x < 0.5; x += 0.02) {
+      point = [box.x + box.width * x, box.y + box.height * 0.44];
+      await page.mouse.move(...point);
+
+      if (await tip.isVisible()) {
+        return;
+      }
+    }
+
+    throw new Error('No regency is under the pointer yet.');
+  }).toPass();
+  await expect(tip).toContainText('Harga sama sejak');
+
+  const [name] = (await tip.locator('span').first().textContent()).split(',');
+
+  await page.mouse.click(...point);
+  await expect(page.locator('#place')).toHaveValue(name);
+});
+
+test('the page of a city has a table and a chart for each survey', async ({ page }) => {
+  await page.goto('/en/kota/bandung/');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+    'Survey of Bank Indonesia',
+    'Survey of the Ministry of Trade',
+  ]);
+  await expect(page.getByRole('columnheader', { name: 'Against BI' })).toBeVisible();
+
+  for (const [index, folder] of ['cities', 'kemendag'].entries()) {
+    await page.locator(`#${folder}-food`).scrollIntoViewIfNeeded();
+    await page.locator(`#${folder}-food`).selectOption('telur-ayam');
+    await expect(page.locator('.chart-box canvas')).toHaveCount(index + 1);
+  }
+
+  await page.goto('/en/kota/kab-asmat/');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Survey of the Ministry of Trade']);
+  await page.locator('#kemendag-food').scrollIntoViewIfNeeded();
+  await expect(page.locator('.chart-box canvas')).toHaveCount(1);
 });

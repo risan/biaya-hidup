@@ -2,8 +2,9 @@
 import Base from '../../layouts/Base.astro';
 import PriceExplorer from '../../components/PriceExplorer.vue';
 import '../../styles/grid.css';
-import { cities, DATA_DATE, foods, foodSeries, reportingCount, summarize } from '../../lib/data.js';
+import { bank } from '../../lib/data.js';
 import { formatDate } from '../../lib/format.js';
+import { inMinistry, ministry, places } from '../../lib/ministry.js';
 import { anchor, localePaths, localizeHref } from '../../lib/i18n.js';
 import { cityOptions, explorerLabels, foodOptions } from '../../lib/labels.js';
 import * as m from '../../paraglide/messages.js';
@@ -16,14 +17,43 @@ const labels = {
   ...explorerLabels(),
   locale,
   title: m.home_heading(),
-  lede: m.home_lede({ date: formatDate(DATA_DATE, locale), count: reportingCount, total: cities.length }),
-  note: m.home_note({ link: anchor(localizeHref('/sources/', locale), m.home_note_link()) }),
   foodHref: localizeHref('/harga/x/', locale).replace('x/', ''),
   cityHref: localizeHref('/kota/x/', locale).replace('x/', ''),
 };
-const average = Object.fromEntries(foods.map(({ id }) => [id, summarize(foodSeries(id).national)]));
+const methodLink = anchor(localizeHref('/sources/', locale), m.home_note_link());
+const describe = (survey, regions) => ({
+  foods: foodOptions(locale, survey.foods).map((food) => ({
+    ...food,
+    bankFood: survey.foods.find(({ id }) => id === food.id).bankFood,
+  })),
+  codes: regions.map(({ code }) => code),
+  average: Object.fromEntries(survey.foods.map(({ id }) => [id, survey.summarize(survey.foodSeries(id).national)])),
+});
+const ministryRegions = ministry.regions.filter(inMinistry);
+const surveys = {
+  bi: {
+    ...describe(bank, bank.regions),
+    lede: m.home_lede({ date: formatDate(bank.date, locale), count: bank.reportingCount, total: bank.regions.length }),
+    file: '/api/latest.json',
+    note: m.home_note({ link: methodLink }),
+    hasDots: true,
+    hasFoodPages: true,
+  },
+  kemendag: {
+    ...describe(ministry, ministryRegions),
+    lede: m.home_lede_ministry({
+      date: formatDate(ministry.date, locale),
+      count: ministry.reportingCount,
+      total: ministryRegions.length,
+    }),
+    file: '/api/kemendag/latest.json',
+    note: m.home_note_ministry({ link: methodLink }),
+    hasDots: false,
+    hasFoodPages: false,
+  },
+};
 ---
 
 <Base title={m.home_title()} section="prices" isWide>
-  <PriceExplorer client:load foods={foodOptions(locale)} cities={cityOptions()} average={average} labels={labels} />
+  <PriceExplorer client:load surveys={surveys} cities={cityOptions(places)} labels={labels} />
 </Base>

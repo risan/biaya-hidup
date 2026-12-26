@@ -1,4 +1,4 @@
-import { cities, foodName, foods, GROUPS } from './data.js';
+import { foodName, foods, GROUPS } from './data.js';
 import * as m from '../paraglide/messages.js';
 
 const groupLabels = () => ({
@@ -14,6 +14,8 @@ const loadLabels = () => ({ loading: m.loading(), failed: m.load_failed(), retry
 export const explorerLabels = () => ({
   ...loadLabels(),
   groups: groupLabels(),
+  surveyLabel: m.survey_label(),
+  surveys: { bi: m.survey_bank(), kemendag: m.survey_ministry() },
   place: m.place_label(),
   allCities: m.all_cities(),
   searchPlace: m.search_place(),
@@ -24,7 +26,8 @@ export const explorerLabels = () => ({
   since: { day: m.since_day(), week: m.since_week(), month: m.since_month(), year: m.since_year() },
   colorsLabel: m.colors_label(),
   colors: { price: m.colors_price(), change: m.colors_change() },
-  legendPrice: m.legend_price(),
+  legendPrice: { kg: m.legend_price(), lt: m.legend_price_liter() },
+  sameSince: m.same_since({ date: '{date}' }),
   legendChange: { day: m.legend_day(), week: m.legend_week(), month: m.legend_month(), year: m.legend_year() },
   mapLabel: m.map_label(),
   noMap: m.map_unavailable(),
@@ -47,11 +50,14 @@ export const chartLabels = (locale) => ({
   food: m.food_label(),
 });
 
-export const foodOptions = (locale) =>
+// Without a unit, a price is for 1 kg.
+export const foodOptions = (locale, list = foods) =>
   GROUPS.flatMap((group) =>
-    foods.filter((food) => food.group === group).map((food) => ({ id: food.id, name: foodName(food, locale), group })),
+    list
+      .filter((food) => food.group === group)
+      .map((food) => ({ id: food.id, name: foodName(food, locale), group, unit: food.unit })),
   );
 
 // By province, from west to east, as in the region codes.
-export const cityOptions = () =>
-  cities.map(({ code, slug, name, province, point }) => ({ code, slug, name, province, point }));
+export const cityOptions = (regions) =>
+  regions.map(({ code, slug, name, province, point }) => ({ code, slug, name, province, point }));

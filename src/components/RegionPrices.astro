@@ -1,0 +1,94 @@
+---
+// The prices of one survey in one city or regency: a table, and a chart of the history.
+import Change from './Change.astro';
+import PriceChart from './PriceChart.vue';
+import Sparkline from './Sparkline.vue';
+import { formatDate, formatPrice } from '../lib/format.js';
+import { localizeHref } from '../lib/i18n.js';
+import { chartLabels, cityOptions, foodOptions } from '../lib/labels.js';
+import { changeOf } from '../lib/prices.js';
+import * as m from '../paraglide/messages.js';
+
+// `folder` has the JSON files of the survey. `differenceOf` gives how far a price is from the other survey.
+const { survey, region, folder, hasFoodPages = false, showsSameSince = false, differenceOf } = Astro.props;
+// Five survey days a week for 90 days.
+const TREND_DAYS = 64;
+const locale = Astro.currentLocale ?? 'id';
+const { code, slug } = region;
+const rows = foodOptions(locale, survey.foods)
+  .map((food) => {
+    const { raw, filled, national } = survey.foodSeries(food.id);
+    const prices = filled.get(code);
+    const days = raw.get(code);
+
+    return {
+      food,
+      ...survey.summarize(prices),
+      average: national.at(-1),
+      trend: prices.slice(-TREND_DAYS),
+      date: showsSameSince ? survey.sameSince(days) : survey.lastDate(days),
+      difference: differenceOf?.(survey.foods.find(({ id }) => id === food.id), code),
+    };
+  })
+  .filter((row) => row.price !== null);
+// The chart also has the foods that the survey here stopped. A new city has none yet.
+const chartFoods = foodOptions(locale, survey.foods).filter(({ id }) =>
+  survey.foodSeries(id).raw.get(code).some((price) => price !== null),
+);
+---
+
+{!rows.length && <p class="notice">{m.no_prices()}</p>}
+{rows.length > 0 && (
+  <div class="table-scroll">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th scope="col">{m.col_food()}</th>
+          <th scope="col" class="num">{m.col_price()}</th>
+          {differenceOf && <th scope="col" class="num">{m.col_versus_bank()}</th>}
+          <th scope="col" class="num">{m.col_versus()}</th>
+          <th scope="col" class="num">{m.fact_week()}</th>
+          <th scope="col" class="num">{m.fact_month()}</th>
+          <th scope="col" class="num">{m.fact_year()}</th>
+          <th scope="col">{m.col_trend()}</th>
+          <th scope="col" class="num">{showsSameSince ? m.col_same_since() : m.col_date()}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            <td>{hasFoodPages ? <a href={localizeHref(`/harga/${row.food.id}/`, locale)}>{row.food.name}</a> : row.food.name}</td>
+            <td class="num"><strong>{formatPrice(row.price, locale)}</strong>{row.food.unit === 'lt' && <span class="muted small"> {m.per_liter()}</span>}</td>
+            {differenceOf && <td class="num"><Change value={row.difference} /></td>}
+            <td class="num"><Change value={changeOf(row.price, row.average)} /></td>
+            <td class="num"><Change value={row.changes.week} /></td>
+            <td class="num"><Change value={row.changes.month} /></td>
+            <td class="num"><Change value={row.changes.year} /></td>
+            <td><Sparkline series={row.trend} label={m.trend_label()} /></td>
+            <td class="num muted">{formatDate(row.date, locale)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+)}
+{chartFoods.length > 0 && (
+  <Fragment>
+    <h3 class="history">{m.history_title()}</h3>
+    <PriceChart
+      client:visible
+      foods={chartFoods}
+      food={chartFoods[0].id}
+      cities={cityOptions([region])}
+      city={slug}
+      folder={folder}
+      labels={chartLabels(locale)}
+    />
+  </Fragment>
+)}
+
+<style>
+  .history {
+    margin: var(--s-5) 0 var(--s-3);
+  }
+</style>

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { dates, foods, foodSeries, load } from './data.js';
+import { dates, foods, foodSeries } from './data.js';
 import { compare, comparison, completeDay, median, SHOP_DATE, SURVEY_DATE } from './shop.js';
+import { load } from './survey.js';
 
 test('the price of a pack becomes a price per kg', () => {
   const { shop, difference } = compare({ unit: 'kg' }, { amount: '0.2', price: '22000' }, 100_000);

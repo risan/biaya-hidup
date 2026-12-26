@@ -7,24 +7,29 @@ import { icon } from '../lib/icons.js';
 import { changeColor, changeColors, changeLimits, priceColor, priceColors } from '../lib/map-colors.js';
 import { PERIODS, priceSteps } from '../lib/prices.js';
 
-const { foods, cities, average, labels } = defineProps({
-  // The foods, with their group.
-  foods: { type: Array, required: true },
+const { surveys, cities, labels } = defineProps({
+  // By name. `foods` has the foods with their group, `codes` the cities, and `average` the price and the changes of each
+  // food in all cities together, for the first HTML: { food: { price, changes } }. A survey of almost every city and
+  // regency colours their shapes, and a smaller one has a dot for each city.
+  surveys: { type: Object, required: true },
   cities: { type: Array, required: true },
-  // The price and the changes of each food in all cities together, for the first HTML: { food: { price, changes } }.
-  average: { type: Object, required: true },
   labels: { type: Object, required: true },
 });
 
 const { locale } = labels;
-const DEFAULTS = { food: foods[0].id, city: '', period: 'month', colors: 'price' };
-const food = ref(DEFAULTS.food);
+const DEFAULTS = { survey: Object.keys(surveys)[0], city: '', period: 'month', colors: 'price' };
+const survey = ref(DEFAULTS.survey);
+const foods = computed(() => surveys[survey.value].foods);
+const food = ref(foods.value[0].id);
 const city = ref(DEFAULTS.city);
 const period = ref(DEFAULTS.period);
 // What the colours of the map show: the price or its change.
 const colors = ref(DEFAULTS.colors);
 const theme = ref('light');
-const latest = shallowRef(null);
+// The newest prices of each survey, and the borders, as they arrive.
+const files = shallowRef({});
+const borders = shallowRef({});
+const latest = computed(() => files.value[survey.value]);
 const hasFailed = ref(false);
 const hovered = ref(null);
 const noMap = ref(false);
@@ -32,19 +37,23 @@ const canvas = ref(null);
 let map = null;
 
 const cityByCode = new Map(cities.map((item) => [item.code, item]));
-const groups = [...Map.groupBy(foods, ({ group }) => group)];
+const surveyCities = computed(() => surveys[survey.value].codes.map((code) => cityByCode.get(code)));
+const groups = computed(() => [...Map.groupBy(foods.value, ({ group }) => group)]);
+const surveyOptions = Object.keys(surveys).map((value) => ({ value, label: labels.surveys[value] }));
 const periodOptions = Object.keys(PERIODS).map((value) => ({ value, label: labels.periods[value] }));
 const colorOptions = ['price', 'change'].map((value) => ({ value, label: labels.colors[value] }));
 
-const selectedFood = computed(() => foods.find(({ id }) => id === food.value));
+const selectedFood = computed(() => foods.value.find(({ id }) => id === food.value));
 const selectedCity = computed(() => cityByCode.get(city.value));
 const cityPrices = computed(() => latest.value?.foods[food.value].cities ?? {});
 const summaryOf = (id) =>
-  city.value ? (latest.value?.foods[id].cities[city.value] ?? { price: null, changes: {} }) : average[id];
+  city.value
+    ? (latest.value?.foods[id].cities[city.value] ?? { price: null, changes: {} })
+    : surveys[survey.value].average[id];
 const limits = computed(() => priceSteps(Object.values(cityPrices.value).map(({ price }) => price)));
 
 const dots = computed(() =>
-  cities.flatMap(({ code, name, point }) => {
+  surveyCities.value.flatMap(({ code, name, point }) => {
     const summary = cityPrices.value[code];
     const change = summary?.changes[period.value];
 
@@ -65,7 +74,7 @@ const dots = computed(() =>
 // A province has the colour of the average of its cities.
 const provinceColors = computed(() => {
   const byProvince = Map.groupBy(
-    cities.filter(({ code }) => cityPrices.value[code]),
+    surveyCities.value.filter(({ code }) => cityPrices.value[code]),
     ({ code }) => code.slice(0, 2),
   );
 
@@ -93,6 +102,18 @@ const provinceColors = computed(() => {
   );
 });
 
+const scene = computed(() => {
+  const { hasDots } = surveys[survey.value];
+
+  return {
+    hasDots,
+    shapes: borders.value[hasDots ? 'provinces' : 'regencies'] ?? [],
+    colors: hasDots ? provinceColors.value : Object.fromEntries(dots.value.map(({ code, color }) => [code, color])),
+    cities: dots.value,
+    selected: city.value,
+  };
+});
+
 const legend = computed(() => {
   if (colors.value === 'price') {
     return priceColors(limits.value, theme.value).map((color, index) => ({
@@ -111,36 +132,58 @@ const legend = computed(() => {
 });
 
 async function loadLatest() {
+  const name = survey.value;
+
   hasFailed.value = false;
 
+  if (files.value[name]) {
+    return;
+  }
+
   try {
-    const response = await fetch('/api/latest.json');
+    const response = await fetch(surveys[name].file);
 
     if (!response.ok) {
       throw new Error(`Latest prices: ${response.status}`);
     }
 
-    latest.value = await response.json();
+    const file = await response.json();
+
+    files.value = { ...files.value, [name]: file };
   } catch (error) {
     console.warn(error);
-    hasFailed.value = true;
+    hasFailed.value = name === survey.value;
   }
 }
 
-const PARAMS = { food: 'pangan', city: 'kota', period: 'periode', colors: 'peta' };
-const state = { food, city, period, colors };
+async function loadShapes() {
+  const name = surveys[survey.value].hasDots ? 'provinces' : 'regencies';
+
+  if (!borders.value[name]) {
+    const { loadBorders } = await import('../lib/borders.js');
+    const shapes = await loadBorders(name);
+
+    borders.value = { ...borders.value, [name]: shapes };
+  }
+}
+
+const PARAMS = { survey: 'survei', food: 'pangan', city: 'kota', period: 'periode', colors: 'peta' };
+const defaultOf = (key) => (key === 'food' ? foods.value[0].id : DEFAULTS[key]);
+const state = { survey, food, city, period, colors };
 
 function restoreUrl() {
   const params = new URLSearchParams(location.search);
+  // The survey comes first, because the foods and the cities depend on it.
   const allowed = {
-    food: foods.map(({ id }) => id),
-    city: cities.map(({ code }) => code),
-    period: Object.keys(PERIODS),
-    colors: ['price', 'change'],
+    survey: () => Object.keys(surveys),
+    food: () => foods.value.map(({ id }) => id),
+    city: () => surveys[survey.value].codes,
+    period: () => Object.keys(PERIODS),
+    colors: () => ['price', 'change'],
   };
 
   for (const [key, name] of Object.entries(PARAMS)) {
-    state[key].value = allowed[key].includes(params.get(name)) ? params.get(name) : DEFAULTS[key];
+    state[key].value = allowed[key]().includes(params.get(name)) ? params.get(name) : defaultOf(key);
   }
 }
 
@@ -148,7 +191,7 @@ function saveUrl() {
   const url = new URL(location.href);
 
   for (const [key, name] of Object.entries(PARAMS)) {
-    if (state[key].value === DEFAULTS[key]) {
+    if (state[key].value === defaultOf(key)) {
       url.searchParams.delete(name);
     } else {
       url.searchParams.set(name, state[key].value);
@@ -158,7 +201,19 @@ function saveUrl() {
   history.replaceState(history.state, '', url);
 }
 
-const show = () => map?.show({ cities: dots.value, colors: provinceColors.value, selected: city.value });
+const show = () => map?.show(scene.value);
+
+// The two surveys have other names for the same food.
+function chooseSurvey(name) {
+  const { bankFood, id } = selectedFood.value;
+
+  survey.value = name;
+
+  const same = foods.value.find((item) => item.id === bankFood || item.bankFood === id);
+
+  food.value = (same ?? foods.value[0]).id;
+  city.value = surveys[name].codes.includes(city.value) ? city.value : '';
+}
 
 function hoverMap(code, point) {
   const target = cityByCode.get(code);
@@ -185,7 +240,15 @@ function syncTheme() {
   }
 }
 
-watch([dots, provinceColors, city], show);
+watch(scene, show);
+watch(survey, () => {
+  hovered.value = null;
+  loadLatest();
+  // Without the map, nothing needs the borders.
+  if (map) {
+    loadShapes().catch(reportError);
+  }
+});
 watch(city, () => {
   if (selectedCity.value) {
     map?.flyTo(selectedCity.value.point);
@@ -203,20 +266,18 @@ onMounted(async () => {
   loadLatest();
 
   try {
-    const [{ createMap }, { loadProvinces }] = await Promise.all([
-      import('../lib/map-canvas.js'),
-      import('../lib/borders.js'),
-    ]);
+    const [{ createMap }] = await Promise.all([import('../lib/map-canvas.js'), loadShapes()]);
     const firstTheme = theme.value;
 
     map = await createMap(canvas.value, {
       theme: firstTheme,
       labels,
-      provinces: await loadProvinces(),
       onHover: hoverMap,
       onPick: pick,
     });
     show();
+    // The reader can choose the other survey before the map is there.
+    await loadShapes();
 
     if (theme.value !== firstTheme) {
       map.setTheme(theme.value);
@@ -263,9 +324,12 @@ onUnmounted(() => {
           {{ labels.since[period] }}</span
         >
         <span class="muted">{{ formatDate(hovered.summary.date, locale) }}</span>
+        <span v-if="!surveys[survey].hasDots" class="muted">{{
+          labels.sameSince.replace('{date}', formatDate(hovered.summary.same_since, locale))
+        }}</span>
       </div>
       <div v-if="latest" class="map-legend">
-        <p>{{ colors === 'price' ? labels.legendPrice : labels.legendChange[period] }}</p>
+        <p>{{ colors === 'price' ? labels.legendPrice[selectedFood.unit ?? 'kg'] : labels.legendChange[period] }}</p>
         <ol>
           <li v-for="step in legend" :key="step.color">
             <span class="swatch" :style="{ background: step.color }"></span>{{ step.text }}
@@ -276,9 +340,18 @@ onUnmounted(() => {
     <section class="map-panel" :aria-label="labels.title">
       <div>
         <h1 class="page-title">{{ labels.title }}</h1>
-        <p class="lede">{{ labels.lede }}</p>
+        <p class="lede">{{ surveys[survey].lede }}</p>
       </div>
-      <PlaceCombo v-model="city" :cities="cities" :labels="labels" />
+      <div class="period">
+        <span class="muted">{{ labels.surveyLabel }}</span>
+        <SegFilter
+          :model-value="survey"
+          :options="surveyOptions"
+          :label="labels.surveyLabel"
+          @update:model-value="chooseSurvey"
+        />
+      </div>
+      <PlaceCombo v-model="city" :cities="surveyCities" :labels="labels" />
       <div class="period">
         <span class="muted">{{ labels.changeLabel }}</span>
         <SegFilter v-model="period" :options="periodOptions" :label="labels.changeLabel" />
@@ -298,6 +371,7 @@ onUnmounted(() => {
               }}</span>
             </button>
             <a
+              v-if="surveys[survey].hasFoodPages"
               :href="`${labels.foodHref}${item.id}/`"
               :aria-label="labels.openFood.replace('{name}', item.name)"
               :title="labels.openFood.replace('{name}', item.name)"
@@ -311,7 +385,7 @@ onUnmounted(() => {
           labels.openCity.replace('{name}', selectedCity.name)
         }}</a>
       </p>
-      <p class="muted small" v-html="labels.note"></p>
+      <p class="muted small" v-html="surveys[survey].note"></p>
     </section>
   </div>
 </template>
@@ -470,7 +544,7 @@ onUnmounted(() => {
   gap: var(--s-3);
   align-items: baseline;
   min-height: 36px;
-  padding: 7px 0 7px 12px;
+  padding: 7px 12px;
   border: 0;
   background: none;
   color: var(--ink);
@@ -484,6 +558,7 @@ onUnmounted(() => {
   flex: none;
   place-items: center;
   width: 38px;
+  margin-left: -12px;
   color: var(--muted);
 }
 .food-list a:hover {

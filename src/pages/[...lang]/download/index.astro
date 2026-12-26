@@ -1,10 +1,11 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import { dates } from '../../../lib/data.js';
-import { buildZip, foodCsv } from '../../../lib/downloads.js';
+import { bank } from '../../../lib/data.js';
+import { bankZip, foodCsv, ministryZip } from '../../../lib/downloads.js';
 import { formatBytes, formatNumber } from '../../../lib/format.js';
 import { localePaths } from '../../../lib/i18n.js';
 import { foodOptions } from '../../../lib/labels.js';
+import { ministry } from '../../../lib/ministry.js';
 import { icon } from '../../../lib/icons.js';
 import * as m from '../../../paraglide/messages.js';
 
@@ -12,17 +13,23 @@ export const getStaticPaths = () => localePaths();
 
 const locale = Astro.currentLocale ?? 'id';
 const downloadIcon = icon('download', { size: 16 });
-const files = [
-  { name: 'pangan.zip', href: '/download/pangan.zip', contents: m.download_zip(), days: dates.length, bytes: buildZip().length },
-  ...foodOptions(locale).map(({ id, name }) => {
-    const csv = foodCsv(id);
+const filesOf = (survey, zip, bytes, folder) => [
+  { name: zip, href: `/download/${zip}`, contents: m.download_zip(), days: survey.dates.length, bytes },
+  ...foodOptions(locale, survey.foods).map(({ id, name }) => {
+    const csv = foodCsv(survey, id);
 
-    return { name: `${id}.csv`, href: `/csv/${id}.csv`, contents: name, days: csv.trim().split('\n').length - 1, bytes: csv.length };
+    return { name: `${id}.csv`, href: `${folder}${id}.csv`, contents: name, days: csv.trim().split('\n').length - 1, bytes: csv.length };
   }),
+];
+const groups = [
+  { title: m.survey_title_bank(), files: filesOf(bank, 'pangan.zip', bankZip().length, '/csv/') },
+  { title: m.survey_title_ministry(), files: filesOf(ministry, 'pangan-kemendag.zip', ministryZip().length, '/csv/kemendag/') },
 ];
 const JSON_FILES = [
   ['/api/latest.json', m.json_latest()],
   ['/api/cities/bandung.json', m.json_city()],
+  ['/api/kemendag/latest.json', m.json_latest_ministry()],
+  ['/api/kemendag/bandung.json', m.json_city_ministry()],
 ];
 ---
 
@@ -33,33 +40,38 @@ const JSON_FILES = [
       <p class="lede">{m.download_lede()}</p>
     </header>
 
-    <div class="archive-head" aria-hidden="true">
-      <span>{m.download_archive()}</span>
-      <span>{m.download_contents()}</span>
-      <span>{m.download_days()}</span>
-      <span>{m.download_size()}</span>
-    </div>
-    <ul class="archive-grid">
-      {files.map((file) => (
-        <li class="archive-card">
-          <a class="archive-download" href={file.href} download data-pagepulse-click="Download data">
-            <span class="archive-filename mono">{file.name}</span>
-            <span class="download-mark" aria-hidden="true"><Fragment set:html={downloadIcon} /></span>
-          </a>
-          <div class="archive-description">{file.contents}</div>
-          <dl class="archive-facts">
-            <div>
-              <dt>{m.download_days()}</dt>
-              <dd class="mono">{formatNumber(file.days, locale)}</dd>
-            </div>
-            <div>
-              <dt>{m.download_size()}</dt>
-              <dd class="mono">{formatBytes(file.bytes)}</dd>
-            </div>
-          </dl>
-        </li>
-      ))}
-    </ul>
+    {groups.map((group) => (
+      <section>
+        <h2>{group.title}</h2>
+        <div class="archive-head" aria-hidden="true">
+          <span>{m.download_archive()}</span>
+          <span>{m.download_contents()}</span>
+          <span>{m.download_days()}</span>
+          <span>{m.download_size()}</span>
+        </div>
+        <ul class="archive-grid">
+          {group.files.map((file) => (
+            <li class="archive-card">
+              <a class="archive-download" href={file.href} download data-pagepulse-click="Download data">
+                <span class="archive-filename mono">{file.name}</span>
+                <span class="download-mark" aria-hidden="true"><Fragment set:html={downloadIcon} /></span>
+              </a>
+              <div class="archive-description">{file.contents}</div>
+              <dl class="archive-facts">
+                <div>
+                  <dt>{m.download_days()}</dt>
+                  <dd class="mono">{formatNumber(file.days, locale)}</dd>
+                </div>
+                <div>
+                  <dt>{m.download_size()}</dt>
+                  <dd class="mono">{formatBytes(file.bytes)}</dd>
+                </div>
+              </dl>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
     <p class="muted small">{m.download_columns()}</p>
 
     <h2>{m.json_title()}</h2>
