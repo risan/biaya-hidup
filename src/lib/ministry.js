@@ -1,16 +1,17 @@
 // The survey of the Ministry of Trade (SP2KP), in almost every city and regency.
-import { bank, readFoods, regencies } from './data.js';
+import { bank, regencies } from './data.js';
 import { changeOf } from './prices.js';
-import { createSurvey } from './survey.js';
+import { createSurvey, load } from './survey.js';
 
 export const ministry = createSurvey({
   folder: 'sp2kp',
-  foods: readFoods('sp2kp/foods').map(({ id, name, nameEn, group, unit, bankFood }) => ({
+  foods: load('sp2kp/foods').map(({ id, name, name_en: nameEn, group, unit, bank_food: bankFood }) => ({
     id,
     name,
     nameEn,
     group,
     unit,
+    // The similar food at Bank Indonesia, or an empty text.
     bankFood,
   })),
   regions: regencies,

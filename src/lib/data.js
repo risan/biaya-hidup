@@ -29,10 +29,7 @@ const cityByCode = new Map(cities.map((city) => [city.code, city]));
 // All cities and regencies. One that Bank Indonesia surveys has the name and the address that it has there.
 export const regencies = load('regencies').map((row) => cityByCode.get(row.code) ?? readRegion(row));
 
-export const readFoods = (name) =>
-  load(name).map((food) => ({ ...food, nameEn: food.name_en, bankFood: food.bank_food || null }));
-
-export const foods = readFoods('foods').map(({ id, name, nameEn, group }) => ({ id, name, nameEn, group }));
+export const foods = load('foods').map(({ id, name, name_en: nameEn, group }) => ({ id, name, nameEn, group }));
 
 export const foodName = (food, locale) => (locale === 'en' ? food.nameEn : food.name);
 

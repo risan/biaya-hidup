@@ -27,7 +27,7 @@ const rows = foodOptions(locale, survey.foods)
       average: national.at(-1),
       trend: prices.slice(-TREND_DAYS),
       date: showsSameSince ? survey.sameSince(days) : survey.lastDate(days),
-      difference: differenceOf?.(survey.foods.find(({ id }) => id === food.id), code),
+      difference: differenceOf?.(food, code),
     };
   })
   .filter((row) => row.price !== null);

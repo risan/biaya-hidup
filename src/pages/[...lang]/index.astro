@@ -22,10 +22,7 @@ const labels = {
 };
 const methodLink = anchor(localizeHref('/sources/', locale), m.home_note_link());
 const describe = (survey, regions) => ({
-  foods: foodOptions(locale, survey.foods).map((food) => ({
-    ...food,
-    bankFood: survey.foods.find(({ id }) => id === food.id).bankFood,
-  })),
+  foods: foodOptions(locale, survey.foods),
   codes: regions.map(({ code }) => code),
   average: Object.fromEntries(survey.foods.map(({ id }) => [id, survey.summarize(survey.foodSeries(id).national)])),
 });

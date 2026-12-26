@@ -55,7 +55,7 @@ export const foodOptions = (locale, list = foods) =>
   GROUPS.flatMap((group) =>
     list
       .filter((food) => food.group === group)
-      .map((food) => ({ id: food.id, name: foodName(food, locale), group, unit: food.unit })),
+      .map(({ id, unit, bankFood, ...names }) => ({ id, name: foodName(names, locale), group, unit, bankFood })),
   );
 
 // By province, from west to east, as in the region codes.
