@@ -7,7 +7,7 @@ export const DATA_DIR = path.resolve('data');
 // The column of the official average.
 const OFFICIAL = 'official';
 
-const load = (name) => parseCsv(readFileSync(path.join(DATA_DIR, `${name}.csv`), 'utf8'));
+export const load = (name) => parseCsv(readFileSync(path.join(DATA_DIR, `${name}.csv`), 'utf8'));
 
 const slugOf = (name) =>
   name

@@ -1,0 +1,44 @@
+name: Update shop prices
+
+on:
+  schedule:
+    # 10:10 WIB, when the shop has most products in stock.
+    - cron: "10 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+
+      # The collector has no dependencies.
+      - run: node scrapers/sayurbox.js
+
+      - name: Commit data
+        # Also when one product failed: the other prices of the day cannot be collected later.
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/shop
+          if git diff --cached --quiet; then
+            echo "No data changes."
+            exit 0
+          fi
+          git commit -m "Update shop prices $(TZ=Asia/Jakarta date +%Y-%m-%d)"
+          # A pull request can have been merged in the meantime.
+          git pull --rebase
+          git push

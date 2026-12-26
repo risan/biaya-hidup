@@ -213,6 +213,17 @@ test('a city has the price of each food', async ({ page }) => {
   await expect(page.locator('.chart-box canvas')).toBeVisible();
 });
 
+test('the comparison has the survey beside the shop', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('navigation', { name: 'Menu utama' }).getByRole('link', { name: 'Bandingkan' }).click();
+  await expect(page).toHaveURL('/perbandingan/');
+
+  const cells = page.locator('.tbl tbody tr').filter({ hasText: 'Bawang merah' }).getByRole('cell');
+
+  await expect(cells.nth(1)).toHaveText(/^Rp[\d.]+$/);
+  await expect(cells.nth(4)).toContainText('Bawang Merah 1 kg');
+});
+
 test('no page is wider than a small phone', async ({ page }) => {
   await page.setViewportSize({ ...PHONE, width: 320 });
 
@@ -221,6 +232,7 @@ test('no page is wider than a small phone', async ({ page }) => {
     '/harga/minyak-kemasan-1/',
     '/kota/',
     '/kota/kab-polewali-mandar/',
+    '/perbandingan/',
     '/download/',
     '/en/sources/',
   ]) {

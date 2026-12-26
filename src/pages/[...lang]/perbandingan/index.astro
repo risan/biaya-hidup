@@ -1,0 +1,97 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Change from '../../../components/Change.astro';
+import { foodName } from '../../../lib/data.js';
+import { formatChange, formatDate, formatPrice } from '../../../lib/format.js';
+import { localePaths, localizeHref } from '../../../lib/i18n.js';
+import { comparison, middle, SHOP_DATE, START_DATE, SURVEY_DATE } from '../../../lib/shop.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'id';
+const differences = comparison.map(({ difference }) => difference).filter((difference) => difference !== null);
+---
+
+<Base title={m.compare_title()} description={m.compare_lede()} section="compare">
+  <h1 class="page-title">{m.compare_title()}</h1>
+  <p class="lede">{m.compare_lede()}</p>
+  {differences.length > 0 && (
+    <p class="result">
+      {m.compare_result({
+        date: formatDate(SHOP_DATE, locale),
+        more: differences.filter((difference) => difference > 0).length,
+        total: differences.length,
+        middle: formatChange(middle(differences), locale),
+      })}
+    </p>
+  )}
+  <div class="table-scroll">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th scope="col">{m.col_food()}</th>
+          <th scope="col" class="num">{m.col_survey()}</th>
+          <th scope="col" class="num">Sayurbox</th>
+          <th scope="col" class="num">{m.col_difference()}</th>
+          <th scope="col">{m.col_product()}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {comparison.map(({ food, product, packPrice, survey, shop, difference }) => (
+          <tr>
+            <td>
+              <a href={localizeHref(`/harga/${food.id}/`, locale)}>{foodName(food, locale)}</a>
+              {product.unit === 'liter' && <span class="muted small"> {m.per_liter()}</span>}
+            </td>
+            <td class="num">{formatPrice(survey, locale)}</td>
+            <td class="num">{shop === null ? <span class="muted">{m.not_available()}</span> : <strong>{formatPrice(shop, locale)}</strong>}</td>
+            <td class="num"><Change value={difference} /></td>
+            <td><a href={product.url} rel="noopener">{product.name}</a>{packPrice && <span class="muted small"> {formatPrice(packPrice, locale)}</span>}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="notes muted small">{m.compare_dates({ survey: formatDate(SURVEY_DATE, locale), shop: formatDate(SHOP_DATE, locale) })} {m.compare_oil()}</p>
+
+  <div class="reasons">
+    <h2>{m.compare_why_title()}</h2>
+    <ul>
+      <li>{m.compare_why_pack()}</li>
+      <li>{m.compare_why_quality()}</li>
+      <li>{m.compare_why_place()}</li>
+    </ul>
+
+    <h2>{m.compare_how_title()}</h2>
+    <p>{m.compare_how({ start: formatDate(START_DATE, locale) })}</p>
+    <p>{m.compare_independent()}</p>
+  </div>
+</Base>
+
+<style>
+  .result {
+    margin: var(--s-3) 0 var(--s-4);
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-strong);
+  }
+
+  .notes {
+    margin: var(--s-2) 0 0;
+  }
+
+  .reasons {
+    max-width: 68ch;
+  }
+
+  .reasons p {
+    margin: 0 0 var(--s-3);
+  }
+
+  /* The difference must be visible without scrolling the table. */
+  @media (max-width: 599px) {
+    .tbl :is(th, td) {
+      padding-inline: 7px;
+    }
+  }
+</style>
