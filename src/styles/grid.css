@@ -1,4 +1,4 @@
-/* This file is the same in saham-id, reksadana-id, fx and pangan-id: change all together. */
+/* This file is the same in saham-id, reksadana-id, fx and biaya-hidup: change all together. */
 
 @layer theme, utilities;
 @import 'tailwindcss/theme.css' layer(theme);

@@ -1,0 +1,12 @@
+id,name,name_en,table_id,source_name
+makanan,"Makanan, minuman, dan tembakau","Food, drinks, and tobacco",2250,"Makanan, Minuman dan Tembakau"
+pakaian,Pakaian dan alas kaki,Clothing and shoes,2251,Pakaian dan Alas Kaki
+perumahan,"Perumahan, air, listrik, dan bahan bakar","Housing, water, electricity, and fuel",2252,"Perumahan, Air, Listrik dan Bahan Bakar Rumah"
+perlengkapan,Perlengkapan rumah tangga,Household goods,2253,"Perlengkapan, Peralatan dan Pemeliharaan Rutin Rumah Tangga"
+kesehatan,Kesehatan,Health,2254,Kesehatan
+transportasi,Transportasi,Transport,2255,Transportasi
+komunikasi,"Informasi, komunikasi, dan keuangan","Information, communication, and finance",2256,"Informasi, Komunikasi dan Jasa Keuangan"
+rekreasi,"Rekreasi, olahraga, dan budaya","Recreation, sport, and culture",2257,"Rekreasi, Olahraga dan Budaya"
+pendidikan,Pendidikan,Education,2258,Pendidikan
+restoran,Makanan dan minuman di restoran,Restaurants,2259,Penyediaan Makanan dan Minuman / Restoran
+perawatan,Perawatan pribadi dan jasa lainnya,Personal care and other services,2260,Perawatan Pribadi dan Jasa Lainnya

@@ -31,3 +31,19 @@ export const formatBytes = (bytes) =>
 
 // A higher price is bad news for a buyer, so it has the colour of a warning.
 export const changeTone = (value) => (Math.abs(value ?? 0) < 0.0005 ? 'is-flat' : value > 0 ? 'is-up' : 'is-down');
+
+// Inflation has two decimals, as at BPS: 3.01 is "3,01%" in Indonesian.
+export const formatPercent = (value, locale) =>
+  value === null || value === undefined
+    ? '–'
+    : new Intl.NumberFormat(intlLocale(locale), {
+        style: 'percent',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(value / 100);
+
+// 2026-11 is "November 2026".
+export const formatMonth = (month, locale) =>
+  new Intl.DateTimeFormat(intlLocale(locale), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(`${month}-01T00:00:00Z`),
+  );

@@ -1,0 +1,37 @@
+---
+import Base from '../../../layouts/Base.astro';
+import InflationExplorer from '../../../components/InflationExplorer.vue';
+import '../../../styles/grid.css';
+import { provinces } from '../../../lib/data.js';
+import { formatMonth, formatPercent } from '../../../lib/format.js';
+import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
+import { COUNTRY, groups, inflationPlaces, latestInflation, month } from '../../../lib/inflation.js';
+import { cityOptions, inflationLabels } from '../../../lib/labels.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'id';
+const country = latestInflation(COUNTRY);
+const facts = { percent: formatPercent(country.yearly, locale), month: formatMonth(month, locale) };
+const labels = {
+  ...inflationLabels(),
+  locale,
+  title: m.inflation_title(),
+  lede: m.inflation_lede(facts),
+  cityHref: localizeHref('/kota/x/', locale).replace('x/', ''),
+  note: m.inflation_note({ count: inflationPlaces.length }),
+  links: `${anchor(localizeHref('/#grafik', locale), m.see_history())} · ${anchor(localizeHref('/sources/', locale), m.home_note_link())}`,
+};
+---
+
+<Base title={m.inflation_page_title()} description={m.inflation_description({ ...facts, count: inflationPlaces.length })} section="inflation" isWide>
+  <InflationExplorer
+    client:load
+    groups={groups.map(({ id, name, nameEn }) => ({ id, name: locale === 'en' ? nameEn : name }))}
+    cities={cityOptions(inflationPlaces.map((place) => ({ ...place, slug: place.page })))}
+    provinces={Object.fromEntries(provinces.map(({ code }) => [code, latestInflation(code).yearly]))}
+    country={country}
+    labels={labels}
+  />
+</Base>

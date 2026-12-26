@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
 import SegFilter from './SegFilter.vue';
-import { formatDate, formatPrice, formatShort } from '../lib/format.js';
+import { formatDate, formatMonth, formatPercent, formatPrice, formatShort } from '../lib/format.js';
 import { intlLocale } from '../lib/i18n.js';
 import { fillForward } from '../lib/prices.js';
 
@@ -13,19 +13,26 @@ const props = defineProps({
   city: { type: String, default: '' },
   // The folder of the files under /api/. A page can have a chart for each of two surveys.
   folder: { type: String, default: 'cities' },
+  // Inflation by month instead of prices by day: in percent, and with longer ranges.
+  isInflation: { type: Boolean, default: false },
   labels: { type: Object, required: true },
 });
 
 const DAY = 86_400;
-const RANGES = { '3m': 91, '1y': 365, '5y': 1826, all: Infinity };
+const RANGES = props.isInflation
+  ? { '5y': 1826, '20y': 7305, all: Infinity }
+  : { '3m': 91, '1y': 365, '5y': 1826, all: Infinity };
 const { locale } = props.labels;
+const showValue = props.isInflation ? formatPercent : formatPrice;
+const showAxis = props.isInflation ? (value) => `${value.toLocaleString(intlLocale(locale))}%` : formatShort;
+const showDay = (day) => (props.isInflation ? formatMonth(day.slice(0, 7), locale) : formatDate(day, locale));
 const food = ref(props.food);
 // The slug of a city, or an empty text for the average alone.
 const city = ref(props.city);
 // On a slow phone, a reader can choose before Vue starts, which then puts the menus back.
 const chosen = (id) => (import.meta.env.SSR ? undefined : document.querySelector(id)?.value);
 const early = { food: chosen(`#${props.folder}-food`), city: chosen(`#${props.folder}-city`) };
-const range = ref('1y');
+const range = ref(props.isInflation ? '5y' : '1y');
 const box = ref(null);
 const tip = ref(null);
 const files = shallowRef({});
@@ -38,7 +45,7 @@ const cityName = computed(() => props.cities.find(({ slug }) => slug === city.va
 
 // One of two files can be older, from a cache, so the days can differ.
 function pricesOn(days, file) {
-  const prices = fillForward(file.foods[food.value], file.dates);
+  const prices = props.isInflation ? file.inflation[food.value] : fillForward(file.foods[food.value], file.dates);
   const byDay = new Map(file.dates.map((day, index) => [day, prices[index]]));
 
   return days.map((day) => byDay.get(day) ?? null);
@@ -59,7 +66,11 @@ const lines = computed(() => {
     times.findIndex((time) => time >= from),
   );
 
-  return [times.slice(first), ...names.value.map((name) => pricesOn(dates, files.value[name]).slice(first))];
+  const columns = names.value.map((name) => pricesOn(dates, files.value[name]));
+  // Before 2024, the change in a year is there only for December. Months without a number are not on the line.
+  const isShown = (index) => index >= first && (!props.isInflation || columns.some((column) => column[index] !== null));
+
+  return [times, ...columns].map((column) => column.filter((_, index) => isShown(index)));
 });
 let chart = null;
 let Plot = null;
@@ -151,7 +162,12 @@ function draw() {
     grid: { stroke: cssColor('--rule'), width: 1 },
     ticks: { stroke: cssColor('--rule'), width: 1 },
   };
-  const line = (color, width) => ({ stroke: cssColor(color), width, points: { show: false } });
+  const line = (color, width) => ({
+    stroke: cssColor(color),
+    width,
+    points: { show: false },
+    spanGaps: props.isInflation,
+  });
 
   chart = new Plot(
     {
@@ -166,7 +182,7 @@ function draw() {
       ),
       axes: [
         { ...axis, space: 70, values: (_, ticks, index, space, step) => ticks.map((tick) => dayLabel(tick, step)) },
-        { ...axis, size: 62, values: (_, ticks) => ticks.map((tick) => formatShort(tick, locale)) },
+        { ...axis, size: 62, values: (_, ticks) => ticks.map((tick) => showAxis(tick, locale)) },
       ],
       tzDate: (time) => Plot.tzDate(new Date(time * 1000), 'UTC'),
     },
@@ -236,12 +252,12 @@ onUnmounted(() => {
       </p>
       <p v-else-if="!lines" class="chart-message" role="status">{{ labels.loading }}</p>
       <div v-if="tip" class="chart-tip" :style="tip.style">
-        <div class="tip-date">{{ formatDate(tip.date, locale) }}</div>
+        <div class="tip-date">{{ showDay(tip.date) }}</div>
         <div v-if="cityName" class="tip-row">
-          <span class="tip-label">{{ cityName }}</span><b>{{ formatPrice(tip.prices[1], locale) }}</b>
+          <span class="tip-label">{{ cityName }}</span><b>{{ showValue(tip.prices[1], locale) }}</b>
         </div>
         <div class="tip-row">
-          <span class="tip-label">{{ labels.average }}</span><b>{{ formatPrice(tip.prices[0], locale) }}</b>
+          <span class="tip-label">{{ labels.average }}</span><b>{{ showValue(tip.prices[0], locale) }}</b>
         </div>
       </div>
     </div>

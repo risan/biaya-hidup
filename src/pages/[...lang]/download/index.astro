@@ -1,9 +1,10 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import { bank } from '../../../lib/data.js';
-import { bankZip, foodCsv, ministryZip } from '../../../lib/downloads.js';
+import { bankZip, foodCsv, inflationCsv, INFLATION_FILES, inflationZip, ministryZip } from '../../../lib/downloads.js';
 import { formatBytes, formatNumber } from '../../../lib/format.js';
 import { localePaths } from '../../../lib/i18n.js';
+import { months } from '../../../lib/inflation.js';
 import { foodOptions } from '../../../lib/labels.js';
 import { ministry } from '../../../lib/ministry.js';
 import { icon } from '../../../lib/icons.js';
@@ -13,19 +14,32 @@ export const getStaticPaths = () => localePaths();
 
 const locale = Astro.currentLocale ?? 'id';
 const downloadIcon = icon('download', { size: 16 });
+const rowsOf = (csv) => csv.trim().split('\n').length - 1;
 const filesOf = (survey, zip, bytes, folder) => [
-  { name: zip, href: `/download/${zip}`, contents: m.download_zip(), days: survey.dates.length, bytes },
+  { name: zip, href: `/download/${zip}`, contents: m.download_zip(), rows: survey.dates.length, bytes },
   ...foodOptions(locale, survey.foods).map(({ id, name }) => {
     const csv = foodCsv(survey, id);
 
-    return { name: `${id}.csv`, href: `${folder}${id}.csv`, contents: name, days: csv.trim().split('\n').length - 1, bytes: csv.length };
+    return { name: `${id}.csv`, href: `${folder}${id}.csv`, contents: name, rows: rowsOf(csv), bytes: csv.length };
+  }),
+];
+const INFLATION_NAMES = { bulanan: m.csv_monthly(), tahunan: m.csv_yearly() };
+const inflationFiles = [
+  { name: 'inflasi.zip', href: '/download/inflasi.zip', contents: m.download_inflation_zip(), rows: months.length, bytes: inflationZip().length },
+  ...INFLATION_FILES.map(({ id, name, nameEn }) => {
+    const csv = inflationCsv(id);
+
+    return { name: `${id}.csv`, href: `/csv/inflasi/${id}.csv`, contents: INFLATION_NAMES[id] ?? (locale === 'en' ? nameEn : name), rows: rowsOf(csv), bytes: csv.length };
   }),
 ];
 const groups = [
-  { title: m.survey_title_bank(), files: filesOf(bank, 'pangan.zip', bankZip().length, '/csv/') },
-  { title: m.survey_title_ministry(), files: filesOf(ministry, 'pangan-kemendag.zip', ministryZip().length, '/csv/kemendag/') },
+  { title: m.inflation_title(), files: inflationFiles },
+  { title: `${m.food_prices_title()}: ${m.survey_title_bank()}`, files: filesOf(bank, 'pangan.zip', bankZip().length, '/csv/') },
+  { title: `${m.food_prices_title()}: ${m.survey_title_ministry()}`, files: filesOf(ministry, 'pangan-kemendag.zip', ministryZip().length, '/csv/kemendag/') },
 ];
 const JSON_FILES = [
+  ['/api/inflasi/latest.json', m.json_latest_inflation()],
+  ['/api/inflasi/bandung.json', m.json_city_inflation()],
   ['/api/latest.json', m.json_latest()],
   ['/api/cities/bandung.json', m.json_city()],
   ['/api/kemendag/latest.json', m.json_latest_ministry()],
@@ -46,7 +60,7 @@ const JSON_FILES = [
         <div class="archive-head" aria-hidden="true">
           <span>{m.download_archive()}</span>
           <span>{m.download_contents()}</span>
-          <span>{m.download_days()}</span>
+          <span>{m.download_rows()}</span>
           <span>{m.download_size()}</span>
         </div>
         <ul class="archive-grid">
@@ -59,8 +73,8 @@ const JSON_FILES = [
               <div class="archive-description">{file.contents}</div>
               <dl class="archive-facts">
                 <div>
-                  <dt>{m.download_days()}</dt>
-                  <dd class="mono">{formatNumber(file.days, locale)}</dd>
+                  <dt>{m.download_rows()}</dt>
+                  <dd class="mono">{formatNumber(file.rows, locale)}</dd>
                 </div>
                 <div>
                   <dt>{m.download_size()}</dt>

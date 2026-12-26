@@ -36,7 +36,7 @@ const cityHref = (city) => localizeHref(`/kota/${city.slug}/`, locale);
 >
   <h1 class="page-title">{m.food_title({ name: lowName })}</h1>
   <p class="actions">
-    <a class="btn" href={localizeHref(`/?pangan=${food.id}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
+    <a class="btn" href={localizeHref(`/pangan/?pangan=${food.id}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
     <a class="btn" href={`/csv/${food.id}.csv`} download data-pagepulse-click="Download data"><Fragment set:html={icon('download', { size: 15 })} />{m.download_csv()}</a>
   </p>
   <dl class="figures">

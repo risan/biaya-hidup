@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { strToU8, zipSync } from 'fflate';
 import { toCsv } from './csv.js';
-import { bank } from './data.js';
+import { bank, provinces } from './data.js';
+import { COUNTRY, groups, inflationPlaces } from './inflation.js';
 import { ministry } from './ministry.js';
 import { DATA_DIR } from './survey.js';
 
@@ -35,23 +36,57 @@ export function foodCsv(survey, id) {
 
 const zips = new Map();
 
-function buildZip(name, survey, files) {
+function buildZip(name, filesOf) {
   if (!zips.has(name)) {
-    const entries = [
-      ...survey.foods.map(({ id }) => [`${id}.csv`, strToU8(foodCsv(survey, id))]),
-      ...Object.entries(files).map(([file, source]) => [file, readFileSync(path.join(DATA_DIR, source))]),
-      ['README.md', readFileSync('README.md')],
-    ];
+    const files = Object.entries({ ...filesOf(), 'README.md': readFileSync('README.md') });
 
     zips.set(
       name,
-      zipSync(Object.fromEntries(entries.map(([file, content]) => [`${name}/${file}`, content])), { level: 6 }),
+      zipSync(
+        Object.fromEntries(
+          files.map(([file, content]) => [`${name}/${file}`, typeof content === 'string' ? strToU8(content) : content]),
+        ),
+        { level: 6 },
+      ),
     );
   }
 
   return zips.get(name);
 }
 
-export const bankZip = () => buildZip('pangan', bank, { 'cities.csv': 'cities.csv', 'foods.csv': 'foods.csv' });
+const dataFile = (file) => readFileSync(path.join(DATA_DIR, file));
+const foodCsvs = (survey) => Object.fromEntries(survey.foods.map(({ id }) => [`${id}.csv`, foodCsv(survey, id)]));
+
+export const bankZip = () =>
+  buildZip('pangan', () => ({
+    ...foodCsvs(bank),
+    'cities.csv': dataFile('cities.csv'),
+    'foods.csv': dataFile('foods.csv'),
+  }));
 export const ministryZip = () =>
-  buildZip('pangan-kemendag', ministry, { 'regencies.csv': 'regencies.csv', 'foods.csv': 'sp2kp/foods.csv' });
+  buildZip('pangan-kemendag', () => ({
+    ...foodCsvs(ministry),
+    'regencies.csv': dataFile('regencies.csv'),
+    'foods.csv': dataFile('sp2kp/foods.csv'),
+  }));
+
+// One row for each month and one column for each place, exactly as BPS has the numbers.
+export const INFLATION_FILES = [
+  { id: 'bulanan', source: 'monthly' },
+  { id: 'tahunan', source: 'yearly' },
+  ...groups.map((group) => ({ ...group, source: `groups/${group.id}` })),
+];
+export const inflationCsv = (id) =>
+  dataFile(`inflation/${INFLATION_FILES.find((file) => file.id === id).source}.csv`).toString();
+
+export const inflationZip = () =>
+  buildZip('inflasi', () => ({
+    ...Object.fromEntries(INFLATION_FILES.map(({ id }) => [`${id}.csv`, inflationCsv(id)])),
+    'places.csv': toCsv(
+      ['code', 'name'],
+      // Jakarta has the code of its province at BPS.
+      [[COUNTRY, 'Indonesia'], ...provinces, ...inflationPlaces.filter(({ code }) => code.includes('.'))].map((place) =>
+        Array.isArray(place) ? place : [place.code, place.name],
+      ),
+    ),
+  }));

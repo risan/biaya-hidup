@@ -28,7 +28,7 @@ const sourceMaps = {
 };
 
 export default defineConfig({
-  site: 'https://pangan.risanb.com',
+  site: 'https://biayahidup.risanb.com',
   output: 'static',
   build: { concurrency: 1 },
   integrations: [vue({ appEntrypoint: '/src/lib/vue-app.js' }), englishNotFoundPage, sourceMaps],

@@ -1,8 +1,13 @@
-# Pangan ID
+# Biaya Hidup
 
-Food prices in Indonesia, by city and by day: [pangan.risanb.com](https://pangan.risanb.com).
+The cost of living in Indonesia, by city: [biayahidup.risanb.com](https://biayahidup.risanb.com). It has inflation by
+month and food prices by day.
 
-The prices come from two official surveys, which are never mixed:
+Inflation comes from Statistics Indonesia (BPS), for 150 cities and regencies and all 38 provinces: by month since 1979,
+in a year for each December since 1979 and each month since 2024, and in a year for 11 groups of goods and services
+since 2024.
+
+The food prices come from two official surveys, which are never mixed:
 
 | | Bank Indonesia (PIHPS) | Ministry of Trade (SP2KP) |
 |---|---|---|
@@ -11,20 +16,20 @@ The prices come from two official surveys, which are never mixed:
 | Days | Weekdays since 2017, without some public holidays | Weekdays since February 2024, without most public holidays |
 | Unit | 1 kg | 1 kg, and 1 litre for cooking oil |
 
-This is an independent project. It is not a project of the government or Bank Indonesia.
+This is an independent project. It is not a project of the government, BPS or Bank Indonesia.
 
 ## Get the Data
 
 | What | Where |
 |---|---|
-| Everything | [`/download/pangan.zip`](https://pangan.risanb.com/download/pangan.zip) |
-| One food, all cities, all days | `/csv/<food>.csv`, such as [`/csv/telur-ayam.csv`](https://pangan.risanb.com/csv/telur-ayam.csv) |
-| One city, all foods, all days | `/api/cities/<city>.json`, such as [`/api/cities/bandung.json`](https://pangan.risanb.com/api/cities/bandung.json) |
-| The newest prices and changes | [`/api/latest.json`](https://pangan.risanb.com/api/latest.json) |
+| Everything | [`/download/pangan.zip`](https://biayahidup.risanb.com/download/pangan.zip) |
+| One food, all cities, all days | `/csv/<food>.csv`, such as [`/csv/telur-ayam.csv`](https://biayahidup.risanb.com/csv/telur-ayam.csv) |
+| One city, all foods, all days | `/api/cities/<city>.json`, such as [`/api/cities/bandung.json`](https://biayahidup.risanb.com/api/cities/bandung.json) |
+| The newest prices and changes | [`/api/latest.json`](https://biayahidup.risanb.com/api/latest.json) |
 
 These files have the survey of Bank Indonesia. The same files of the Ministry of Trade:
-[`/download/pangan-kemendag.zip`](https://pangan.risanb.com/download/pangan-kemendag.zip), `/csv/kemendag/<food>.csv`,
-`/api/kemendag/<city>.json` and [`/api/kemendag/latest.json`](https://pangan.risanb.com/api/kemendag/latest.json).
+[`/download/pangan-kemendag.zip`](https://biayahidup.risanb.com/download/pangan-kemendag.zip), `/csv/kemendag/<food>.csv`,
+`/api/kemendag/<city>.json` and [`/api/kemendag/latest.json`](https://biayahidup.risanb.com/api/kemendag/latest.json).
 
 The columns of a CSV:
 
@@ -37,7 +42,23 @@ The columns of a CSV:
 
 An empty cell means that the city did not report.
 
+Inflation is in percent, with one row for each month: 3.01 is 3.01%.
+
+| What | Where |
+|---|---|
+| Everything | [`/download/inflasi.zip`](https://biayahidup.risanb.com/download/inflasi.zip) |
+| All goods and services, all places | [`/csv/inflasi/bulanan.csv`](https://biayahidup.risanb.com/csv/inflasi/bulanan.csv) (in a month) and [`/csv/inflasi/tahunan.csv`](https://biayahidup.risanb.com/csv/inflasi/tahunan.csv) (in a year) |
+| One group, all places, in a year | `/csv/inflasi/<group>.csv`, such as [`/csv/inflasi/transportasi.csv`](https://biayahidup.risanb.com/csv/inflasi/transportasi.csv) |
+| One city, all months | `/api/inflasi/<city>.json`, such as [`/api/inflasi/bandung.json`](https://biayahidup.risanb.com/api/inflasi/bandung.json) |
+| The newest month | [`/api/inflasi/latest.json`](https://biayahidup.risanb.com/api/inflasi/latest.json) |
+
+Column `00` is Indonesia, and other columns with two digits are provinces. BPS has one number for all of Jakarta, in
+column `31` and in `/api/inflasi/jakarta.json`. `places.csv` in the zip has the names. An empty cell means that BPS did not measure that place then.
+
 ## Source
+
+- [BPS](https://www.bps.go.id), Statistics Indonesia, for inflation. Its [terms](https://www.bps.go.id/id/term-of-use)
+  allow reuse when you name BPS and link to the original table.
 
 - [PIHPS](https://www.bi.go.id/hargapangan), the food price survey of Bank Indonesia.
 - [SP2KP](https://sp2kp.kemendag.go.id), the price survey of the Ministry of Trade.
@@ -46,6 +67,25 @@ The rights to the prices stay with these institutions. Name them as the source w
 
 The price data of the WFP and the World Bank for Indonesia uses the survey of Bank Indonesia,
 so it is not a separate check.
+
+## The Inflation of BPS
+
+- `scrapers/bps.js` uses the [WebAPI of BPS](https://webapi.bps.go.id/developer/), which needs a free key in
+  `BPS_API_KEY`. The terms ask for the sentence in the footer of the site, in these words. The key is a secret of the
+  repository, and must never be in the code or a log.
+- `data/inflation/places.csv` has the three numbers that BPS uses for each place in its tables, with their names. BPS
+  has other region codes than Kemendagri, and calls some regencies by their capital: Purwokerto is Kab. Banyumas.
+- `data/inflation/groups.csv` has the table of each group.
+- The collector stops when a table, place, group or month has another name than expected, and then saves nothing.
+- It also saves nothing while some tables do not have the newest month yet, or not for every place. On the tenth day of
+  the month it then fails.
+- The change in a year is there for each month since 2024, and before that only for December. The site does not calculate
+  the other months from the changes by month. After BPS changes its list, that is wrong by up to 0.7 points for Indonesia
+  in December 2008 and 2.8 points in 1998, and by up to 12 points for a city.
+- The list of cities and products of BPS changes every few years. So the history of a city can start late, and its line
+  can jump: Bandung goes from 0.63% in December 2023 to 1.90% in January 2024.
+- Some old numbers do not fit each other: the months of 2010 give 6.55% for Indonesia, and the official year is 6.96%.
+  The files keep the numbers of BPS.
 
 ## The Survey of the Ministry of Trade
 
@@ -61,7 +101,7 @@ so it is not a separate check.
 
 ## Comparison With an Online Shop
 
-[The comparison page](https://pangan.risanb.com/perbandingan/) shows the survey in Jakarta beside the prices of
+[The comparison page](https://biayahidup.risanb.com/perbandingan/) shows the survey in Jakarta beside the prices of
 [Sayurbox](https://www.sayurbox.com), an online shop that delivers there. The shop's prices are used only on that page,
 never in the averages, the map or the downloads.
 
@@ -83,7 +123,7 @@ This project does not work with Sayurbox. The rights to its prices stay with Say
 
 ## How We Calculate
 
-The same way for both surveys:
+The same way for both food surveys:
 
 - **Average:** first the cities of each province, then all provinces, as Bank Indonesia does. A province with ten cities
   counts as much as one with two. Bank Indonesia still has the 34 provinces from before 2022, and the Ministry of Trade
@@ -106,20 +146,22 @@ npm run scrape                                          # the last 14 days
 npm run scrape -- --from 2020-01-01 --to 2020-12-31     # another range
 node scrapers/sp2kp.js                                  # the Ministry of Trade, the last 14 days
 node scrapers/sayurbox.js                               # the online shop, today
+node scrapers/bps.js                                    # inflation, this year and the last one
+node scrapers/bps.js --from 1979                        # inflation, everything
 ```
 
-GitHub Actions collects the survey of Bank Indonesia twice a day, and the Ministry of Trade and the shop once a day. It commits the changes. Cloudflare then builds the site.
+GitHub Actions collects the survey of Bank Indonesia twice a day, the Ministry of Trade and the shop once a day, and inflation on the first ten days of each month. It commits the changes. Cloudflare then builds the site.
 
 The collector of Bank Indonesia stops at an unknown city, a price it cannot read, or when there is no price for 14 days. For a new city, add a
 line to `data/cities.csv`.
 
 ## Visits
 
-[Pagepulse](https://github.com/risan/pagepulse), the site owner's own analytics at `stats.risanb.com`, counts the visits without cookies, and clicks on the buttons with a name in `data-pagepulse-click`. The script tag is in [`src/layouts/Base.astro`](src/layouts/Base.astro). Pagepulse accepts visits only from `pangan.risanb.com`, and the script does nothing on localhost.
+[Pagepulse](https://github.com/risan/pagepulse), the site owner's own analytics at `stats.risanb.com`, counts the visits without cookies, and clicks on the buttons with a name in `data-pagepulse-click`. The script tag is in [`src/layouts/Base.astro`](src/layouts/Base.astro). Pagepulse accepts visits only from `biayahidup.risanb.com`, and the script does nothing on localhost.
 
 ## Error Reports
 
-Errors in the browser go to [Ooops!](https://github.com/risan/ooops), the site owner's own error tracker at `errors.risanb.com`. This happens only on `pangan.risanb.com`, never on localhost or a preview. [`src/lib/errors.js`](src/lib/errors.js) starts it.
+Errors in the browser go to [Ooops!](https://github.com/risan/ooops), the site owner's own error tracker at `errors.risanb.com`. This happens only on `biayahidup.risanb.com`, never on localhost or a preview. [`src/lib/errors.js`](src/lib/errors.js) starts it.
 
 A report holds the error and its stack, the page address without the part after `?` or `#`, the browser, the screen and window size, and up to 15 recent steps: pages opened, the kind of control clicked, and failed requests. Quoted text, links, email addresses and numbers are removed from error messages, because they can hold what a visitor typed.
 

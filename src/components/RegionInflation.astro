@@ -1,0 +1,83 @@
+---
+// The inflation of BPS on the page of a city or regency. Most places have no number of their own, but their province has.
+import PriceChart from './PriceChart.vue';
+import { formatMonth, formatPercent } from '../lib/format.js';
+import { anchor, localizeHref } from '../lib/i18n.js';
+import { COUNTRY, groups, inflationPlaceOf, latestInflation, month } from '../lib/inflation.js';
+import { inflationChartLabels, inflationMeasures } from '../lib/labels.js';
+import { icon } from '../lib/icons.js';
+import * as m from '../paraglide/messages.js';
+
+const { region } = Astro.props;
+const locale = Astro.currentLocale ?? 'id';
+const place = inflationPlaceOf(region);
+const country = latestInflation(COUNTRY);
+const local = place && latestInflation(place.code);
+const percent = (value) => formatPercent(value, locale);
+---
+
+<h2>{m.inflation_title()}</h2>
+{!place && (
+  <p set:html={m.inflation_province({
+    name: region.name,
+    province: region.province,
+    percent: percent(latestInflation(region.provinceCode).yearly),
+    month: formatMonth(month, locale),
+    country: percent(country.yearly),
+    link: anchor(localizeHref('/inflasi/', locale), m.see_inflation()),
+  })} />
+)}
+{place && (
+  <Fragment>
+    {place.code !== region.code && <p class="muted small">{m.inflation_jakarta()}</p>}
+    <p class="actions">
+      <a class="btn" href={localizeHref(`/inflasi/?kota=${place.code}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
+      <a class="btn" href={`/api/inflasi/${place.slug}.json`} data-pagepulse-click="Download data"><Fragment set:html={icon('download', { size: 15 })} />JSON</a>
+    </p>
+    <div class="inflation-grid">
+      <div class="table-scroll">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th scope="col">{m.in_year_until({ month: formatMonth(month, locale) })}</th>
+              <th scope="col" class="num">{place.name}</th>
+              <th scope="col" class="num">{m.whole_country()}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>{m.all_groups()}</strong></td><td class="num"><strong>{percent(local.yearly)}</strong></td><td class="num">{percent(country.yearly)}</td></tr>
+            {groups.map(({ id, name, nameEn }) => (
+              <tr><td>{locale === 'en' ? nameEn : name}</td><td class="num">{percent(local.groups[id])}</td><td class="num muted">{percent(country.groups[id])}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <PriceChart client:visible isInflation foods={inflationMeasures()} food="yearly" cities={[place]} city={place.slug} folder="inflasi" labels={inflationChartLabels(locale)} />
+    </div>
+    <p class="chart-note muted small" set:html={m.chart_note({ link: anchor(localizeHref('/sources/', locale), m.home_note_link()) })} />
+  </Fragment>
+)}
+
+<style>
+  .chart-note {
+    margin-top: var(--s-3);
+  }
+
+  .inflation-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--s-4);
+  }
+
+  /* On a phone, the long names wrap, so that both numbers are in sight. */
+  .inflation-grid .tbl :is(td, th):first-child {
+    white-space: normal;
+  }
+
+  @media (max-width: 959px) {
+    .inflation-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
