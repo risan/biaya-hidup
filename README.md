@@ -137,7 +137,8 @@ so it is not a separate check.
   about Bali and Bengkulu are copies from [Teman Karir](https://www.temankarir.com), because the official sites do not
   have them yet.
 - Files with `isNews` are news on the site of a provincial government that has all wages of the province, typed by hand.
-  The amounts there can be without the cents. When the decision itself appears, use that one.
+  Their number comes from other news and only joins the two files; for East Kalimantan it is the number of an announcement,
+  so the site does not show it. The amounts there can be without the cents. When the decision itself appears, use that one.
 - `.github/workflows/decisions.yml` fails in January and February while a province of last year has no new decision.
 - What a wage buys is the UMP divided by the average price today in the province, from the survey of the Ministry of Trade.
 
