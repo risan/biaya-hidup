@@ -105,6 +105,13 @@ so it is not a separate check.
   numbers it read, when the title names other years than the sheet, when a province has no wage in the newest year, or
   when a saved number is no longer there.
 - From April, it fails while the ministry has no wages of that year yet.
+- `data/wages/cities.csv` has the minimum wages of cities and regencies (UMK), from the PDF decisions of the governors.
+  `data/wages/decisions.json` lists the decisions: the number, the address of the file, and the places `without` a wage of
+  their own. The UMP applies there.
+- **Once a year**, when a governor decides (from late November to 31 December), add the decision to that list and run
+  `node scrapers/decisions.js`. It reads only what is new. It stops when the file has another number or year, when a place
+  is neither in the table nor in `without`, or when a wage is not higher than the UMP.
+- `.github/workflows/decisions.yml` fails in January and February while a province of last year has no new decision.
 - What a wage buys is the UMP divided by the average price today in the province, from the survey of the Ministry of Trade.
 
 ## The Survey of the Ministry of Trade
@@ -169,6 +176,7 @@ node scrapers/sayurbox.js                               # the online shop, today
 node scrapers/bps.js                                    # inflation, this year and the last one
 node scrapers/bps.js --from 1979                        # inflation, everything
 node scrapers/kemnaker.js                               # minimum wages, from the saved files
+node scrapers/decisions.js                              # minimum wages of cities, only new decisions
 ```
 
 GitHub Actions collects the survey of Bank Indonesia twice a day, the Ministry of Trade and the shop once a day, inflation on the first ten days of each month, and reads the minimum wages when a new file arrives. It commits the changes. Cloudflare then builds the site.

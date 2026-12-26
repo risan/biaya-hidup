@@ -8,7 +8,8 @@ import { useUrlState } from '../lib/use-url-state.js';
 import '../styles/explorer.css';
 
 const { provinces, labels } = defineProps({
-  // From the highest wage to the lowest: { code, name, wage, change, history, buys: [{ name, amount }] }.
+  // From the highest wage to the lowest: { code, name, wage, change, history, buys: [{ name, amount }], cities }, where
+  // cities is null, or { year, wages: [{ name, href, wage }] }.
   provinces: { type: Array, required: true },
   labels: { type: Object, required: true },
 });
@@ -140,6 +141,15 @@ onMounted(load);
                 <span>{{ formatRupiah(wage, locale) }}</span>
               </li>
             </ol>
+            <template v-if="item.cities">
+              <h2 class="group-title">{{ labels.cities.replace('{year}', item.cities.year) }}</h2>
+              <ul class="city-wages">
+                <li v-for="city in item.cities.wages" :key="city.href">
+                  <a :href="city.href">{{ city.name }}</a>
+                  <span>{{ city.wage === null ? labels.noCityWage : formatRupiah(city.wage, locale) }}</span>
+                </li>
+              </ul>
+            </template>
           </div>
         </li>
       </ul>
@@ -173,8 +183,30 @@ onMounted(load);
   margin: 0;
   font-weight: var(--fw-strong);
 }
-.years {
+.city-wages {
   margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.city-wages li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  border: 0;
+  padding: 3px 0;
+}
+/* The links of the other lists are icons. */
+.city-wages a {
+  display: inline;
+  width: auto;
+  margin: 0;
+  color: var(--accent);
+}
+.city-wages span {
+  font-variant-numeric: tabular-nums;
+}
+.years {
+  margin: 0 0 var(--s-4);
   padding: 0;
   list-style: none;
 }

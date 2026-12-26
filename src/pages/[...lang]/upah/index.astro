@@ -2,11 +2,11 @@
 import Base from '../../../layouts/Base.astro';
 import WageExplorer from '../../../components/WageExplorer.vue';
 import '../../../styles/grid.css';
-import { formatRupiah } from '../../../lib/format.js';
+import { formatList, formatRupiah } from '../../../lib/format.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
 import { foodOptions, wageLabels } from '../../../lib/labels.js';
-import { ministry } from '../../../lib/ministry.js';
-import { provinceWages, wageYear } from '../../../lib/wages.js';
+import { ministry, places } from '../../../lib/ministry.js';
+import { cityWageOf, decisionOf, provinceWages, wageYear } from '../../../lib/wages.js';
 import * as m from '../../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths();
@@ -20,11 +20,28 @@ const lede = m.wage_lede({
   highest: `${highest.name} (${formatRupiah(highest.wage, locale)})`,
   lowest: `${lowest.name} (${formatRupiah(lowest.wage, locale)})`,
 });
+
+// From the highest wage to the lowest, and then the places without one.
+function citiesOf(code) {
+  const decision = decisionOf(code);
+
+  return decision
+    ? {
+        year: decision.year,
+        wages: places
+          .filter(({ provinceCode }) => provinceCode === code)
+          .map((place) => ({ name: place.name, href: localizeHref(`/kota/${place.slug}/`, locale), wage: cityWageOf(place).wage }))
+          .sort((a, b) => b.wage - a.wage),
+      }
+    : null;
+}
+
 const labels = {
   ...wageLabels(wageYear),
   locale,
   title: m.wage_page_title({ year: wageYear }),
   lede,
+  higher: m.wage_cities_hint({ provinces: formatList(provinceWages.filter(({ code }) => decisionOf(code)).map(({ name }) => name).sort(), locale) }),
   note: m.wage_note({ link: anchor(localizeHref('/sources/#upah', locale), m.home_note_link()) }),
 };
 ---
@@ -34,6 +51,7 @@ const labels = {
     client:load
     provinces={provinceWages.map((province) => ({
       ...province,
+      cities: citiesOf(province.code),
       buys: province.buys.map(({ id, amount }) => ({ id, amount, name: foods.get(id).name, unit: foods.get(id).unit === 'lt' ? m.liter() : 'kg' })),
     }))}
     labels={labels}

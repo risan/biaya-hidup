@@ -34,12 +34,18 @@ test('a click on the map opens the province', async ({ page }) => {
   await expect(page).toHaveURL(/provinsi=6\d/);
 });
 
-test('the page of a city has the wage of its province, and says that a city can have a higher one', async ({
-  page,
-}) => {
+test('the page of a city has its own wage with the decision, and the one of its province', async ({ page }) => {
   await page.goto('/kota/surabaya/');
+  await expect(page.locator('main')).toContainText(
+    /\(UMK\) Kota Surabaya tahun \d{4} adalah Rp\d\.\d{3}\.\d{3} per bulan/,
+  );
   await expect(page.locator('main')).toContainText('(UMP) Jawa Timur tahun');
-  await expect(page.locator('main')).toContainText('Situs ini belum punya angka UMK.');
+  await expect(page.getByRole('link', { name: /Keputusan Gubernur Jawa Timur Nomor/ }).first()).toHaveAttribute(
+    'href',
+    /^https:.*\.pdf$/,
+  );
+  await page.goto('/kota/banda-aceh/');
+  await expect(page.locator('main')).toContainText('Situs ini belum punya angka UMK untuk provinsi ini.');
   await page.goto('/kota/jakarta-selatan/');
   await expect(page.locator('main')).toContainText('Upah ini berlaku di seluruh Jakarta.');
 });
@@ -63,4 +69,13 @@ test('borders that do not load can be tried again', async ({ page }) => {
   await page.unroute('**/provinces.*.json');
   await page.getByRole('button', { name: 'Coba lagi' }).click();
   await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('a province in the list has the wages of its cities, with links to their pages', async ({ page }) => {
+  await page.goto('/en/upah/?provinsi=35');
+  await expect(page.locator('.city-wages > li')).toHaveCount(38);
+  await expect(page.locator('.city-wages > li').first()).toContainText(/Surabaya\s*Rp\d,\d{3},\d{3}/);
+  await page.locator('.city-wages').getByRole('link', { name: 'Surabaya' }).click();
+  await expect(page).toHaveURL('/en/kota/surabaya/');
+  await expect(page.locator('main')).toContainText('The minimum wage (UMK) of Kota Surabaya');
 });

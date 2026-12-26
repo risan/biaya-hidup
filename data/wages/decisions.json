@@ -1,0 +1,44 @@
+[
+  {
+    "province": "32",
+    "year": 2025,
+    "number": "561.7/Kep.798-Kesra/2024",
+    "url": "https://jdih.jabarprov.go.id/page/eksekusi_download/32/2024kg00320798.pdf",
+    "without": []
+  },
+  {
+    "province": "32",
+    "year": 2026,
+    "number": "561.7/Kep.862-Kesra/2025",
+    "url": "https://jdih.jabarprov.go.id/page/eksekusi_download/32/2025kg00320862.pdf",
+    "without": []
+  },
+  {
+    "province": "33",
+    "year": 2026,
+    "number": "100.3.3.1/505 Tahun 2025",
+    "url": "https://jdih.jatengprov.go.id/inventarisasi-hukum/file/kepgub_100-3-3-1-505_th_2025/sk_100.3.3.1-505_th_2025_auten.pdf",
+    "without": []
+  },
+  {
+    "province": "33",
+    "year": 2027,
+    "number": "100.3.3.1/452 Tahun 2026",
+    "url": "https://jdih.jatengprov.go.id/inventarisasi-hukum/file/kepgub_100-3-3-1-452_th_2026/sk_100.3.3.1-452_th_2026_auten.pdf",
+    "without": ["33.05", "33.15", "33.71"]
+  },
+  {
+    "province": "35",
+    "year": 2026,
+    "number": "100.3.3.1/937/013/2025",
+    "url": "https://files.jdih.jatimprov.go.id/jdih-prod/uploads/topics/2025kg00350937.pdf",
+    "without": []
+  },
+  {
+    "province": "36",
+    "year": 2026,
+    "number": "703 Tahun 2025",
+    "url": "https://ppid.bantenprov.go.id/storage/document/kepgub-banten-upah-minimum-kabupaten-dan-kota-tahun-2026-202512241557.pdf",
+    "without": []
+  }
+]

@@ -51,9 +51,10 @@ export const wageLabels = (year) => ({
   mapLabel: m.wage_map_label(),
   legend: m.wage_legend({ year }),
   sinceYear: m.wage_since({ year: year - 1 }),
-  higher: m.wage_higher(),
   buys: m.wage_buys(),
   history: m.wage_history(),
+  cities: m.city_wages_title({ year: '{year}' }),
+  noCityWage: m.city_wage_is_ump(),
 });
 
 export const calculatorLabels = () => ({

@@ -7,6 +7,8 @@ export const formatDate = (isoDate, locale) =>
 
 export const formatNumber = (value, locale) => new Intl.NumberFormat(intlLocale(locale)).format(value);
 
+export const formatList = (words, locale) => new Intl.ListFormat(intlLocale(locale)).format(words);
+
 export const formatRupiah = (value, locale) => `Rp${formatNumber(Math.round(value), locale)}`;
 
 // The source rounds its prices to 50 rupiah, so an average must not look more exact.
