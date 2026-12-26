@@ -8,20 +8,13 @@ import { mergeDays, readDays, toCsv, wait } from './pihps.js';
 const API = 'https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/0000';
 const DATA = new URL('../data/inflation/', import.meta.url).pathname;
 const PAUSE = 1000;
-const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus'].concat([
-  'September',
-  'Oktober',
-  'November',
-  'Desember',
-]);
+const MONTHS = 'Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember'.split(' ');
 // Prices never changed by more than this in Indonesia, so a larger number is a mistake in the table.
 const MAX_PERCENT = 200;
 // The first year of the city lists: 1979 for the changes by month, and 2024 for the changes in a year.
 const FIRST_YEAR = 2024;
 // The city that is now the capital of another country.
 const LEFT_OUT = ['DILI'];
-
-const simple = (text) => text.toLowerCase().replace(/[^a-z]/g, '');
 
 // The tables, with the column of places.csv that has their numbers for the places.
 const tablesOf = (groups) => [
@@ -41,7 +34,7 @@ const tablesOf = (groups) => [
 // changed number would mix two places. A table of one group also has the parts of that group, and `part` is the whole.
 export function readTable(answer, names, { id, title, part, year }) {
   const table = answer.var?.[0];
-  const column = part ? answer.turvar.find(({ label }) => simple(label) === simple(part)) : answer.turvar?.[0];
+  const column = part ? answer.turvar.find(({ label }) => label.trim() === part) : answer.turvar?.[0];
   const time = answer.tahun?.[0];
 
   if (table?.val !== id || (title && table.label.trim() !== title) || !column || time?.label !== String(year)) {
