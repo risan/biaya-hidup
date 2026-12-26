@@ -44,7 +44,7 @@ const differences = comparison.map(({ difference }) => difference).filter((diffe
             <td class="num">{formatPrice(survey, locale)}</td>
             <td class="num">
               {shop === null ? <span class="muted">{m.not_available()}</span> : <strong>{formatPrice(shop, locale)}</strong>}
-              {product.unit === 'liter' && <span class="muted small">{m.per_liter()}</span>}
+              {product.unit === 'liter' && <span class="muted small"> {m.per_liter()}</span>}
             </td>
             <td class="num"><Change value={difference} /></td>
             <td><a href={`https://www.sayurbox.com/product/${product.slug}`} rel="noopener">{product.name}</a>{packPrice && <span class="muted small"> Rp{formatNumber(packPrice, locale)}</span>}</td>
