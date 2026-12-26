@@ -1,11 +1,13 @@
 # Home fetcher
 
-The data site of the Ministry of Manpower does not answer GitHub's runners, but it does answer a home connection. This
-program saves the ministry's list and its Excel files in `data/wages/files`. The workflow `wages.yml` starts when they
-arrive, checks the numbers and updates the site.
+The data site of the Ministry of Manpower and the price list of Pertamina do not answer GitHub's runners, but they do
+answer a home connection. This program saves the ministry's list and its Excel files in `data/wages/files`, and the
+answer of Pertamina in `data/fuel/source`. The workflows `wages.yml` and `fuel.yml` start when they arrive, check the
+numbers and update the site.
 
-It is one static file of 1.7 MB and needs 1.5 MB of memory for less than a minute a day. It opens only addresses of the
-ministry, and does nothing when the list is the same as the saved one.
+It is one static file of 1.7 MB and needs less than 2 MB of memory for less than a minute a day. It opens only addresses of the
+ministry and of Pertamina, and does nothing when they have nothing new. Every Monday it also pushes the date, so that
+`fuel.yml` can see that it still runs.
 
 ## Build
 
@@ -44,7 +46,7 @@ Add the printed line to the repository as a deploy key that can write. Then, sti
 ```sh
 git clone --depth 1 --filter=blob:none --sparse git@github.com:risan/biaya-hidup.git repo
 cd repo
-git sparse-checkout set data/wages/files
+git sparse-checkout set data/wages/files data/fuel/source
 git config user.name 'biaya-hidup home'
 git config user.email 'home@biaya-hidup.invalid'
 /usr/local/bin/biaya-hidup-wages

@@ -59,6 +59,19 @@ export const wageLabels = (year) => ({
   cities: m.city_wages_title(),
 });
 
+export const fuelLabels = () => ({
+  ...loadLabels(),
+  ...mapLabels(),
+  mapLabel: m.fuel_map_label(),
+  legend: m.fuel_legend(),
+  region: m.fuel_region(),
+  notSold: m.fuel_not_sold(),
+  byRegion: m.fuel_by_region({ name: '{name}' }),
+  history: m.fuel_history({ name: '{name}', region: '{region}' }),
+  now: m.fuel_now(),
+  noData: m.fuel_no_data(),
+});
+
 export const calculatorLabels = () => ({
   amount: m.calculator_amount(),
   since: m.calculator_since(),

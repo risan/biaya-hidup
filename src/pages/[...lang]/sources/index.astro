@@ -14,6 +14,7 @@ const bankLink = anchor('https://www.bi.go.id/hargapangan', 'PIHPS, Bank Indones
 const ministryLink = anchor('https://sp2kp.kemendag.go.id', 'SP2KP, Kementerian Perdagangan');
 const bpsLink = anchor('https://www.bps.go.id/id/statistics-table/2/MSMy/inflasi--umum-.html', 'BPS, Badan Pusat Statistik');
 const wageLink = anchor('https://satudata.kemnaker.go.id/data', 'Satudata Kemnaker, Kementerian Ketenagakerjaan');
+const fuelLink = anchor('https://mypertamina.id/about/product-price', 'MyPertamina');
 const targetLink = anchor('https://www.bi.go.id/id/publikasi/ruang-media/news-release/Pages/sp_285326.aspx', m.see_target_link());
 const provinceName = (wanted) => provinces.find(({ code }) => code === wanted).name;
 const ofMinistry = Map.groupBy(
@@ -48,6 +49,11 @@ const ministryPlaces = ministry.regions.filter(inMinistry).length;
       {ofGovernors.map(({ province, year, files, umpUrl }) => <li>UMK {year}: <Fragment set:html={m.decision_name({ province: provinceName(province), number: formatList(files.map(({ number, url }) => anchor(url, number)), locale) })} />{umpUrl && <Fragment>{' '}(<a href={umpUrl}>UMP {year}</a>)</Fragment>}</li>)}
       {[...ofMinistry].map(([url, [first, ...others]]) => <li>UMK {first.year}: <a href={url}>{m.regulation_name({ number: first.number })}</a> ({formatList([first, ...others].map(({ province }) => provinceName(province)).sort(), locale)})</li>)}
     </ul>
+
+    <h2 id="bbm">{m.fuel_title()}</h2>
+    <p set:html={m.fuel_source({ link: fuelLink })} />
+    <p set:html={m.fuel_past({ link: anchor('https://web.archive.org/web/2024/https://mypertamina.id/fuels-harga', 'Internet Archive') })} />
+    <p>{m.fuel_limit()}</p>
 
     <h2>{m.food_sources_title()}</h2>
     <h3>{m.source_title()}</h3>

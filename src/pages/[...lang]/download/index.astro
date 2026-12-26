@@ -1,7 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import { bank } from '../../../lib/data.js';
-import { bankZip, cityWageCsv, foodCsv, inflationCsv, INFLATION_FILES, inflationZip, ministryZip, wageCsv } from '../../../lib/downloads.js';
+import { bankZip, cityWageCsv, foodCsv, fuelCsv, inflationCsv, INFLATION_FILES, inflationZip, ministryZip, wageCsv } from '../../../lib/downloads.js';
 import { formatBytes, formatNumber } from '../../../lib/format.js';
 import { localePaths } from '../../../lib/i18n.js';
 import { months } from '../../../lib/inflation.js';
@@ -9,6 +9,7 @@ import { foodOptions } from '../../../lib/labels.js';
 import { ministry } from '../../../lib/ministry.js';
 import { icon } from '../../../lib/icons.js';
 import { decisions } from '../../../lib/wages.js';
+import { fuels } from '../../../lib/fuel.js';
 import * as m from '../../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths();
@@ -41,9 +42,15 @@ const wageFiles = [['provinsi', wageCsv(), m.csv_wage()], ['kota', cityWageCsv()
   rows: rowsOf(csv),
   bytes: csv.length,
 }));
+const fuelFiles = fuels.map(({ id, name }) => {
+  const csv = fuelCsv(id);
+
+  return { name: `${id}.csv`, href: `/csv/bbm/${id}.csv`, contents: m.csv_fuel({ name }), rows: rowsOf(csv), bytes: csv.length };
+});
 const groups = [
   { title: m.inflation_title(), files: inflationFiles },
   { title: m.wage_title(), files: wageFiles },
+  { title: m.fuel_title(), files: fuelFiles },
   { title: `${m.food_prices_title()}: ${m.survey_title_bank()}`, files: filesOf(bank, 'pangan.zip', bankZip().length, '/csv/') },
   { title: `${m.food_prices_title()}: ${m.survey_title_ministry()}`, files: filesOf(ministry, 'pangan-kemendag.zip', ministryZip().length, '/csv/kemendag/') },
 ];
@@ -51,6 +58,7 @@ const JSON_FILES = [
   ['/api/inflasi/latest.json', m.json_latest_inflation()],
   ['/api/inflasi/bandung.json', m.json_city_inflation()],
   ['/api/upah/provinsi.json', m.json_wage()],
+  ['/api/bbm/latest.json', m.json_fuel()],
   ['/api/latest.json', m.json_latest()],
   ['/api/cities/bandung.json', m.json_city()],
   ['/api/kemendag/latest.json', m.json_latest_ministry()],

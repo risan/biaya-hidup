@@ -1,7 +1,7 @@
 # Biaya Hidup
 
 The cost of living in Indonesia, by city: [biayahidup.risanb.com](https://biayahidup.risanb.com). It has inflation by
-month, minimum wages by year, and food prices by day.
+month, minimum wages by year, fuel prices, and food prices by day.
 
 Inflation comes from Statistics Indonesia (BPS), for 150 cities and regencies and all 38 provinces: by month since 1979,
 in a year for each December since 1979 and each month since 2024, and in a year for 11 groups of goods and services
@@ -10,6 +10,9 @@ since 2024.
 The minimum wage of each province (UMP) comes from the Ministry of Manpower, by year since 2016. Cities and regencies
 can have one of their own (UMK), never lower, which comes from the decisions of the governors and a regulation of the
 ministry. We have 33 provinces so far, some of them only in part. In Jakarta and some others, no place has one.
+
+The fuel prices are those of Pertamina, for seven fuels in each province and in the free trade zones of Batam and Sabang,
+since March 2022 with some gaps.
 
 The food prices come from two official surveys, which are never mixed:
 
@@ -66,6 +69,13 @@ regencies have one row for each year and place, with the decision that they come
 [`/csv/upah/kota.csv`](https://biayahidup.risanb.com/csv/upah/kota.csv). A row without a wage: the place has none of its
 own, and the wage of the province applies. A place that the source does not name has no row.
 
+The fuel prices are in rupiah per litre, with one file for each fuel, such as
+[`/csv/bbm/pertamax.csv`](https://biayahidup.risanb.com/csv/bbm/pertamax.csv), and one row for each time that a price
+changed. A row counts from `from` to `until`, which is empty for the prices of today. An empty cell: the fuel is not sold
+there, or the region was not on the list. When the next row starts later than the day after `until`, nobody saved the
+prices between them. The newest prices are also in
+[`/api/bbm/latest.json`](https://biayahidup.risanb.com/api/bbm/latest.json).
+
 ## Source
 
 - [BPS](https://www.bps.go.id), Statistics Indonesia, for inflation. Its [terms](https://www.bps.go.id/id/term-of-use)
@@ -76,6 +86,8 @@ own, and the wage of the province applies. A place that the source does not name
 - The decisions of the governors and a regulation of the Ministry of Manpower, for the minimum wages of cities and
   regencies. The [list](data/wages/decisions.json) has
   a link to each.
+- [MyPertamina](https://mypertamina.id/about/product-price), the price list of Pertamina, for fuel. The older prices come
+  from copies of that list at the [Internet Archive](https://web.archive.org).
 - [PIHPS](https://www.bi.go.id/hargapangan), the food price survey of Bank Indonesia.
 - [SP2KP](https://sp2kp.kemendag.go.id), the price survey of the Ministry of Trade.
 
@@ -132,6 +144,23 @@ so it is not a separate check.
   scan.
 - `.github/workflows/decisions.yml` fails in January and February while a province of last year has no new decision.
 - What a wage buys is the UMP divided by the average price today in the province, from the survey of the Ministry of Trade.
+
+## The Fuel Prices
+
+- The price page of Pertamina reads `https://api.web.mypertamina.id/price`, which needs no login. It refuses GitHub's
+  runners, so the container at home saves the answer in `data/fuel/source` when it changed: see
+  [`home-fetcher`](home-fetcher/README.md). Every Monday it also saves the date in `checked.txt`.
+- `scrapers/pertamina.js` reads that answer, and adds a row to the files in `data/fuel/prices` when a price changed. It
+  saves nothing when a region or a fuel has another name than in `data/fuel/regions.csv` and `fuels.csv`, or when a price
+  is not between Rp5,000 and Rp60,000 or changed by more than half. It fails when the last date is older than 15 days.
+- The history until March 2025 was read once from about 100 copies of the old price page
+  (`https://mypertamina.id/fuels-harga`) at the Internet Archive:
+  - Until March 2023 most of these pages had no date. Then a row starts on the day of the first copy with that price.
+  - A row ends on the day before the next one. But when the last copy is more than a month older than the next price, it
+    ends on the day of that copy, because Pertamina changes its prices about once a month.
+  - From June 2023, the page had the cities around Jakarta on their own, up to Rp100 cheaper than their province. The
+    files do not have these. Column `31` then has the price of the five cities of Jakarta.
+- Not in the files: Pertamax at a Pertashop, and Biosolar without subsidy, which is sold in one province.
 
 ## The Survey of the Ministry of Trade
 
