@@ -26,7 +26,7 @@ jobs:
           node-version-file: .node-version
 
       # The collector has no dependencies.
-      - run: node --test scrapers/*.test.js
+      - run: node --test scrapers/pihps.test.js
       - run: node scrapers/pihps.js
 
       - name: Commit data

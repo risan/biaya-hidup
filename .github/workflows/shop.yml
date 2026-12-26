@@ -10,13 +10,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: update-data
+  group: update-shop
   cancel-in-progress: false
 
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
@@ -25,6 +25,7 @@ jobs:
           node-version-file: .node-version
 
       # The collector has no dependencies.
+      - run: node --test scrapers/sayurbox.test.js
       - run: node scrapers/sayurbox.js
 
       - name: Commit data
@@ -39,6 +40,10 @@ jobs:
             exit 0
           fi
           git commit -m "Update shop prices $(TZ=Asia/Jakarta date +%Y-%m-%d)"
-          # A pull request can have been merged in the meantime.
-          git pull --rebase
-          git push
+          # The other workflow can push at the same moment.
+          for attempt in 1 2 3; do
+            git pull --rebase
+            git push && exit 0
+            sleep 10
+          done
+          exit 1

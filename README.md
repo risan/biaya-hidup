@@ -44,9 +44,14 @@ never in the averages, the map or the downloads.
 - `data/shop/products.csv` has one normal product for each of 12 foods: the largest pack up to 1 kg, or 5 kg for rice. A
   change of a product goes into this file.
 - `data/shop/prices.csv` has the price of the pack on each day, and the amount in the pack: kg, or litre for cooking oil.
-  A product that is out of stock has no row.
+  An empty price means out of stock. No row means that the price could not be collected. The page shows the newest day
+  with a row for every product.
 - `scrapers/sayurbox.js` opens these 12 product pages once a day, with a pause between them. The `robots.txt` of the shop
-  allows these pages. The run fails when a page has no price or when the delivery is not in Jakarta.
+  allows these pages. A price is not saved, and the run fails, when the product has another name (the name has the size
+  of the pack), when the place of delivery has changed, or when the price is more than 2.5 times, or less than 0.4 times,
+  the last one. For a new name, check the amount and correct `products.csv`. A real jump needs a row by hand.
+- A pack of eggs weighs 0.9 to 1 kg and counts as 0.95 kg. Cooking oil has no difference, because the survey does not say
+  clearly if its price is per kg or per litre.
 
 This project does not work with Sayurbox. The rights to its prices stay with Sayurbox.
 

@@ -2,9 +2,9 @@
 import Base from '../../../layouts/Base.astro';
 import Change from '../../../components/Change.astro';
 import { foodName } from '../../../lib/data.js';
-import { formatChange, formatDate, formatPrice } from '../../../lib/format.js';
+import { formatChange, formatDate, formatNumber, formatPrice } from '../../../lib/format.js';
 import { localePaths, localizeHref } from '../../../lib/i18n.js';
-import { comparison, middle, SHOP_DATE, START_DATE, SURVEY_DATE } from '../../../lib/shop.js';
+import { comparison, median, SHOP_DATE, START_DATE, SURVEY_DATE } from '../../../lib/shop.js';
 import * as m from '../../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths();
@@ -22,7 +22,7 @@ const differences = comparison.map(({ difference }) => difference).filter((diffe
         date: formatDate(SHOP_DATE, locale),
         more: differences.filter((difference) => difference > 0).length,
         total: differences.length,
-        middle: formatChange(middle(differences), locale),
+        median: formatChange(median(differences), locale),
       })}
     </p>
   )}
@@ -40,14 +40,14 @@ const differences = comparison.map(({ difference }) => difference).filter((diffe
       <tbody>
         {comparison.map(({ food, product, packPrice, survey, shop, difference }) => (
           <tr>
-            <td>
-              <a href={localizeHref(`/harga/${food.id}/`, locale)}>{foodName(food, locale)}</a>
-              {product.unit === 'liter' && <span class="muted small"> {m.per_liter()}</span>}
-            </td>
+            <td><a href={localizeHref(`/harga/${food.id}/`, locale)}>{foodName(food, locale)}</a></td>
             <td class="num">{formatPrice(survey, locale)}</td>
-            <td class="num">{shop === null ? <span class="muted">{m.not_available()}</span> : <strong>{formatPrice(shop, locale)}</strong>}</td>
+            <td class="num">
+              {shop === null ? <span class="muted">{m.not_available()}</span> : <strong>{formatPrice(shop, locale)}</strong>}
+              {product.unit === 'liter' && <span class="muted small">{m.per_liter()}</span>}
+            </td>
             <td class="num"><Change value={difference} /></td>
-            <td><a href={product.url} rel="noopener">{product.name}</a>{packPrice && <span class="muted small"> {formatPrice(packPrice, locale)}</span>}</td>
+            <td><a href={`https://www.sayurbox.com/product/${product.slug}`} rel="noopener">{product.name}</a>{packPrice && <span class="muted small"> Rp{formatNumber(packPrice, locale)}</span>}</td>
           </tr>
         ))}
       </tbody>
