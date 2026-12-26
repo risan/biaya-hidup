@@ -1,7 +1,7 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "site_name": "Pangan ID",
-  "site_description": "Harga beras, telur, daging, bawang, cabai, minyak goreng, dan gula di 110 kota di Indonesia, setiap Senin sampai Jumat sejak 2017.",
+  "site_description": "Harga beras, telur, daging, bawang, cabai, minyak goreng, dan gula di 110 kota di Indonesia, pada hari Senin sampai Jumat sejak 2017.",
   "home_title": "Harga pangan hari ini",
   "home_heading": "Harga pangan",
   "home_lede": "Harga eceran di pasar tradisional, {date}. {count} dari {total} kota sudah melapor.",
@@ -125,7 +125,7 @@
   "limits_title": "Yang perlu diingat",
   "limit_cities": "Hanya {count} kota dan kabupaten yang punya harga. Warna provinsi di peta adalah rata-rata kota yang disurvei di provinsi itu.",
   "limit_market": "Harga di warung, swalayan, dan toko online bisa berbeda.",
-  "limit_holiday": "Tidak ada survei pada akhir pekan. Pada hari libur, kota yang melapor bisa lebih sedikit.",
+  "limit_holiday": "Tidak ada survei pada akhir pekan. Pada hari libur, kota yang melapor bisa lebih sedikit, dan pada beberapa hari libur sebelum 2023 tidak ada sama sekali.",
   "col_file": "Alamat",
   "not_found_title": "Halaman tidak ditemukan",
   "not_found_text": "Alamat ini tidak ada. Coba dari halaman utama.",

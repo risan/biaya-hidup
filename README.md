@@ -4,7 +4,7 @@ Food prices in Indonesia, by city and by day: [pangan.risanb.com](https://pangan
 
 - **21 foods**: rice, chicken, beef, eggs, shallots, garlic, chili, cooking oil and sugar.
 - **110 cities and regencies** in all provinces. Other regions have no prices.
-- **Every weekday since 2017**, retail prices in traditional markets, for 1 kg.
+- **Weekdays since 2017**, without some public holidays, retail prices in traditional markets, for 1 kg.
 
 This is an independent project. It is not a project of the government or Bank Indonesia.
 

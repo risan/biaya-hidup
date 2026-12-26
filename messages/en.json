@@ -1,7 +1,7 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "site_name": "Pangan ID",
-  "site_description": "Prices of rice, eggs, meat, shallots, chili, cooking oil and sugar in 110 cities in Indonesia, every weekday since 2017.",
+  "site_description": "Prices of rice, eggs, meat, shallots, chili, cooking oil and sugar in 110 cities in Indonesia, on weekdays since 2017.",
   "home_title": "Food prices in Indonesia today",
   "home_heading": "Food prices",
   "home_lede": "Retail prices in traditional markets, {date}. {count} of {total} cities have reported.",
@@ -125,7 +125,7 @@
   "limits_title": "Keep in mind",
   "limit_cities": "Only {count} cities and regencies have prices. The color of a province on the map is the average of its surveyed cities.",
   "limit_market": "Prices in small shops, supermarkets and online shops can differ.",
-  "limit_holiday": "There is no survey on weekends. On public holidays, fewer cities can report.",
+  "limit_holiday": "There is no survey on weekends. On public holidays, fewer cities can report, and on some holidays before 2023 none did.",
   "col_file": "Address",
   "not_found_title": "Page not found",
   "not_found_text": "This address does not exist. Try the home page.",
