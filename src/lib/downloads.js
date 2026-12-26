@@ -105,6 +105,8 @@ export function cityWageCsv() {
 
 // One row for each time that a price changed, and one column for each region, as Pertamina has the numbers.
 export const fuelCsv = (id) => dataFile(`fuel/prices/${id}.csv`).toString();
+export const stationsCsv = () => dataFile('fuel/stations.csv').toString();
+export const electricityCsv = () => dataFile('electricity/household.csv').toString();
 
 export const inflationZip = () =>
   buildZip('inflasi', () => ({

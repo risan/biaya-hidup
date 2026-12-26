@@ -1,0 +1,26 @@
+name: Check the electricity prices
+
+on:
+  schedule:
+    # New prices can start in January, April, July and October. This fails while they are missing in our list.
+    - cron: "50 6 5 1,4,7,10 *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+
+      # The check has no dependencies.
+      - run: node scrapers/electricity.js

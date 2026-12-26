@@ -1,0 +1,53 @@
+name: Update the prices of fuel stations
+
+on:
+  schedule:
+    # 15:20 WIB, after the newspapers have the new lists on the first day of a month.
+    - cron: "20 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-stations
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # A repeated run must start from the prices that the first one saved.
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+
+      # The collector has no dependencies.
+      - run: node --test scrapers/stations.test.js
+      - run: node scrapers/stations.js
+
+      - name: Commit data
+        # Also when one source failed: the prices of the others are good.
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/fuel/stations.csv
+          if git diff --cached --quiet; then
+            echo "No data changes."
+            exit 0
+          fi
+          git commit -m "Update fuel stations $(TZ=Asia/Jakarta date +%Y-%m-%d)"
+          # The other workflow can push at the same moment.
+          for attempt in 1 2 3; do
+            if git pull --rebase && git push; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1

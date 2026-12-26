@@ -1,5 +1,5 @@
 import { foodName, foods, GROUPS } from './data.js';
-import { formatDate } from './format.js';
+import { formatDate, formatNumber } from './format.js';
 import { fuelDate, fuelSeen, isFuelOld } from './fuel.js';
 import * as m from '../paraglide/messages.js';
 
@@ -88,6 +88,26 @@ export const fuelLabels = () => ({
   history: m.fuel_history({ name: '{name}', region: '{region}' }),
   now: m.fuel_now(),
   noData: m.fuel_no_data(),
+});
+
+export function powerName({ va, upTo, hasSubsidy, isOpen }, locale) {
+  const power = [va, upTo]
+    .filter(Boolean)
+    .map((value) => formatNumber(value, locale))
+    .join('–');
+
+  if (hasSubsidy) {
+    return m.electricity_power_subsidy({ power });
+  }
+
+  return isOpen ? m.electricity_power_open({ power }) : `${power} VA`;
+}
+
+export const electricityLabels = () => ({
+  power: m.electricity_power(),
+  use: m.electricity_use(),
+  bill: m.electricity_bill(),
+  billNote: m.electricity_bill_note(),
 });
 
 export const calculatorLabels = () => ({

@@ -1,0 +1,87 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ElectricityCalculator from '../../../components/ElectricityCalculator.vue';
+import { currentPrices, lowestBill, POWERS, SUBSIDY_BLOCKS } from '../../../lib/electricity.js';
+import { formatDate, formatRupiah, formatTariff } from '../../../lib/format.js';
+import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
+import { electricityLabels, powerName } from '../../../lib/labels.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'id';
+const { from, until, url, isOld, prices } = currentPrices();
+const powers = POWERS.map((power) => ({ ...power, name: powerName(power, locale), price: prices[power.id] }));
+const lede = m.electricity_lede({ from: formatDate(from, locale), until: formatDate(until, locale) });
+const lowestText = ({ va, upTo, isOpen, price }) => {
+  const bill = formatRupiah(lowestBill(va, price), locale);
+
+  return upTo || isOpen ? m.electricity_from({ bill }) : bill;
+};
+const blockText = ({ until: end, price }, before) =>
+  `${formatRupiah(price, locale)} (${end ? `${before}–${end}` : `> ${before}`} kWh)`;
+---
+
+<Base title={m.electricity_title()} description={lede} section="electricity">
+  <h1 class="page-title">{m.electricity_title()}</h1>
+  <p class="lede">{lede}</p>
+  {isOld && <p class="notice">{m.electricity_old({ until: formatDate(until, locale) })}</p>}
+
+  <h2>{m.electricity_calculator_title()}</h2>
+  <ElectricityCalculator client:load powers={powers.map(({ id, name, price }) => ({ id, name, price }))} labels={{ ...electricityLabels(), locale }} />
+
+  <h2>{m.electricity_table_title()}</h2>
+  <div class="table-scroll">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th scope="col">{m.electricity_power()}</th>
+          <th scope="col" class="num">{m.electricity_price()}</th>
+          <th scope="col" class="num">{m.electricity_lowest()}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {powers.map((power) => (
+          <tr>
+            <td>{power.name}</td>
+            <td class="num"><strong>{formatTariff(power.price, locale)}</strong>{power.hasSubsidy && <span class="muted"> *</span>}</td>
+            <td class="num">{power.hasSubsidy ? <span class="muted">*</span> : lowestText(power)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="notes">
+    <p>* {m.electricity_subsidy()}</p>
+    <ul>
+      {SUBSIDY_BLOCKS.map(({ va, fixed, blocks }) => (
+        <li>{va} VA: {m.electricity_fixed({ fixed: formatRupiah(fixed, locale) })} {blocks.map((block, index) => blockText(block, blocks[index - 1]?.until ?? 0)).join(', ')}.</li>
+      ))}
+    </ul>
+    <p>{m.electricity_lowest_note()}</p>
+    <p class="muted small" set:html={m.electricity_source({ link: anchor(url, m.electricity_source_link()), method: anchor(localizeHref('/sources/#listrik', locale), m.home_note_link()) })} />
+  </div>
+</Base>
+
+<style>
+  .table-scroll,
+  .notes {
+    max-width: 68ch;
+  }
+
+  .notes {
+    margin-top: var(--s-4);
+  }
+
+  .notes :is(p, ul) {
+    margin: 0 0 var(--s-3);
+  }
+
+  @media (max-width: 599px) {
+    .tbl :is(th, td) {
+      padding-inline: 7px;
+      white-space: normal;
+    }
+  }
+</style>

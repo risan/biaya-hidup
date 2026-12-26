@@ -19,6 +19,9 @@ const khlLinks = [
   anchor('https://www.medcom.id/pendidikan/news-pendidikan/xkEdE17b-catat-ini-khl-di-tiap-provinsi-indonesia-berdasarkan-metode-baru-kemnaker', 'Medcom'),
   anchor('https://nasional.kontan.co.id/news/ump-2026-harus-ditetapkan-24122025-ini-daftar-khl-di-38-provinsi-untuk-hitung-ump', 'Kontan'),
 ];
+const SHELL_PAGE = 'https://www.shell.co.id/in_id/pengendara-bermotor/bahan-bakar-shell/harga-bahan-bakar-shell.html';
+const PLN_PAGE = 'https://www.pln.co.id/pelanggan-id/tarif-tenaga-listrik-id/penyesuaian-tarif-id';
+const SUBSIDY_RULE = 'https://jdih.esdm.go.id/common/dokumen-external/Permen%20ESDM%20No%207%20Tahun%202024.pdf';
 const wageLink = anchor('https://satudata.kemnaker.go.id/data', 'Satudata Kemnaker, Kementerian Ketenagakerjaan');
 const fuelLink = anchor('https://mypertamina.id/about/product-price', 'MyPertamina');
 const targetLink = anchor('https://www.bi.go.id/id/publikasi/ruang-media/news-release/Pages/sp_285326.aspx', m.see_target_link());
@@ -71,6 +74,11 @@ const ministryPlaces = ministry.regions.filter(inMinistry).length;
     <p set:html={m.fuel_source({ link: fuelLink })} />
     <p set:html={m.fuel_past({ link: anchor('https://web.archive.org/web/2024/https://mypertamina.id/fuels-harga', 'Internet Archive') })} />
     <p>{m.fuel_limit()}</p>
+    <p set:html={m.stations_method({ shell: anchor(SHELL_PAGE, 'Shell'), first: anchor('https://www.cnbcindonesia.com/tag/harga-bbm', 'CNBC Indonesia'), second: anchor('https://www.detik.com/tag/harga-bbm', 'detikcom') })} />
+
+    <h2 id="listrik">{m.electricity_title()}</h2>
+    <p set:html={m.electricity_method({ link: anchor(PLN_PAGE, 'PLN'), regulation: anchor(SUBSIDY_RULE, m.electricity_regulation()) })} />
+    <p>{m.electricity_tax()}</p>
 
     <h2>{m.food_sources_title()}</h2>
     <h3>{m.source_title()}</h3>

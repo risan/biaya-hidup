@@ -1,7 +1,7 @@
 # Biaya Hidup
 
 The cost of living in Indonesia, by city: [biayahidup.risanb.com](https://biayahidup.risanb.com). It has inflation by
-month, minimum wages by year, fuel prices, and food prices by day.
+month, minimum wages by year, fuel and electricity prices, and food prices by day.
 
 Inflation comes from Statistics Indonesia (BPS), for 150 cities and regencies and all 38 provinces: by month since 1979,
 in a year for each December since 1979 and each month since 2024, and in a year for 11 groups of goods and services
@@ -15,7 +15,9 @@ The cost of a decent life (KHL) of each province comes from the Ministry of Manp
 minimum wages of 2026.
 
 The fuel prices are those of Pertamina, for seven fuels in each province and in the free trade zones of Batam and Sabang,
-since March 2022 with some gaps.
+since March 2022 with some gaps. Those of Shell, BP and Vivo in and around Jakarta start in September 2026 or later.
+
+The electricity prices are those of PLN for homes, since October 2026.
 
 The food prices come from two official surveys, which are never mixed:
 
@@ -73,7 +75,11 @@ regencies have one row for each year and place, with the decision that they come
 own, and the wage of the province applies. A place that the source does not name has no row. The cost of a decent life is
 in [`/csv/upah/khl.csv`](https://biayahidup.risanb.com/csv/upah/khl.csv), with one column for each province.
 
-The fuel prices are in rupiah per litre, with one file for each fuel, such as
+The electricity prices are in rupiah per kWh:
+[`/csv/listrik/rumah.csv`](https://biayahidup.risanb.com/csv/listrik/rumah.csv). The fuel prices of Shell, BP and Vivo are in
+[`/csv/bbm/spbu.csv`](https://biayahidup.risanb.com/csv/bbm/spbu.csv).
+
+The fuel prices of Pertamina are in rupiah per litre, with one file for each fuel, such as
 [`/csv/bbm/pertamax.csv`](https://biayahidup.risanb.com/csv/bbm/pertamax.csv), and one row for each time that a price
 changed. A row counts from `from` to `until`, which is empty for the newest prices. An empty cell: the fuel is not sold
 there, or, before September 2026, the region was not on the list. When the next row starts later than the day after `until`, nobody saved the
@@ -93,6 +99,12 @@ them.
   a link to each.
 - [MyPertamina](https://mypertamina.id/about/product-price), the price list of Pertamina, for fuel. The older prices come
   from copies of that list at the [Internet Archive](https://web.archive.org).
+- [Shell](https://www.shell.co.id/in_id/pengendara-bermotor/bahan-bakar-shell/harga-bahan-bakar-shell.html) for its own
+  fuel prices, and [CNBC Indonesia](https://www.cnbcindonesia.com/tag/harga-bbm) and
+  [detikcom](https://www.detik.com/tag/harga-bbm) for those of BP and Vivo.
+- [PLN](https://www.pln.co.id/pelanggan-id/tarif-tenaga-listrik-id/penyesuaian-tarif-id) for electricity, and
+  [regulation 7/2024](https://jdih.esdm.go.id/common/dokumen-external/Permen%20ESDM%20No%207%20Tahun%202024.pdf) of the
+  Ministry of Energy for homes with a subsidy.
 - [PIHPS](https://www.bi.go.id/hargapangan), the food price survey of Bank Indonesia.
 - [SP2KP](https://sp2kp.kemendag.go.id), the price survey of the Ministry of Trade.
 
@@ -188,6 +200,27 @@ so it is not a separate check.
     price while it rose everywhere else, and from April to August 2023, Pertamina Dex in Bangka Belitung had the price
     of Java. A region that is missing for some months, such as Aceh for Biosolar in 2025, was missing there too.
 - Not in the files: Pertamax at a Pertashop, and Biosolar without subsidy, which is sold in one province.
+
+### Shell, BP and Vivo
+
+- `data/fuel/stations.csv` has a row for each time that a price of a company changed: `from` is the first day when we saw
+  these prices, and `seen` the last one. An empty cell means that the fuel was not in the list.
+- `scrapers/stations.js` reads the page of Shell, and the lists of BP and Vivo in the newest articles of two newspapers.
+  The site of BP refuses programs, and we found no site of Vivo. Only the numbers are used, never the text.
+- A list in an article only counts when it has every fuel of the company, with a price or with "-". When a company stops
+  selling a fuel, take it out of `src/lib/station-names.js`.
+- It does not save a price that rose or fell by more than half. It fails when a source has a problem, or when nobody saw
+  the prices of a company for 45 days. Then add the row by hand.
+
+## The Electricity Prices
+
+- `data/electricity/household.csv` has one row for each quarter, typed by hand. The site of PLN does not answer GitHub, and
+  its price list is a scan. A column is the lowest power of a group, in volt-ampere.
+- **Every three months**, open [the page of PLN](https://www.pln.co.id/pelanggan-id/tarif-tenaga-listrik-id/penyesuaian-tarif-id)
+  and add a row, also when the prices are the same. PLN can publish its list weeks after the quarter starts; the news of the
+  Ministry of Energy has the prices earlier. `.github/workflows/electricity.yml` fails on the fifth day of a quarter while
+  its row is missing, and the page then says that the prices are old.
+- The prices with a subsidy change only with a new regulation. Those for a monthly bill are in `src/lib/electricity.js`.
 
 ## The Survey of the Ministry of Trade
 

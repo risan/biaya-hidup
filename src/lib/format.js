@@ -12,6 +12,10 @@ export const formatList = (words, locale) => new Intl.ListFormat(intlLocale(loca
 export const formatRupiah = (value, locale) => `Rp${formatNumber(Math.round(value), locale)}`;
 
 // The source rounds its prices to 50 rupiah, so an average must not look more exact.
+// Electricity has a price in cents.
+export const formatTariff = (value, locale) =>
+  `Rp${new Intl.NumberFormat(intlLocale(locale), { minimumFractionDigits: Number.isInteger(value) ? 0 : 2 }).format(value)}`;
+
 export const formatPrice = (value, locale) =>
   value === null || value === undefined ? '–' : formatRupiah(Math.round(value / 50) * 50, locale);
 

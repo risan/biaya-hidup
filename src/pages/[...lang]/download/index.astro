@@ -1,7 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import { bank } from '../../../lib/data.js';
-import { bankZip, cityWageCsv, foodCsv, fuelCsv, inflationCsv, INFLATION_FILES, inflationZip, ministryZip, costCsv, wageCsv } from '../../../lib/downloads.js';
+import { bankZip, cityWageCsv, foodCsv, fuelCsv, inflationCsv, INFLATION_FILES, inflationZip, ministryZip, costCsv, electricityCsv, stationsCsv, wageCsv } from '../../../lib/downloads.js';
 import { formatBytes, formatNumber } from '../../../lib/format.js';
 import { localePaths } from '../../../lib/i18n.js';
 import { months } from '../../../lib/inflation.js';
@@ -35,22 +35,27 @@ const inflationFiles = [
   }),
 ];
 const decided = new Set(decisions.map(({ province }) => province)).size;
-const wageFiles = [['provinsi', wageCsv(), m.csv_wage()], ['khl', costCsv(), m.csv_khl()], ['kota', cityWageCsv(), m.csv_city_wage({ count: decided })]].map(([name, csv, contents]) => ({
+const fileOf = (folder, name, csv, contents) => ({
   name: `${name}.csv`,
-  href: `/csv/upah/${name}.csv`,
+  href: `/csv/${folder}/${name}.csv`,
   contents,
   rows: rowsOf(csv),
   bytes: csv.length,
-}));
-const fuelFiles = fuels.map(({ id, name }) => {
-  const csv = fuelCsv(id);
-
-  return { name: `${id}.csv`, href: `/csv/bbm/${id}.csv`, contents: m.csv_fuel({ name }), rows: rowsOf(csv), bytes: csv.length };
 });
+const wageFiles = [
+  fileOf('upah', 'provinsi', wageCsv(), m.csv_wage()),
+  fileOf('upah', 'khl', costCsv(), m.csv_khl()),
+  fileOf('upah', 'kota', cityWageCsv(), m.csv_city_wage({ count: decided })),
+];
+const fuelFiles = [
+  ...fuels.map(({ id, name }) => fileOf('bbm', id, fuelCsv(id), m.csv_fuel({ name }))),
+  fileOf('bbm', 'spbu', stationsCsv(), m.csv_stations()),
+];
 const groups = [
   { title: m.inflation_title(), files: inflationFiles },
   { title: m.wage_title(), files: wageFiles },
   { title: m.fuel_title(), files: fuelFiles },
+  { title: m.electricity_title(), files: [fileOf('listrik', 'rumah', electricityCsv(), m.csv_electricity())] },
   { title: `${m.food_prices_title()}: ${m.survey_title_bank()}`, files: filesOf(bank, 'pangan.zip', bankZip().length, '/csv/') },
   { title: `${m.food_prices_title()}: ${m.survey_title_ministry()}`, files: filesOf(ministry, 'pangan-kemendag.zip', ministryZip().length, '/csv/kemendag/') },
 ];
