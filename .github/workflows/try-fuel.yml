@@ -1,0 +1,12 @@
+name: Try fuel source
+on:
+  push:
+    branches: [fuel-prices]
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: |
+          curl -sS -m 40 -o out.json -w '%{http_code} %{size_download} %{time_total}\n' https://api.web.mypertamina.id/price
+          jq -c '.data.total, .data.data[0].province' out.json
