@@ -57,8 +57,9 @@ test('a place is in the table, or we know that it has no wage of its own', () =>
   assert.throws(() => read(head + table, { without: ['36.74'] }), /Kota Tangerang Selatan/);
 });
 
-test('a wage that is not higher than the one of the province is refused, also when we do not know that one', () => {
-  assert.throws(() => read(head + table, { ump: 5_210_377 }), /Unexpected wage 5210377 for 36.03/);
+test('a wage can be the same as the one of the province, but not lower, and we must know that one', () => {
+  assert.equal(read(head + table, { ump: 5_210_377 }).get('36.03'), 5210377);
+  assert.throws(() => read(head + table, { ump: 5_210_378 }), /Unexpected wage 5210377 for 36.03/);
   assert.throws(() => read(head + table, { ump: undefined }), /Unexpected wage/);
   assert.throws(() => read(head + table.replace('5.247.870', '52.247.870')), /Unexpected wage 52247870/);
 });

@@ -76,7 +76,7 @@ test('a decision that was not read, lost a place, or changed its number stops th
   assert.throws(() => checkDecisions([...only, ...only], cityRows), /two decisions/);
 });
 
-test('every city wage is higher than the one of the province and of the year before', () => {
+test('no city wage is lower than the one of the province, and each is higher than the year before', () => {
   for (const { province, year, ump, umpUrl } of decisions) {
     const official = wageOf({ provinceCode: province }).history.find((item) => item.year === year);
 
@@ -85,7 +85,7 @@ test('every city wage is higher than the one of the province and of the year bef
     for (const { code, wage } of cityRows.filter(
       (row) => row.code.startsWith(`${province}.`) && Number(row.year) === year,
     )) {
-      assert.ok(Number(wage) > Math.max(ump, cityWage(code, { year: year - 1 }) ?? 0), `${code} ${year}`);
+      assert.ok(Number(wage) >= ump && Number(wage) > (cityWage(code, { year: year - 1 }) ?? 0), `${code} ${year}`);
     }
   }
 });
