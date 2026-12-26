@@ -153,7 +153,7 @@ so it is not a separate check.
 - `scrapers/pertamina.js` reads that answer, and adds a row to the files in `data/fuel/prices` when a price changed. It
   saves nothing when a region or a fuel has another name than in `data/fuel/regions.csv` and `fuels.csv`, or when a price
   is not between Rp5,000 and Rp60,000 or changed by more than half. It fails when the last date is older than 15 days.
-- The history until March 2025 was read once from about 100 copies of the old price page
+- The history until February 2025 was read once from about 70 copies of the old price page
   (`https://mypertamina.id/fuels-harga`) at the Internet Archive:
   - Until March 2023 most of these pages had no date. Then a row starts on the day of the first copy with that price.
   - A row ends on the day before the next one. But when the last copy is more than a month older than the next price, it

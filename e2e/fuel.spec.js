@@ -11,7 +11,7 @@ test('a reader chooses a fuel and a province, and the address keeps them', async
   await page.getByLabel('Provinsi atau kota').selectOption('Kota Batam');
   await expect(pertamax).toContainText(rupiah(regions['21.71'].prices.pertamax));
   await pertamax.getByRole('button').click();
-  await expect(page).toHaveURL('/bbm/?bbm=pertamax&wilayah=21.71');
+  await expect(page).toHaveURL('/bbm/?wilayah=21.71&bbm=pertamax');
   await page.reload();
   await expect(page.locator('.map-card')).toContainText('Pertamax');
   await expect(page.getByRole('heading', { name: 'Riwayat Pertamax: Kota Batam' })).toBeVisible();
