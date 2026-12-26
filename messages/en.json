@@ -261,6 +261,6 @@
   "decision_name": "Decision {number} of the governor of {province}",
   "city_wages_title": "UMK by city and regency",
   "city_wages_ump": "UMP: no UMK of its own, so the provincial minimum wage applies. UMP {year}: {wage}.",
-  "csv_city_wage": "The minimum wage (UMK) of cities and regencies in {provinces}, with the number of the governor's decision",
-  "city_wage_method": "We read the minimum wages of cities and regencies (UMK) from the decision of the governor of each province. Our program reads the table in the PDF file, and checks that every city and regency is in it and that every UMK is higher than the UMP. Other provinces will follow. The decisions that we have read:"
+  "csv_city_wage": "The minimum wage (UMK) of cities and regencies in {provinces}, with the number of the governor's decision. A place without a row in a year has no UMK of its own, when others in its province have one",
+  "city_wage_method": "We read the minimum wages of cities and regencies (UMK) from the decision of the governor of each province. Our program reads the table in the PDF file, and checks that every UMK is higher than the UMP. A place that is not in the table has no UMK that year, so the UMP applies there. Other provinces will follow. The decisions that we have read:"
 }

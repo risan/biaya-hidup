@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { provinces, regencies } from './data.js';
+import { isRead } from './decisions.js';
 import { ministry } from './ministry.js';
 import { changeOf } from './prices.js';
 import { DATA_DIR, load } from './survey.js';
@@ -49,18 +50,14 @@ export const provinceWages = provinces
 
 export const wageOf = ({ provinceCode }) => provinceWages.find(({ code }) => code === provinceCode);
 
-// Every place of a province has a row, or the decision says that it has no wage of its own. A decision that was not read
-// must not look like that, so it stops the build.
+// A decision that was not read must not look like places without a wage of their own, so it stops the build.
 export function checkDecisions(decisions, cityRows) {
-  for (const { province, year, number, without } of decisions) {
-    const found = cityRows
-      .filter((row) => Number(row.year) === year && row.decision === number && row.code.startsWith(`${province}.`))
-      .map(({ code }) => code);
-    const expected = regencies.filter(({ provinceCode }) => provinceCode === province).map(({ code }) => code);
+  const unread = decisions.find((decision) => !isRead(decision, cityRows, regencies));
 
-    if (String([...found, ...without].sort()) !== String(expected.sort())) {
-      throw new Error(`Run "node scrapers/decisions.js": cities.csv does not have the wages of decision ${number}`);
-    }
+  if (unread) {
+    throw new Error(
+      `Run "node scrapers/decisions.js": cities.csv does not have the wages of decision ${unread.number}`,
+    );
   }
 
   if (new Set(decisions.map(({ province, year }) => `${province} ${year}`)).size !== decisions.length) {
@@ -92,3 +89,15 @@ export const cityWage = (code, { year }) => wageByCity.get(`${year} ${code}`) ??
 
 export const cityWageChange = (code, decision) =>
   changeOf(cityWage(code, decision), cityWage(code, { year: decision.year - 1 }));
+
+// The wage of a province in a year. In the first weeks of a year the ministry does not have it yet, but the decision about
+// the cities does.
+export function provinceWageIn(province, year = thisYear) {
+  const { history } = wageOf({ provinceCode: province });
+  const official = history.findLast((item) => item.year <= year);
+  const { current } = decisionsOf(province, year);
+  const newest = current?.year > official.year ? { year: current.year, wage: current.ump } : official;
+  const before = history.find((item) => item.year === newest.year - 1)?.wage ?? null;
+
+  return { ...newest, change: changeOf(newest.wage, before) };
+}

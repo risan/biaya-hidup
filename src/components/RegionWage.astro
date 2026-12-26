@@ -3,13 +3,11 @@
 import { formatChange, formatList, formatRupiah } from '../lib/format.js';
 import { anchor, localizeHref } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
-import { changeOf } from '../lib/prices.js';
-import { cityWage, cityWageChange, decisionsOf, wageOf, wageYear } from '../lib/wages.js';
+import { cityWage, cityWageChange, decisionsOf, provinceWageIn } from '../lib/wages.js';
 import * as m from '../paraglide/messages.js';
 
 const { region } = Astro.props;
 const locale = Astro.currentLocale ?? 'id';
-const ministry = wageOf(region);
 const { current, next } = decisionsOf(region.provinceCode);
 const percent = (change, year) => (change === null ? '' : ` (${formatChange(change, locale)} ${m.wage_since({ year: year - 1 })})`);
 
@@ -25,12 +23,11 @@ const sentences = [
     wage: formatRupiah(wageOfCity(decision) ?? decision.ump, locale),
     change: percent(cityWageChange(region.code, decision), decision.year),
   }));
-const links = [current, next].filter(Boolean).map(({ url, number }) => anchor(url, m.decision_name({ province: region.province, number })));
-// In the first weeks of a year, the ministry does not have the wages of that year yet.
-const province =
-  current?.year > wageYear
-    ? { year: current.year, wage: current.ump, change: current.year === wageYear + 1 ? changeOf(current.ump, ministry.wage) : null }
-    : { year: wageYear, wage: ministry.wage, change: ministry.change };
+const links = [current, next].filter(Boolean).flatMap(({ url, number, year, umpUrl }) => [
+  anchor(url, m.decision_name({ province: region.province, number })),
+  ...(umpUrl ? [anchor(umpUrl, `UMP ${year}`)] : []),
+]);
+const province = provinceWageIn(region.provinceCode);
 // The cities of Jakarta may not have a minimum wage of their own.
 const JAKARTA = '31';
 ---

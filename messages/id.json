@@ -261,6 +261,6 @@
   "decision_name": "Keputusan Gubernur {province} Nomor {number}",
   "city_wages_title": "UMK per kota dan kabupaten",
   "city_wages_ump": "UMP: tidak punya UMK sendiri, jadi upah minimum provinsi yang berlaku. UMP {year}: {wage}.",
-  "csv_city_wage": "UMK per kota dan kabupaten di {provinces}, dengan nomor keputusan gubernurnya",
-  "city_wage_method": "Upah minimum kota dan kabupaten (UMK) kami baca dari keputusan gubernur setiap provinsi. Program kami membaca tabel di dalam berkas PDF, lalu memeriksa bahwa setiap kota dan kabupaten ada di tabel itu, dan bahwa setiap UMK lebih tinggi daripada UMP. Provinsi lain menyusul. Keputusan yang sudah kami baca:"
+  "csv_city_wage": "UMK per kota dan kabupaten di {provinces}, dengan nomor keputusan gubernurnya. Daerah tanpa baris pada suatu tahun tidak punya UMK sendiri, jika daerah lain di provinsinya punya",
+  "city_wage_method": "Upah minimum kota dan kabupaten (UMK) kami baca dari keputusan gubernur setiap provinsi. Program kami membaca tabel di dalam berkas PDF, lalu memeriksa bahwa setiap UMK lebih tinggi daripada UMP. Daerah yang tidak ada di tabel tidak punya UMK pada tahun itu, jadi UMP yang berlaku. Provinsi lain menyusul. Keputusan yang sudah kami baca:"
 }

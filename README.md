@@ -63,7 +63,8 @@ The minimum wages are in rupiah per month, with one row for each year and one co
 [`/csv/upah/provinsi.csv`](https://biayahidup.risanb.com/csv/upah/provinsi.csv), and with names in
 [`/api/upah/provinsi.json`](https://biayahidup.risanb.com/api/upah/provinsi.json). The minimum wages of cities and
 regencies have one row for each year and place, with the decision that they come from:
-[`/csv/upah/kota.csv`](https://biayahidup.risanb.com/csv/upah/kota.csv).
+[`/csv/upah/kota.csv`](https://biayahidup.risanb.com/csv/upah/kota.csv). A place without a row in a year has no wage of its
+own when others in its province have one: the wage of the province applies.
 
 ## Source
 
@@ -113,11 +114,13 @@ so it is not a separate check.
 - From April, it fails while the ministry has no wages of that year yet.
 - `data/wages/cities.csv` has the minimum wages of cities and regencies (UMK), from the PDF decisions of the governors.
   `data/wages/decisions.json` lists the decisions: the number, the address of the file, the UMP of that year, and the
-  places `without` a wage of their own. The UMP applies there.
+  places `without` a wage of their own. The UMP applies there. `umpUrl` is the official source of a UMP that the ministry
+  does not have yet.
 - **Once a year**, when a governor decides (from late November to 31 December), add the decision to that list and run
   `node scrapers/decisions.js`. It reads only what is new, or has another number. It stops when the heading of the file has
   another number or year, when a place is neither in the table nor in `without`, or when a wage is not higher than the
-  UMP. The site does not build while a decision in the list was not read.
+  UMP. The site does not build while a decision in the list was not read. To read a corrected file with the same
+  number, delete its rows first.
 - `.github/workflows/decisions.yml` fails in January and February while a province of last year has no new decision.
 - What a wage buys is the UMP divided by the average price today in the province, from the survey of the Ministry of Trade.
 

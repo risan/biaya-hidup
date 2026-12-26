@@ -90,9 +90,11 @@ export function cityWageCsv() {
   return toCsv(
     ['year', 'code', 'name', 'province', 'wage', 'decision', 'url'],
     cityRows.map(({ year, code, wage, decision }) => {
-      const { region, province } = places.get(code);
+      const { region, province, provinceCode } = places.get(code);
+      // Two governors can use the same number.
+      const { url } = decisions.find((item) => item.number === decision && item.province === provinceCode);
 
-      return [year, code, region, province, wage, decision, decisions.find(({ number }) => number === decision).url];
+      return [year, code, region, province, wage, decision, url];
     }),
   );
 }

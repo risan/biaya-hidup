@@ -1,9 +1,10 @@
 // The minimum wage of each city and regency (UMK), from the decisions of the governors, which are PDF files.
-// `node scrapers/decisions.js` reads the decisions in data/wages/decisions.json that have no wages yet.
+// `node scrapers/decisions.js` reads the decisions in data/wages/decisions.json that do not have all their wages yet.
 // `node scrapers/decisions.js --check` fails when a province with a decision of last year has none of this year.
 import { readFile, writeFile } from 'node:fs/promises';
 import { extractText } from 'unpdf';
 import { parseCsv, toCsv } from '../src/lib/csv.js';
+import { isRead } from '../src/lib/decisions.js';
 
 const DATA = new URL('../data/', import.meta.url).pathname;
 const FILE = `${DATA}wages/cities.csv`;
@@ -98,7 +99,7 @@ async function main() {
     const { province, year, number, url } = decision;
     const isOfProvince = (row) => Number(row.year) === year && row.code.startsWith(`${province}.`);
 
-    if (rows.some((row) => isOfProvince(row) && row.decision === number)) {
+    if (isRead(decision, rows, regencies)) {
       continue;
     }
 
@@ -116,7 +117,7 @@ async function main() {
       regencies.filter((regency) => regency.province_code === province),
     );
 
-    // A decision with another number replaces the one before.
+    // Also the rows of an older decision, or of one that was not complete.
     rows = rows.filter((row) => !isOfProvince(row));
     rows.push(...[...wages].map(([code, wage]) => ({ year: String(year), code, wage, decision: number })));
     rows.sort((a, b) => a.year - b.year || a.code.localeCompare(b.code));
