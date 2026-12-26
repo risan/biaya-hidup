@@ -1,6 +1,5 @@
 // The minimum wage of each province (UMP) by year, from the Excel files of the Ministry of Manpower.
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname } from 'node:path';
+import { readFile, writeFile } from 'node:fs/promises';
 import { strFromU8, unzipSync } from 'fflate';
 import { parseCsv, toCsv } from '../src/lib/csv.js';
 import { wait } from './pihps.js';
@@ -13,8 +12,8 @@ const AVERAGE = 'rata-rata';
 const NAMES_THERE = { 'Bangka Belitung': '19', 'DI. Yogyakarta': '34' };
 // No minimum wage of a month was ever outside this range in these years.
 const [LOWEST, HIGHEST] = [1_000_000, 20_000_000];
-// The ministry had published the wages of the year before this month in every year but one.
-const LAST_MONTH = 2;
+// The latest file so far came in March.
+const LATE_MONTH = 4;
 
 const decode = (text) =>
   text
@@ -57,7 +56,7 @@ function yearColumns(rows) {
   const provinceRow = rows.findIndex((row) => Object.values(row).includes('Provinsi'));
   const header = Object.entries(rows[provinceRow] ?? {});
   const years = header.flatMap(([column, value]) => {
-    const year = String(value).match(/^(?:Tahun )?(20\d\d)\*?$/)?.[1];
+    const year = String(value).match(/20\d\d/)?.[0];
 
     return year ? [[column, year]] : [];
   });
@@ -71,13 +70,13 @@ function yearColumns(rows) {
     .flatMap((row) => Object.values(row))
     .map((value) => String(value).match(/^Tahun (20\d\d)$/)?.[1])
     .find(Boolean);
-  const column = header.find(([, value]) => /^(UMP|Upah Minimum)/.test(value))?.[0];
+  const columns = header.filter(([, value]) => /^(UMP|Upah Minimum)/.test(value));
 
-  if (!year || !column) {
-    throw new Error('No year or no column with the wages');
+  if (!year || columns.length !== 1) {
+    throw new Error('No year, or not one column with the wages');
   }
 
-  return [[column, year]];
+  return [[columns[0][0], year]];
 }
 
 // Returns year -> province code -> wage. `codes` has the code by name.
@@ -121,6 +120,51 @@ export function readWages(rows, codes) {
   return wages;
 }
 
+// The years in the title of a file: "Tahun 2026", or "Tahun 2018 sampai dengan Tahun 2022".
+function yearsOf(title) {
+  const years = [...title.matchAll(/20\d\d/g)].map(([year]) => Number(year));
+
+  return Array.from({ length: years.at(-1) - years[0] + 1 }, (_, index) => String(years[0] + index));
+}
+
+// All files together, as rows of the CSV. `files` has the title and the wages of each, and a newer file has the
+// corrections of an older one. `saved` has the rows of the last time: a number there never disappears.
+export function mergeFiles(files, provinces, saved) {
+  const wages = new Map();
+
+  for (const { title, wages: found } of files) {
+    if (String([...found.keys()].sort()) !== String(yearsOf(title))) {
+      throw new Error(`"${title}" has the wages of ${[...found.keys()].join(', ')}`);
+    }
+
+    for (const [year, byProvince] of found) {
+      wages.set(year, { ...wages.get(year), ...byProvince });
+    }
+  }
+
+  const years = [...wages.keys()].sort();
+  const rows = years.map((year) => ({ year, ...wages.get(year) }));
+  const missing = provinces.filter(({ code }) => !rows.at(-1)?.[code]);
+
+  if (missing.length) {
+    throw new Error(`${years.at(-1)} has no wage for ${missing.map(({ name }) => name).join(', ')}`);
+  }
+
+  if (years.some((year, index) => Number(year) !== Number(years[0]) + index)) {
+    throw new Error(`A year is missing: ${years.join(', ')}`);
+  }
+
+  for (const { year, ...old } of saved) {
+    const lost = Object.keys(old).filter((code) => old[code] && !wages.get(year)?.[code]);
+
+    if (lost.length) {
+      throw new Error(`The files no longer have the wages of ${year} for ${lost.join(', ')}`);
+    }
+  }
+
+  return rows;
+}
+
 async function download(url) {
   for (let attempt = 1; ; attempt += 1) {
     try {
@@ -144,43 +188,43 @@ async function download(url) {
 async function main() {
   const provinces = parseCsv(await readFile(`${DATA}provinces.csv`, 'utf8'));
   const codes = new Map([...provinces.map(({ code, name }) => [name, code]), ...Object.entries(NAMES_THERE)]);
-  const { data } = await (await download(LIST)).json();
-  // A newer file has the corrections of an older one.
-  const files = data.data.filter(({ judul }) => TITLE.test(judul.trim())).sort((a, b) => a.id - b.id);
-  const wages = new Map();
+  const saved = parseCsv(await readFile(FILE, 'utf8'));
+  const { data: list } = await (await download(LIST)).json();
+  const files = [];
 
-  for (const { judul, file } of files) {
-    try {
-      const bytes = new Uint8Array(await (await download(file)).arrayBuffer());
+  if (list.total > list.data.length) {
+    throw new Error(`The list has ${list.total} files, and only ${list.data.length} arrived`);
+  }
 
-      for (const [year, found] of readWages(readSheet(bytes), codes)) {
-        wages.set(year, { ...wages.get(year), ...found });
+  for (const { judul, file } of list.data.toSorted((a, b) => a.id - b.id)) {
+    const title = judul.trim();
+
+    if (TITLE.test(title)) {
+      try {
+        const bytes = new Uint8Array(await (await download(file)).arrayBuffer());
+
+        files.push({ title, wages: readWages(readSheet(bytes), codes) });
+      } catch (error) {
+        throw new Error(`${title}: ${error.message}`, { cause: error });
       }
-    } catch (error) {
-      throw new Error(`${judul.trim()}: ${error.message}`, { cause: error });
     }
   }
 
-  const years = [...wages.keys()].sort();
-  const newest = wages.get(years.at(-1)) ?? {};
-  const missing = provinces.filter(({ code }) => !(code in newest));
+  const rows = mergeFiles(files, provinces, saved);
+  const newest = Number(rows.at(-1).year);
   const today = new Date(Date.now() + 7 * 3_600_000);
 
-  if (missing.length) {
-    throw new Error(`${years.at(-1)} has no wage for ${missing.map(({ name }) => name).join(', ')}`);
-  }
-
-  await mkdir(dirname(FILE), { recursive: true });
   await writeFile(
     FILE,
     toCsv(
       ['year', ...provinces.map(({ code }) => code)],
-      years.map((year) => [year, ...provinces.map(({ code }) => wages.get(year)[code])]),
+      rows.map((row) => [row.year, ...provinces.map(({ code }) => row[code])]),
     ),
   );
-  console.log(`Newest year: ${years.at(-1)}, from ${files.length} files`);
+  console.log(`Newest year: ${newest}, from ${files.length} files`);
 
-  if (today.getUTCMonth() + 1 >= LAST_MONTH && Number(years.at(-1)) < today.getUTCFullYear()) {
+  // The numbers above are good, so the workflow saves them also when this fails.
+  if (newest < today.getUTCFullYear() && today.getUTCMonth() + 1 >= LATE_MONTH) {
     throw new Error(`The ministry has no wages of ${today.getUTCFullYear()} yet`);
   }
 }

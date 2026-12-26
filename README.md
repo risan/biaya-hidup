@@ -101,8 +101,9 @@ so it is not a separate check.
   `data/wages/provinces.csv` again. The four provinces of 2022 start in 2024. The ministry has no UMP for Central Java,
   Yogyakarta and East Java in 2016.
 - Each file also has the average of all provinces. The collector saves nothing when that is not the average of the
-  numbers it read, or when a province has no wage in the newest year.
-- From February, it fails while the ministry has no wages of that year yet.
+  numbers it read, when the title names other years than the sheet, when a province has no wage in the newest year, or
+  when a saved number is no longer there.
+- From April, it fails while the ministry has no wages of that year yet.
 - What a wage buys is the UMP divided by the average price today in the province, from the survey of the Ministry of Trade.
 
 ## The Survey of the Ministry of Trade
@@ -169,7 +170,7 @@ node scrapers/bps.js --from 1979                        # inflation, everything
 node scrapers/kemnaker.js                               # minimum wages, everything
 ```
 
-GitHub Actions collects the survey of Bank Indonesia twice a day, the Ministry of Trade and the shop once a day, inflation on the first ten days of each month, and minimum wages daily in January and monthly after that. It commits the changes. Cloudflare then builds the site.
+GitHub Actions collects the survey of Bank Indonesia twice a day, the Ministry of Trade and the shop once a day, inflation on the first ten days of each month, and minimum wages daily from January to March and monthly after that. It commits the changes. Cloudflare then builds the site.
 
 The collector of Bank Indonesia stops at an unknown city, a price it cannot read, or when there is no price for 14 days. For a new city, add a
 line to `data/cities.csv`.

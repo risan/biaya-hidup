@@ -43,3 +43,24 @@ test('the page of a city has the wage of its province, and says that a city can 
   await page.goto('/kota/jakarta-selatan/');
   await expect(page.locator('main')).toContainText('Upah ini berlaku di seluruh Jakarta.');
 });
+
+test('the wages work in English without WebGL, and the other language keeps the province', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto('/en/upah/?provinsi=35');
+  await expect(page.locator('.map-message')).toBeVisible();
+  await expect(page.locator('.wage-list .is-selected')).toContainText('What the wage of 1 month buys');
+  await page.locator('.lang-switch').getByRole('link', { name: 'ID' }).click();
+  await expect(page).toHaveURL('/upah/?provinsi=35');
+  await expect(page.locator('.wage-list .is-selected')).toContainText('Yang bisa dibeli dengan upah 1 bulan');
+});
+
+test('borders that do not load can be tried again', async ({ page }) => {
+  await page.route('**/provinces.*.json', (route) => route.abort());
+  await page.goto('/upah/');
+  await expect(page.getByRole('alert')).toContainText('Data tidak dapat dimuat.');
+  await page.unroute('**/provinces.*.json');
+  await page.getByRole('button', { name: 'Coba lagi' }).click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});

@@ -31,7 +31,7 @@ export const provinceWages = provinces
       code,
       name,
       wage,
-      change: changeOf(wage, history.at(-2).wage),
+      change: changeOf(wage, history.find(({ year }) => year === wageYear - 1)?.wage ?? null),
       history,
       buys: BASKET.map((id) => {
         const price = provincePrice(id, code);

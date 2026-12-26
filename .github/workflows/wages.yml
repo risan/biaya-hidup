@@ -2,9 +2,9 @@ name: Update minimum wages
 
 on:
   schedule:
-    # 13:40 WIB. The ministry publishes one file a year, mostly in the first half of January.
-    - cron: "40 6 * 1 *"
-    - cron: "40 6 1 2-12 *"
+    # 13:40 WIB. The ministry publishes one file a year: mostly in the first half of January, once in March.
+    - cron: "40 6 * 1-3 *"
+    - cron: "40 6 1 4-12 *"
   workflow_dispatch:
 
 permissions:
@@ -33,7 +33,9 @@ jobs:
       - run: node --test scrapers/kemnaker.test.js
       - run: node scrapers/kemnaker.js
 
+      # The collector writes only good numbers. It can still fail after that, when the ministry is late.
       - name: Commit data
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

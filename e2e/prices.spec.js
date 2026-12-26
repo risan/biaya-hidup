@@ -69,6 +69,13 @@ test('words typed before the scripts start are searched', async ({ page }) => {
   await expect(page).toHaveURL(/kota=94\.\d\d/);
 });
 
+test('words typed after a click that came before the scripts are searched', async ({ page }) => {
+  await useEarly(page, '/pangan/', /\/_astro\/PriceExplorer[^/]*\.js$/, () => page.locator('#place').click());
+  await page.locator('#place').pressSequentially('nabire');
+  await expect(page.locator('#place')).toHaveValue('nabire');
+  await expect(page.getByRole('option', { name: 'Kab. Nabire' })).toBeVisible();
+});
+
 test('a city that the browser restores with the address stays chosen', async ({ page }) => {
   await useEarly(page, '/pangan/?kota=32.73', /\/_astro\/PriceExplorer[^/]*\.js$/, () =>
     page.locator('#place').fill('Bandung'),
