@@ -1,9 +1,12 @@
 name: Update minimum wages
 
 on:
+  # The container at home pushes the files of the ministry (home-fetcher/README.md).
+  push:
+    branches: [main]
+    paths: [data/wages/files/**]
   schedule:
-    # 13:40 WIB. The ministry publishes one file a year: mostly in the first half of January, once in March.
-    - cron: "40 6 * 1-3 *"
+    # From April, this fails when the wages of the year did not arrive.
     - cron: "40 6 1 4-12 *"
   workflow_dispatch:
 

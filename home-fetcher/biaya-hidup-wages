@@ -1,0 +1,32 @@
+#!/bin/sh
+# Cron runs this once a day in the container at home. It saves the files of the ministry, and pushes them when they
+# changed. Git uses more memory than the program, so it runs only then.
+cd /srv/biaya-hidup/repo || exit 1
+
+files=data/wages/files
+
+push() {
+  for attempt in 1 2 3; do
+    if git pull --quiet --rebase && git push --quiet; then
+      echo "Pushed"
+      return 0
+    fi
+
+    sleep $((attempt * 10))
+  done
+
+  return 1
+}
+
+date '+%F %T'
+mkdir -p "$files" && /usr/local/bin/biaya-hidup-fetch "$files" || exit 1
+git add "$files" || exit 1
+
+if ! git diff --cached --quiet; then
+  git commit --quiet -m "Save the wage files of the ministry $(date +%F)" || exit 1
+fi
+
+# Also a commit that an earlier run could not push.
+if [ "$(git rev-list --count '@{upstream}..HEAD')" != 0 ]; then
+  push || { echo "The push failed" >&2; exit 1; }
+fi

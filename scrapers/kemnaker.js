@@ -1,12 +1,12 @@
-// The minimum wage of each province (UMP) by year, from the Excel files of the Ministry of Manpower.
+// The minimum wage of each province (UMP) by year, from the Excel files of the Ministry of Manpower. Its site does not
+// answer GitHub, so `home-fetcher/` saves the files here first.
 import { readFile, writeFile } from 'node:fs/promises';
 import { strFromU8, unzipSync } from 'fflate';
 import { parseCsv, toCsv } from '../src/lib/csv.js';
-import { wait } from './pihps.js';
 
-const LIST = 'https://satudata.kemnaker.go.id/api/v1/data/list_data?page=1&limit=100&search=UMP';
 const DATA = new URL('../data/', import.meta.url).pathname;
 const FILE = `${DATA}wages/provinces.csv`;
+const SOURCES = `${DATA}wages/files/`;
 const TITLE = /^(Nilai )?(UMP|Upah Minimum Provinsi)\b.*\bTahun \d{4}/;
 const AVERAGE = 'rata-rata';
 const NAMES_THERE = { 'Bangka Belitung': '19', 'DI. Yogyakarta': '34' };
@@ -165,45 +165,19 @@ export function mergeFiles(files, provinces, saved) {
   return rows;
 }
 
-async function download(url) {
-  for (let attempt = 1; ; attempt += 1) {
-    try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(60_000) });
-
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-
-      return response;
-    } catch (error) {
-      if (attempt === 4) {
-        throw new Error(`${url}: ${error.message}`, { cause: error });
-      }
-
-      await wait(attempt * 5000);
-    }
-  }
-}
-
 async function main() {
   const provinces = parseCsv(await readFile(`${DATA}provinces.csv`, 'utf8'));
   const codes = new Map([...provinces.map(({ code, name }) => [name, code]), ...Object.entries(NAMES_THERE)]);
   const saved = parseCsv(await readFile(FILE, 'utf8'));
-  const { data: list } = await (await download(LIST)).json();
+  const list = JSON.parse(await readFile(`${SOURCES}list.json`, 'utf8'));
   const files = [];
 
-  if (list.total > list.data.length) {
-    throw new Error(`The list has ${list.total} files, and only ${list.data.length} arrived`);
-  }
-
-  for (const { judul, file } of list.data.toSorted((a, b) => a.id - b.id)) {
+  for (const { id, judul } of list.toSorted((a, b) => a.id - b.id)) {
     const title = judul.trim();
 
     if (TITLE.test(title)) {
       try {
-        const bytes = new Uint8Array(await (await download(file)).arrayBuffer());
-
-        files.push({ title, wages: readWages(readSheet(bytes), codes) });
+        files.push({ title, wages: readWages(readSheet(await readFile(`${SOURCES}${id}.xlsx`)), codes) });
       } catch (error) {
         throw new Error(`${title}: ${error.message}`, { cause: error });
       }
