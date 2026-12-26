@@ -70,6 +70,11 @@ const percent = (value) => formatPercent(value, locale);
     gap: var(--s-4);
   }
 
+  /* On a phone, the long names wrap, so that both numbers are in sight. */
+  .inflation-grid .tbl :is(td, th):first-child {
+    white-space: normal;
+  }
+
   @media (max-width: 959px) {
     .inflation-grid {
       grid-template-columns: minmax(0, 1fr);

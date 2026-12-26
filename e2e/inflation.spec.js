@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures.js';
+import { PHONE, expect, test } from './fixtures.js';
 
 const percent = (value) =>
   new Intl.NumberFormat('id-ID', { style: 'percent', minimumFractionDigits: 2 }).format(value / 100);
@@ -91,4 +91,10 @@ test('the chart of a city shows its inflation beside that of the country', async
   await chart.locator('.u-over').hover();
   await expect(chart.locator('.tip-row')).toHaveCount(2);
   await expect(chart.locator('.tip-row').last()).toContainText('%');
+});
+
+test('a phone shows the inflation of a city and of the country side by side', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await page.goto('/kota/bandung/');
+  await expect(page.getByRole('columnheader', { name: 'Indonesia', exact: true })).toBeInViewport({ ratio: 1 });
 });
