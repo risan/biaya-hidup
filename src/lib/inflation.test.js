@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { parseCsv } from './csv.js';
-import { linked, yearlyFromMonthly } from './inflation-math.js';
 import {
   costSinceJanuary,
   COUNTRY,
@@ -12,22 +11,12 @@ import {
   inflationPlaces,
   inflationSeries,
   latestInflation,
+  linked,
   month,
   months,
 } from './inflation.js';
 import { provinces, regencies } from './data.js';
 import { places } from './ministry.js';
-
-test('changes by month add up over a year, and a missing month gives no number', () => {
-  assert.equal(linked([10, 10]).toFixed(2), '21.00');
-  assert.equal(linked([10, null]), null);
-
-  const yearly = yearlyFromMonthly([null, ...Array(12).fill(1), -5]);
-
-  assert.deepEqual([yearly.length, yearly[11]], [14, null]);
-  assert.equal(yearly[12].toFixed(2), '12.68');
-  assert.equal(yearly[13].toFixed(2), '5.99');
-});
 
 test('no month is missing since 1979', () => {
   const next = (date) => (date.endsWith('12') ? `${Number(date.slice(0, 4)) + 1}-01` : null);
@@ -41,24 +30,17 @@ test('no month is missing since 1979', () => {
   assert.ok(!inflationSeries(COUNTRY).monthly.includes(null));
 });
 
-test('each December has the official number, also when the months do not add up to it', () => {
-  const inDecember = (year) => inflationSeries(COUNTRY).yearly[months.indexOf(`${year}-12`)];
+test('the change in a year is only a number of BPS: each month since 2024, and each December before', () => {
+  const { yearly } = inflationSeries(COUNTRY);
 
-  // The years with the largest difference, and one without.
-  assert.deepEqual([1998, 2008, 2010, 2022].map(inDecember), [77.63, 11.06, 6.96, 5.51]);
-});
-
-test('our own numbers for Indonesia are as close to the official ones as the site says', () => {
-  const { monthly } = inflationSeries(COUNTRY);
-  const calculated = yearlyFromMonthly(monthly);
-  const official = parseCsv(readFileSync('data/inflation/yearly.csv', 'utf8'));
-  const limits = { 2008: 0.7, 2010: 0.5 };
-
-  for (const { date, '00': percent } of official.filter((row) => row.date > '1999' && row.date < '2024')) {
-    const difference = Math.abs(calculated[months.indexOf(date)] - Number(percent));
-
-    assert.ok(difference < (limits[date.slice(0, 4)] ?? 0.1), `${date}: ${difference}`);
-  }
+  months.forEach((date, index) => {
+    assert.equal(yearly[index] !== null, date >= '2024' || date.endsWith('-12'), date);
+  });
+  // The months of these years do not add up to the official number.
+  assert.deepEqual(
+    ['1998-12', '2008-12', '2010-12', '2022-12'].map((date) => yearly[months.indexOf(date)]),
+    [77.63, 11.06, 6.96, 5.51],
+  );
 });
 
 test('every file has the newest month, with a number for each place and province', () => {
@@ -99,14 +81,19 @@ test('all 150 places have a page on this site, and Jakarta is one place', () => 
   assert.equal(Object.values(latestInflation('32.73').groups).filter(Number.isFinite).length, groups.length);
 });
 
-test('a history starts at the first number, and the cost of a year only counts the months after January', () => {
+test('a history starts at the first number', () => {
   assert.equal(inflationHistory(COUNTRY).dates[0], '1979-01');
   assert.notEqual(inflationHistory('11.04').inflation.monthly[0], null);
+});
 
+test('the cost since January has the later months of that year, and then the official whole years', () => {
+  const { monthly, yearly } = inflationSeries(COUNTRY);
   const cost = costSinceJanuary();
-  const january = months.indexOf('2024-01');
-  const expected = 1 + linked(inflationSeries(COUNTRY).monthly.slice(january + 1)) / 100;
+  const at = (date) => months.indexOf(date);
+  const afterJanuary = (year) => 1 + linked(monthly.slice(at(`${year}-02`), at(`${year}-12`) + 1)) / 100;
+  const during2008 = 1 + yearly[at('2008-12')] / 100;
 
-  assert.equal(cost[2024], Number(expected.toFixed(4)));
-  assert.ok(cost[1980] > cost[1990] && cost[1990] > cost[2020]);
+  assert.equal(linked([10, 10]).toFixed(2), '21.00');
+  // The years after 2008 are in both, so they fall away.
+  assert.ok(Math.abs(cost[2007] / cost[2008] - (afterJanuary(2007) * during2008) / afterJanuary(2008)) < 0.001);
 });

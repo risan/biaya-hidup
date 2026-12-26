@@ -79,9 +79,9 @@ so it is not a separate check.
 - The collector stops when a table, place, group or month has another name than expected, and then saves nothing.
 - It also saves nothing while some tables do not have the newest month yet, or not for every place. On the tenth day of
   the month it then fails.
-- The change in a year is the number of BPS since 2024 and in each December. For the other months before 2024,
-  `src/lib/inflation.js` calculates it from 12 changes by month. For Indonesia, that is usually less than 0.1 point from
-  the official number since 1999, but up to 0.7 points around 2008 and 3 points around 1998. A city can be further off.
+- The change in a year is there for each month since 2024, and before that only for December. The site does not calculate
+  the other months from the changes by month. After BPS changes its list, that is wrong by up to 0.7 points for Indonesia
+  in December 2008 and 2.8 points in 1998, and by up to 12 points for a city.
 - The list of cities and products of BPS changes every few years. So the history of a city can start late, and its line
   can jump: Bandung goes from 0.63% in December 2023 to 1.90% in January 2024.
 - Some old numbers do not fit each other: the months of 2010 give 6.55% for Indonesia, and the official year is 6.96%.

@@ -1,9 +1,9 @@
 // Inflation from Statistics Indonesia (BPS): in the country, in the provinces, and in 150 cities and regencies.
 import { regencies } from './data.js';
-import { linked, yearlyFromMonthly } from './inflation-math.js';
 import { load } from './survey.js';
 
 export const COUNTRY = '00';
+const MONTHS_IN_YEAR = 12;
 // BPS has one number for the five cities of Jakarta together.
 const JAKARTA = '31';
 const CENTRAL_JAKARTA = '31.71';
@@ -12,7 +12,8 @@ const read = (file) => load(`inflation/${file}`);
 const monthlyRows = read('monthly');
 const yearlyRows = new Map(read('yearly').map((row) => [row.date, row]));
 const numberOf = (row, code) => (row?.[code] ? Number(row[code]) : null);
-const rounded = (value) => (value === null ? null : Number(value.toFixed(2)));
+// The change over all these changes together, in percent: [10, 10] is 21.
+export const linked = (changes) => (changes.reduce((level, change) => level * (1 + change / 100), 1) - 1) * 100;
 
 export const months = monthlyRows.map(({ date }) => date);
 export const month = months.at(-1);
@@ -35,16 +36,14 @@ export const inflationPlaceOf = ({ code, provinceCode }) =>
 
 const seriesByCode = new Map();
 
-// Each month of one place. The changes in a year are those of BPS since 2024 and in each December, and calculated for
-// the other months.
+// Each month of one place, in percent. Before 2024, BPS has the change in a year only for December. It cannot be
+// calculated from the changes by month: after a new list of products, that is up to 12 points wrong.
 export function inflationSeries(code) {
   if (!seriesByCode.has(code)) {
-    const monthly = monthlyRows.map((row) => numberOf(row, code));
-    const yearly = yearlyFromMonthly(monthly).map(
-      (change, index) => numberOf(yearlyRows.get(months[index]), code) ?? rounded(change),
-    );
-
-    seriesByCode.set(code, { monthly, yearly });
+    seriesByCode.set(code, {
+      monthly: monthlyRows.map((row) => numberOf(row, code)),
+      yearly: months.map((date) => numberOf(yearlyRows.get(date), code)),
+    });
   }
 
   return seriesByCode.get(code);
@@ -64,15 +63,24 @@ export function inflationHistory(code) {
   return { dates: months.slice(first), inflation: { yearly: yearly.slice(first), monthly: monthly.slice(first) } };
 }
 
-// How many times more expensive life is now than in January of each year.
+// How many times more expensive life is now than in January of each year: the other months of that year, and then the
+// number of BPS for each whole year.
 export function costSinceJanuary() {
-  const { monthly } = inflationSeries(COUNTRY);
+  const { monthly, yearly } = inflationSeries(COUNTRY);
+  const years = Object.entries(Object.groupBy(months.keys(), (index) => months[index].slice(0, 4)));
+  const changesOf = (indexes) =>
+    indexes.length === MONTHS_IN_YEAR ? [yearly[indexes.at(-1)]] : indexes.map((index) => monthly[index]);
 
   return Object.fromEntries(
-    months.flatMap((date, index) =>
-      date.endsWith('-01') && index < months.length - 1
-        ? [[date.slice(0, 4), Number((1 + linked(monthly.slice(index + 1)) / 100).toFixed(4))]]
-        : [],
-    ),
+    years
+      .map(([year, indexes], position) => [
+        year,
+        [
+          ...indexes.slice(1).map((index) => monthly[index]),
+          ...years.slice(position + 1).flatMap(([, later]) => changesOf(later)),
+        ],
+      ])
+      .filter(([, changes]) => changes.length)
+      .map(([year, changes]) => [year, Number((1 + linked(changes) / 100).toFixed(4))]),
   );
 }

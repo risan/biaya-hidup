@@ -66,7 +66,11 @@ const lines = computed(() => {
     times.findIndex((time) => time >= from),
   );
 
-  return [times.slice(first), ...names.value.map((name) => pricesOn(dates, files.value[name]).slice(first))];
+  const columns = names.value.map((name) => pricesOn(dates, files.value[name]));
+  // Before 2024, the change in a year is there only for December. Months without a number are not on the line.
+  const isShown = (index) => index >= first && (!props.isInflation || columns.some((column) => column[index] !== null));
+
+  return [times, ...columns].map((column) => column.filter((_, index) => isShown(index)));
 });
 let chart = null;
 let Plot = null;
@@ -158,7 +162,12 @@ function draw() {
     grid: { stroke: cssColor('--rule'), width: 1 },
     ticks: { stroke: cssColor('--rule'), width: 1 },
   };
-  const line = (color, width) => ({ stroke: cssColor(color), width, points: { show: false } });
+  const line = (color, width) => ({
+    stroke: cssColor(color),
+    width,
+    points: { show: false },
+    spanGaps: props.isInflation,
+  });
 
   chart = new Plot(
     {
