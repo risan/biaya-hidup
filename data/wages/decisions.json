@@ -1,5 +1,97 @@
 [
   {
+    "province": "11",
+    "year": 2026,
+    "isMinistry": true,
+    "number": "18 Tahun 2026",
+    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+    "ump": 3932552,
+    "without": [
+      "11.01",
+      "11.02",
+      "11.03",
+      "11.04",
+      "11.05",
+      "11.06",
+      "11.07",
+      "11.08",
+      "11.09",
+      "11.10",
+      "11.11",
+      "11.12",
+      "11.13",
+      "11.14",
+      "11.15",
+      "11.17",
+      "11.18",
+      "11.72",
+      "11.73",
+      "11.74",
+      "11.75"
+    ]
+  },
+  {
+    "province": "14",
+    "year": 2026,
+    "isMinistry": true,
+    "number": "18 Tahun 2026",
+    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+    "ump": 3780495,
+    "without": [
+      "14.04",
+      "14.10"
+    ]
+  },
+  {
+    "province": "16",
+    "year": 2026,
+    "isMinistry": true,
+    "number": "18 Tahun 2026",
+    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+    "ump": 3942963,
+    "without": [
+      "16.01",
+      "16.02",
+      "16.09",
+      "16.10",
+      "16.11",
+      "16.12",
+      "16.72",
+      "16.73",
+      "16.74"
+    ]
+  },
+  {
+    "province": "19",
+    "year": 2026,
+    "isMinistry": true,
+    "number": "18 Tahun 2026",
+    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+    "ump": 4035000,
+    "without": [
+      "19.01",
+      "19.02",
+      "19.03",
+      "19.04",
+      "19.05",
+      "19.06",
+      "19.71"
+    ]
+  },
+  {
+    "province": "21",
+    "year": 2026,
+    "isMinistry": true,
+    "number": "18 Tahun 2026",
+    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+    "ump": 3879520,
+    "without": [
+      "21.03",
+      "21.04",
+      "21.72"
+    ]
+  },
+  {
     "province": "32",
     "year": 2025,
     "number": "561.7/Kep.798-Kesra/2024",
@@ -22,7 +114,10 @@
     "url": "https://jdih.jabarprov.go.id/page/eksekusi_download/32/2026kg0320740.pdf",
     "ump": 3000000,
     "umpUrl": "https://jabarprov.go.id/berita/kdm-tetapkan-ump-jawa-barat-2027-sebesar-rp3-juta-26915",
-    "without": ["32.07", "32.79"]
+    "without": [
+      "32.07",
+      "32.79"
+    ]
   },
   {
     "province": "33",
@@ -39,7 +134,11 @@
     "url": "https://jdih.jatengprov.go.id/inventarisasi-hukum/file/kepgub_100-3-3-1-452_th_2026/sk_100.3.3.1-452_th_2026_auten.pdf",
     "ump": 2655454,
     "umpUrl": "https://jdih.jatengprov.go.id/inventarisasi-hukum/file/kepgub_100-3-3-1-438_th_2026/sk_100.3.3.1-438_th_2026_auten.pdf",
-    "without": ["33.05", "33.15", "33.71"]
+    "without": [
+      "33.05",
+      "33.15",
+      "33.71"
+    ]
   },
   {
     "province": "34",
@@ -91,5 +190,229 @@
     "ump": 3372828.7,
     "umpUrl": "https://ppid.bantenprov.go.id/storage/document/kepgub-banten-um-provinsi-2027-202611211200.pdf",
     "without": []
+  },
+  {
+    "province": "62",
+    "year": 2026,
+    "isMinistry": true,
+    "number": "18 Tahun 2026",
+    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+    "ump": 3686138,
+    "without": []
+  },
+  {
+    "province": "63",
+    "year": 2026,
+    "isMinistry": true,
+    "number": "18 Tahun 2026",
+    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+    "ump": 3725000,
+    "without": [
+      "63.01",
+      "63.03",
+      "63.04",
+      "63.05",
+      "63.06",
+      "63.07",
+      "63.11"
+    ],
+    "unknown": [
+      "63.08"
+    ]
+  },
+  {
+    "province": "64",
+    "year": 2026,
+    "isMinistry": true,
+    "number": "18 Tahun 2026",
+    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+    "ump": 3762431,
+    "without": [
+      "64.11"
+    ]
+  },
+  {
+    "province": "65",
+    "year": 2026,
+    "isMinistry": true,
+    "number": "18 Tahun 2026",
+    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+    "ump": 3775243,
+    "without": []
+  },
+  {
+    "province": "71",
+    "year": 2026,
+    "isMinistry": true,
+    "number": "18 Tahun 2026",
+    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+    "ump": 4002630,
+    "without": [
+      "71.01",
+      "71.02",
+      "71.03",
+      "71.04",
+      "71.05",
+      "71.06",
+      "71.07",
+      "71.08",
+      "71.09",
+      "71.10",
+      "71.11",
+      "71.72",
+      "71.73",
+      "71.74"
+    ]
+  },
+  {
+    "province": "73",
+    "year": 2026,
+    "isMinistry": true,
+    "number": "18 Tahun 2026",
+    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+    "ump": 3921088,
+    "without": [
+      "73.01",
+      "73.02",
+      "73.03",
+      "73.04",
+      "73.05",
+      "73.06",
+      "73.07",
+      "73.08",
+      "73.09",
+      "73.11",
+      "73.12",
+      "73.13",
+      "73.14",
+      "73.15",
+      "73.16",
+      "73.17",
+      "73.18",
+      "73.22",
+      "73.26",
+      "73.72",
+      "73.73"
+    ]
+  },
+  {
+    "province": "82",
+    "year": 2026,
+    "isMinistry": true,
+    "number": "18 Tahun 2026",
+    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+    "ump": 3510240,
+    "without": [
+      "82.01",
+      "82.02",
+      "82.03",
+      "82.04",
+      "82.05",
+      "82.06",
+      "82.07",
+      "82.08",
+      "82.72"
+    ]
+  },
+  {
+    "province": "91",
+    "year": 2026,
+    "isMinistry": true,
+    "number": "18 Tahun 2026",
+    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+    "ump": 4436283,
+    "without": [
+      "91.03",
+      "91.05",
+      "91.06",
+      "91.10",
+      "91.11",
+      "91.15",
+      "91.19",
+      "91.20",
+      "91.71"
+    ]
+  },
+  {
+    "province": "92",
+    "year": 2026,
+    "isMinistry": true,
+    "number": "18 Tahun 2026",
+    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+    "ump": 3841000,
+    "without": [
+      "92.02",
+      "92.03",
+      "92.06",
+      "92.07",
+      "92.08",
+      "92.11",
+      "92.12"
+    ]
+  },
+  {
+    "province": "93",
+    "year": 2026,
+    "isMinistry": true,
+    "number": "18 Tahun 2026",
+    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+    "ump": 4508100,
+    "without": [
+      "93.01",
+      "93.02",
+      "93.03",
+      "93.04"
+    ]
+  },
+  {
+    "province": "94",
+    "year": 2026,
+    "isMinistry": true,
+    "number": "18 Tahun 2026",
+    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+    "ump": 4285848,
+    "without": [
+      "94.01",
+      "94.02",
+      "94.03",
+      "94.05",
+      "94.06",
+      "94.07",
+      "94.08"
+    ]
+  },
+  {
+    "province": "95",
+    "year": 2026,
+    "isMinistry": true,
+    "number": "18 Tahun 2026",
+    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+    "ump": 4508714,
+    "without": [
+      "95.01",
+      "95.02",
+      "95.03",
+      "95.04",
+      "95.05",
+      "95.06",
+      "95.07",
+      "95.08"
+    ]
+  },
+  {
+    "province": "96",
+    "year": 2026,
+    "isMinistry": true,
+    "number": "18 Tahun 2026",
+    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+    "ump": 3766000,
+    "without": [
+      "96.01",
+      "96.02",
+      "96.03",
+      "96.04",
+      "96.05",
+      "96.71"
+    ]
   }
 ]

@@ -8,8 +8,8 @@ in a year for each December since 1979 and each month since 2024, and in a year 
 since 2024.
 
 The minimum wage of each province (UMP) comes from the Ministry of Manpower, by year since 2016. Cities and regencies can
-have one of their own (UMK), never lower, which comes from the decisions of the governors. We have all of Java
-so far, and Jakarta has none.
+have one of their own (UMK), never lower, which comes from the decisions of the governors and a regulation of the
+ministry. We have 23 provinces so far. In Jakarta and some others, no place has one.
 
 The food prices come from two official surveys, which are never mixed:
 
@@ -63,8 +63,8 @@ The minimum wages are in rupiah per month, with one row for each year and one co
 [`/csv/upah/provinsi.csv`](https://biayahidup.risanb.com/csv/upah/provinsi.csv), and with names in
 [`/api/upah/provinsi.json`](https://biayahidup.risanb.com/api/upah/provinsi.json). The minimum wages of cities and
 regencies have one row for each year and place, with the decision that they come from:
-[`/csv/upah/kota.csv`](https://biayahidup.risanb.com/csv/upah/kota.csv). A place without a row in a year has no wage of its
-own when others in its province have one: the wage of the province applies.
+[`/csv/upah/kota.csv`](https://biayahidup.risanb.com/csv/upah/kota.csv). A row without a wage: the place has none of its
+own, and the wage of the province applies. A place that the source does not name has no row.
 
 ## Source
 
@@ -73,7 +73,8 @@ own when others in its province have one: the wage of the province applies.
 
 - [Satudata Kemnaker](https://satudata.kemnaker.go.id), the data site of the Ministry of Manpower, for the minimum wages of
   provinces.
-- The decisions of the governors, for the minimum wages of cities and regencies. The [list](data/wages/decisions.json) has
+- The decisions of the governors and a regulation of the Ministry of Manpower, for the minimum wages of cities and
+  regencies. The [list](data/wages/decisions.json) has
   a link to each.
 - [PIHPS](https://www.bi.go.id/hargapangan), the food price survey of Bank Indonesia.
 - [SP2KP](https://sp2kp.kemendag.go.id), the price survey of the Ministry of Trade.
@@ -116,6 +117,10 @@ so it is not a separate check.
   `data/wages/decisions.json` lists the decisions: the number, the address of the file, the UMP of that year, and the
   places `without` a wage of their own. The UMP applies there. `umpUrl` is the official source of a UMP that the ministry
   does not have yet.
+- Entries with `isMinistry` come from the regulation about the wage subsidy. For each province with a UMP above
+  Rp3,500,000, its annex says which cities and regencies have a UMK and which have none. `unknown` has the places that it
+  forgets. It appeared in October 2026 (number 16) and in December (number 18), so it helps only when the decisions of the
+  governors are hard to find. In 2026 all its 30 wages for Java are the same as in the decisions.
 - **Once a year**, when a governor decides (from late November to 31 December), add the decision to that list and run
   `node scrapers/decisions.js`. It reads only what is new, or has another number. It stops when the heading of the file has
   another number or year, when a place is neither in the table nor in `without`, or when a wage is lower than the

@@ -1,8 +1,8 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import { bank, provinces } from '../../../lib/data.js';
+import { bank } from '../../../lib/data.js';
 import { bankZip, cityWageCsv, foodCsv, inflationCsv, INFLATION_FILES, inflationZip, ministryZip, wageCsv } from '../../../lib/downloads.js';
-import { formatBytes, formatList, formatNumber } from '../../../lib/format.js';
+import { formatBytes, formatNumber } from '../../../lib/format.js';
 import { localePaths } from '../../../lib/i18n.js';
 import { months } from '../../../lib/inflation.js';
 import { foodOptions } from '../../../lib/labels.js';
@@ -33,8 +33,8 @@ const inflationFiles = [
     return { name: `${id}.csv`, href: `/csv/inflasi/${id}.csv`, contents: INFLATION_NAMES[id] ?? (locale === 'en' ? nameEn : name), rows: rowsOf(csv), bytes: csv.length };
   }),
 ];
-const decided = formatList(provinces.filter(({ code }) => decisions.some(({ province }) => province === code)).map(({ name }) => name), locale);
-const wageFiles = [['provinsi', wageCsv(), m.csv_wage()], ['kota', cityWageCsv(), m.csv_city_wage({ provinces: decided })]].map(([name, csv, contents]) => ({
+const decided = new Set(decisions.map(({ province }) => province)).size;
+const wageFiles = [['provinsi', wageCsv(), m.csv_wage()], ['kota', cityWageCsv(), m.csv_city_wage({ count: decided })]].map(([name, csv, contents]) => ({
   name: `${name}.csv`,
   href: `/csv/upah/${name}.csv`,
   contents,

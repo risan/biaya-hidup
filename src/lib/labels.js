@@ -1,6 +1,9 @@
 import { foodName, foods, GROUPS } from './data.js';
 import * as m from '../paraglide/messages.js';
 
+export const decisionName = ({ number, isMinistry }, province) =>
+  isMinistry ? m.regulation_name({ number }) : m.decision_name({ province, number });
+
 const groupLabels = () => ({
   rice: m.group_rice(),
   meat: m.group_meat(),

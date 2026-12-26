@@ -2,11 +2,11 @@
 import Base from '../../../layouts/Base.astro';
 import WageExplorer from '../../../components/WageExplorer.vue';
 import '../../../styles/grid.css';
-import { formatList, formatRupiah } from '../../../lib/format.js';
+import { formatRupiah } from '../../../lib/format.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
 import { foodOptions, wageLabels } from '../../../lib/labels.js';
 import { ministry, places } from '../../../lib/ministry.js';
-import { cityWage, decisionsOf, provinceWages, wageYear } from '../../../lib/wages.js';
+import { cityRows, cityWage, decisionsOf, isUnknown, provinceWages, wageYear } from '../../../lib/wages.js';
 import * as m from '../../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths();
@@ -26,20 +26,35 @@ const lede = m.wage_lede({
 function citiesOf(code) {
   const { current, next } = decisionsOf(code);
   const decisions = [current, next].filter(Boolean);
-  const isMissing = (decision) => places.some((place) => place.provinceCode === code && !cityWage(place.code, decision));
+  const ofProvince = places.filter(({ provinceCode }) => provinceCode === code);
+  const hasAny = cityRows.some((row) => row.code.startsWith(`${code}.`));
+  const textOf = (place, decision) => {
+    const wage = cityWage(place.code, decision);
+
+    return wage === null ? (isUnknown(place.code, decision) ? '?' : 'UMP') : formatRupiah(wage, locale);
+  };
+  const notesOf = (decision) => {
+    const texts = ofProvince.map((place) => textOf(place, decision));
+    const facts = { year: decision.year, wage: formatRupiah(decision.ump, locale) };
+
+    return [
+      !hasAny && m.city_wages_none(facts),
+      hasAny && texts.includes('UMP') && m.city_wages_ump(facts),
+      texts.includes('?') && m.city_wages_unknown(facts),
+    ].filter(Boolean);
+  };
 
   return decisions.length
     ? {
         years: decisions.map(({ year }) => year),
-        places: places
-          .filter(({ provinceCode }) => provinceCode === code)
+        places: (hasAny ? ofProvince : [])
+          .toSorted((a, b) => cityWage(b.code, decisions[0]) - cityWage(a.code, decisions[0]))
           .map((place) => ({
             name: place.name,
             href: localizeHref(`/kota/${place.slug}/`, locale),
-            wages: decisions.map((decision) => cityWage(place.code, decision)),
-          }))
-          .sort((a, b) => b.wages[0] - a.wages[0]),
-        notes: decisions.filter(isMissing).map(({ year, ump }) => m.city_wages_ump({ year, wage: formatRupiah(ump, locale) })),
+            wages: decisions.map((decision) => textOf(place, decision)),
+          })),
+        notes: decisions.flatMap(notesOf),
       }
     : null;
 }
@@ -49,7 +64,7 @@ const labels = {
   locale,
   title: m.wage_page_title({ year: wageYear }),
   lede,
-  higher: m.wage_cities_hint({ provinces: formatList(provinceWages.filter(({ code }) => citiesOf(code)).map(({ name }) => name).sort(), locale) }),
+  higher: m.wage_cities_hint({ count: provinceWages.filter(({ code }) => citiesOf(code)).length }),
   note: m.wage_note({ link: anchor(localizeHref('/sources/#upah', locale), m.home_note_link()) }),
 };
 ---
