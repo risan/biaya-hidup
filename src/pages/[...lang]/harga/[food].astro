@@ -1,0 +1,87 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Change from '../../../components/Change.astro';
+import PriceChart from '../../../components/PriceChart.vue';
+import { cities, DATA_DATE, foodName, foods, foodSeries, lastDate, summarize } from '../../../lib/data.js';
+import { formatDate, formatPrice } from '../../../lib/format.js';
+import { localePaths, localizeHref } from '../../../lib/i18n.js';
+import { icon } from '../../../lib/icons.js';
+import { chartLabels, cityOptions } from '../../../lib/labels.js';
+import { changeOf } from '../../../lib/prices.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths(foods.map(({ id }) => ({ params: { food: id } })));
+
+const locale = Astro.currentLocale ?? 'id';
+const food = foods.find(({ id }) => id === Astro.params.food);
+const name = foodName(food, locale);
+const { raw, filled, national, official } = foodSeries(food.id);
+const { price, changes } = summarize(national);
+const rows = cities
+  .map((city) => ({ city, ...summarize(filled.get(city.code)), date: lastDate(raw.get(city.code)) }))
+  .filter((row) => row.price !== null)
+  .sort((a, b) => a.price - b.price);
+const lowName = name[0].toLowerCase() + name.slice(1);
+const date = formatDate(DATA_DATE, locale);
+const reported = cities.filter(({ code }) => raw.get(code).at(-1) !== null).length;
+// On a day when few cities report, the official average can be far from ours.
+const isOfficialOff = Math.abs(changeOf(official.at(-1), price) ?? 0) > 0.01;
+const cityHref = (city) => localizeHref(`/kota/${city.slug}/`, locale);
+---
+
+<Base
+  title={m.food_title({ name: lowName })}
+  description={m.food_description({ name: lowName, price: formatPrice(price, locale), date })}
+  section="prices"
+>
+  <h1 class="page-title">{m.food_title({ name: lowName })}</h1>
+  <p class="actions">
+    <a class="btn" href={localizeHref(`/?pangan=${food.id}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
+    <a class="btn" href={`/csv/${food.id}.csv`} download data-pagepulse-click="Download data"><Fragment set:html={icon('download', { size: 15 })} />{m.download_csv()}</a>
+  </p>
+  <dl class="figures">
+    <div class="is-main"><dt>{m.fact_average({ date })}</dt><dd>{formatPrice(price, locale)}</dd></div>
+    <div><dt>{m.fact_week()}</dt><dd><Change value={changes.week} /></dd></div>
+    <div><dt>{m.fact_month()}</dt><dd><Change value={changes.month} /></dd></div>
+    <div><dt>{m.fact_year()}</dt><dd><Change value={changes.year} /></dd></div>
+    {rows.length > 0 && <div><dt>{m.fact_lowest()}</dt><dd>{formatPrice(rows[0].price, locale)} <a href={cityHref(rows[0].city)}>{rows[0].city.name}</a></dd></div>}
+    {rows.length > 0 && <div><dt>{m.fact_highest()}</dt><dd>{formatPrice(rows.at(-1).price, locale)} <a href={cityHref(rows.at(-1).city)}>{rows.at(-1).city.name}</a></dd></div>}
+  </dl>
+  {isOfficialOff && <p class="muted small">{m.official_note({ official: formatPrice(official.at(-1), locale), count: reported, total: rows.length })}</p>}
+
+  <h2>{m.history_title()}</h2>
+  <PriceChart client:load foods={[{ id: food.id, name }]} food={food.id} cities={cityOptions()} labels={chartLabels(locale)} />
+
+  {!rows.length && <p class="notice">{m.no_prices()}</p>}
+
+  <h2>{m.by_city_title()}</h2>
+  <p class="muted small">{m.by_city_note()}</p>
+  <div class="table-scroll">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th scope="col">{m.col_city()}</th>
+          <th scope="col">{m.col_province()}</th>
+          <th scope="col" class="num">{m.col_price()}</th>
+          <th scope="col" class="num">{m.col_versus()}</th>
+          <th scope="col" class="num">{m.fact_month()}</th>
+          <th scope="col" class="num">{m.fact_year()}</th>
+          <th scope="col" class="num">{m.col_date()}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            <td><a href={cityHref(row.city)}>{row.city.name}</a></td>
+            <td>{row.city.province}</td>
+            <td class="num"><strong>{formatPrice(row.price, locale)}</strong></td>
+            <td class="num"><Change value={changeOf(row.price, price)} /></td>
+            <td class="num"><Change value={row.changes.month} /></td>
+            <td class="num"><Change value={row.changes.year} /></td>
+            <td class="num muted">{formatDate(row.date, locale)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</Base>

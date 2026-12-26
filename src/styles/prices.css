@@ -1,0 +1,71 @@
+/* Styles of this site only. global.css and grid.css are shared with the sister sites. */
+.change {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* A higher price is bad news for a buyer. */
+.change.is-up {
+  color: var(--down);
+}
+.change.is-down {
+  color: var(--up);
+}
+.change.is-flat {
+  color: var(--muted);
+}
+
+main.wrap h2 {
+  margin: var(--s-6) 0 var(--s-3);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 var(--s-4);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: 1.6fr repeat(3, 1fr) repeat(2, 1.5fr);
+  gap: 1px;
+  overflow: hidden;
+  margin: var(--s-2) 0 var(--s-4);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--rule);
+}
+.figures > div {
+  padding: 8px 12px;
+  background: var(--surface);
+}
+.figures dt {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.figures dd {
+  margin: 1px 0 0;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-strong);
+}
+.figures dd a {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-body);
+}
+.figures .is-main dd {
+  font-size: var(--fs-lg);
+}
+@media (max-width: 759px) {
+  .figures {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .figures .is-main {
+    grid-column: 1 / -1;
+  }
+  .figures > div:nth-last-child(2) {
+    grid-column: 1 / 2;
+  }
+  .figures > div:last-child {
+    grid-column: 2 / -1;
+  }
+}

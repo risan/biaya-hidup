@@ -1,0 +1,22 @@
+id,name,name_en,group,source_id,source_name
+beras-bawah-1,Beras kualitas bawah I,Low-quality rice I,rice,com_1,Beras Kualitas Bawah I
+beras-bawah-2,Beras kualitas bawah II,Low-quality rice II,rice,com_2,Beras Kualitas Bawah II
+beras-medium-1,Beras kualitas medium I,Medium-quality rice I,rice,com_3,Beras Kualitas Medium I
+beras-medium-2,Beras kualitas medium II,Medium-quality rice II,rice,com_4,Beras Kualitas Medium II
+beras-super-1,Beras kualitas super I,Premium rice I,rice,com_5,Beras Kualitas Super I
+beras-super-2,Beras kualitas super II,Premium rice II,rice,com_6,Beras Kualitas Super II
+daging-ayam,Daging ayam ras,Chicken,meat,com_7,Daging Ayam Ras Segar
+daging-sapi-1,Daging sapi kualitas 1,"Beef, quality 1",meat,com_8,Daging Sapi Kualitas 1
+daging-sapi-2,Daging sapi kualitas 2,"Beef, quality 2",meat,com_9,Daging Sapi Kualitas 2
+telur-ayam,Telur ayam ras,Chicken eggs,meat,com_10,Telur Ayam Ras Segar
+bawang-merah,Bawang merah,Shallots,onion,com_11,Bawang Merah Ukuran Sedang
+bawang-putih,Bawang putih,Garlic,onion,com_12,Bawang Putih Ukuran Sedang
+cabai-merah-besar,Cabai merah besar,Large red chili,chili,com_13,Cabai Merah Besar
+cabai-merah-keriting,Cabai merah keriting,Curly red chili,chili,com_14,Cabai Merah Keriting
+cabai-rawit-hijau,Cabai rawit hijau,Green bird's eye chili,chili,com_15,Cabai Rawit Hijau
+cabai-rawit-merah,Cabai rawit merah,Red bird's eye chili,chili,com_16,Cabai Rawit Merah
+minyak-curah,Minyak goreng curah,"Cooking oil, bulk",oil,com_17,Minyak Goreng Curah
+minyak-kemasan-1,Minyak goreng kemasan bermerek 1,"Cooking oil, brand 1",oil,com_18,Minyak Goreng Kemasan Bermerk 1
+minyak-kemasan-2,Minyak goreng kemasan bermerek 2,"Cooking oil, brand 2",oil,com_19,Minyak Goreng Kemasan Bermerk 2
+gula-premium,Gula pasir premium,Premium sugar,oil,com_20,Gula Pasir Kualitas Premium
+gula-lokal,Gula pasir lokal,Local sugar,oil,com_21,Gula Pasir Lokal

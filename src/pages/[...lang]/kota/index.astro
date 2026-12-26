@@ -1,0 +1,55 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { cities } from '../../../lib/data.js';
+import { localePaths, localizeHref } from '../../../lib/i18n.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'id';
+const provinces = [...Map.groupBy(cities, ({ province }) => province)];
+---
+
+<Base title={m.cities_title()} description={m.cities_lede({ count: cities.length })} section="cities">
+  <h1 class="page-title">{m.cities_title()}</h1>
+  <p class="lede">{m.cities_lede({ count: cities.length })}</p>
+  <div class="provinces">
+    {provinces.map(([province, members]) => (
+      <section>
+        <h2>{province}</h2>
+        <ul>
+          {members.map(({ slug, name }) => <li><a href={localizeHref(`/kota/${slug}/`, locale)}>{name}</a></li>)}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .provinces {
+    margin-top: var(--s-5);
+    columns: 220px;
+    column-gap: var(--s-5);
+  }
+
+  .provinces section {
+    margin-bottom: var(--s-5);
+    break-inside: avoid;
+  }
+
+  .provinces h2 {
+    margin: 0 0 var(--s-2);
+    font-size: var(--fs-sm);
+  }
+
+  .provinces ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .provinces a {
+    display: block;
+    padding: 5px 0;
+  }
+</style>

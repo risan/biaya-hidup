@@ -1,3 +1,95 @@
 # Pangan ID
 
-Food prices in Indonesia, by city and by day.
+Food prices in Indonesia, by city and by day: [pangan.risanb.com](https://pangan.risanb.com).
+
+- **21 foods**: rice, chicken, beef, eggs, shallots, garlic, chili, cooking oil and sugar.
+- **110 cities and regencies** in all provinces. Other regions have no prices.
+- **Every working day since 2017**, retail prices in traditional markets, for 1 kg.
+
+This is an independent project. It is not a project of the government or Bank Indonesia.
+
+## Get the Data
+
+| What | Where |
+|---|---|
+| Everything | [`/download/pangan.zip`](https://pangan.risanb.com/download/pangan.zip) |
+| One food, all cities, all days | `/csv/<food>.csv`, such as [`/csv/telur-ayam.csv`](https://pangan.risanb.com/csv/telur-ayam.csv) |
+| One city, all foods, all days | `/api/cities/<city>.json`, such as [`/api/cities/bandung.json`](https://pangan.risanb.com/api/cities/bandung.json) |
+| The newest prices and changes | [`/api/latest.json`](https://pangan.risanb.com/api/latest.json) |
+
+The columns of a CSV:
+
+| Column | Meaning |
+|---|---|
+| `date` | The survey day |
+| `average` | Our average of all cities, see below |
+| `official` | The average that Bank Indonesia shows |
+| `11.71`, `12.71`, … | The price in one city, exactly as the source has it. The name is the Kemendagri region code, as in [Wilayah ID](https://github.com/risan/wilayah-id). `cities.csv` has the names. |
+
+An empty cell means that the city did not report.
+
+## Source
+
+All prices come from [PIHPS](https://www.bi.go.id/hargapangan), the food price survey of Bank Indonesia. The rights to
+the prices stay with Bank Indonesia. Name it as the source when you use them.
+
+The price data of the WFP and the World Bank for Indonesia uses the same survey, so it is not a separate check.
+
+## How We Calculate
+
+- **Average:** first the cities of each province, then all provinces, as Bank Indonesia does. A province with ten cities
+  counts as much as one with two. The source still has the 34 provinces from before 2022.
+- **Missing cities:** a city that did not report keeps its last price, for at most 14 days. Without this, a day with few
+  reports looks like a change of the price. On the evening of 24 December 2026, only 26 of 100 cities had reported green
+  bird's eye chili. The official average was 25% lower, but the price in those 26 cities fell by only 0.8%.
+- **Typing errors:** we leave out a price that is more than 2.5 times, or less than 0.4 times, both the price before and
+  the price after it. That is about 1 in 35,000 prices. Real jumps last longer and stay. A big jump on the newest day
+  waits for the next survey. The CSV files keep every original number; the JSON files leave these errors out.
+- **Unit:** the price table of the source says kg for cooking oil, but its explanation says litre. We follow the table.
+- **History:** the survey grew from about 80 to 110 cities. Going back from today, the average only follows the change in
+  the cities that have a price on both days, so a new city is not a change of the price. Old values can therefore differ
+  from the official ones.
+
+## Update the Data
+
+```bash
+npm run scrape                                          # the last 14 days
+npm run scrape -- --from 2020-01-01 --to 2020-12-31     # another range
+```
+
+GitHub Actions runs this twice a day and commits the changes. Cloudflare then builds the site.
+
+The collector stops at an unknown city, a price it cannot read, or when there is no price for 14 days. For a new city, add a
+line to `data/cities.csv`.
+
+## Visits
+
+[Pagepulse](https://github.com/risan/pagepulse), the site owner's own analytics at `stats.risanb.com`, counts the visits without cookies, and clicks on the buttons with a name in `data-pagepulse-click`. The script tag is in [`src/layouts/Base.astro`](src/layouts/Base.astro). Pagepulse accepts visits only from `pangan.risanb.com`, and the script does nothing on localhost.
+
+## Error Reports
+
+Errors in the browser go to [Ooops!](https://github.com/risan/ooops), the site owner's own error tracker at `errors.risanb.com`. This happens only on `pangan.risanb.com`, never on localhost or a preview. [`src/lib/errors.js`](src/lib/errors.js) starts it.
+
+A report holds the error and its stack, the page address without the part after `?` or `#`, the browser, the screen and window size, and up to 15 recent steps: pages opened, the kind of control clicked, and failed requests. Quoted text, links, email addresses and numbers are removed from error messages, because they can hold what a visitor typed.
+
+The build makes source maps, so that a report shows the original file and line. A build of `main` in Workers Builds uploads them with the build secret `OOOPS_UPLOAD_TOKEN`, which only production builds may have. Every build then deletes the maps from `dist/`, because they are not public.
+
+Do not edit `src/vendor/ooops`: a test compares it with its `manifest.json`. To update it, run `npm run export:app -- <this folder>/src/vendor/ooops` in a clean checkout of Ooops!.
+
+## Develop
+
+```bash
+npm ci
+npm run dev
+npm test
+npm run build
+npm run test:e2e
+```
+
+| Path | Contents |
+|---|---|
+| `data/retail/<food>/<year>.csv` | The prices as collected |
+| `data/{foods,cities,provinces}.csv` | The names and codes |
+| `scrapers/` | The collector |
+| `src/lib/prices.js` | The calculations |
+| `src/` | The site: Astro, Vue and MapLibre |
