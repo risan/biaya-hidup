@@ -6,7 +6,7 @@ import { bank, provinces, regencies } from './data.js';
 import { COUNTRY, groups, inflationPlaces } from './inflation.js';
 import { ministry } from './ministry.js';
 import { DATA_DIR } from './survey.js';
-import { cityWage, decisions, isUnknown } from './wages.js';
+import { cityWage, decisions, fileOf, isUnknown } from './wages.js';
 
 const csvs = new Map();
 
@@ -89,15 +89,11 @@ export function cityWageCsv() {
   const rows = decisions.flatMap((decision) =>
     regencies
       .filter(({ code, provinceCode }) => provinceCode === decision.province && !isUnknown(code, decision))
-      .map(({ code, region, province }) => [
-        decision.year,
-        code,
-        region,
-        province,
-        cityWage(code, decision),
-        decision.number,
-        decision.url,
-      ]),
+      .map(({ code, region, province }) => {
+        const { number, url } = fileOf(code, decision);
+
+        return [decision.year, code, region, province, cityWage(code, decision), number, url];
+      }),
   );
 
   return toCsv(

@@ -15,6 +15,10 @@ const HIGHEST = 20_000_000;
 const ROW =
   /\b(Kabupaten|Kab\.|Kota)\s+([a-z][a-z\s.-]*?)\s*(?:Rp\.?\s*)?(\d{1,2}\.\d{3}\.\d{3})(?:[.,](\d{2}))?(?!\d|[.,]\d)/gi;
 
+// A decision about one place: "Upah Minimum Kabupaten Mamuju Tahun 2027 sebesar Rp3.584.818,86".
+const SENTENCE =
+  /Upah\s+Minimum\s+((?:Kabupaten|Kota)\s+[a-z(][a-z\s.()-]*?)\s+Tahun\s+(20\d\d)\s+sebesar\s+Rp\s?(\d{1,2}\.\d{3}\.\d{3})(?:,(\d{2}))?/i;
+
 // A row of the regulation, with or without a wage, and what can follow it: the next row, an amount, words of the cell for
 // places without a wage, the signature, or the address at the end of a page.
 const NAMED = /\d\s+((?:Kabupaten|Kota)\s+[a-z][a-z\s.-]*?)(?=\s+(?:\d|Rp|Tidak|sehingga|UMP|MENTERI)|\s*jdih)/gi;
@@ -26,8 +30,9 @@ const lettersOf = (text) =>
     .replace(/[^a-z]/g, '');
 const withoutSpaces = (text) => text.toLowerCase().replace(/\s/g, '');
 
-// Returns code -> wage. `regencies` has all of the province, and `ump` is the wage of the province in that year.
-export function readDecision(text, { year, number, ump, without, unknown = [], isMinistry }, regencies) {
+// Returns code -> wage, from one file. `regencies` has all of the province, and `ump` is the wage of the province in that
+// year.
+export function readDecision(text, { year, number, ump, without = [], unknown = [], isMinistry }, regencies) {
   // The text can also name older decisions, so only the heading counts: "NOMOR 703 TAHUN 2025 TENTANG UPAH MINIMUM ...
   // TAHUN 2026 GUBERNUR BANTEN, Menimbang".
   const [, ourNumber, title] = withoutSpaces(text).match(/nomor:?(.*?)tentang(.*?)menimbang/) ?? [];
@@ -37,14 +42,27 @@ export function readDecision(text, { year, number, ump, without, unknown = [], i
     ? title?.includes('subsidigaji')
     : title?.includes('upahminimum') && title.includes(`tahun${year}`);
 
-  if (ourNumber !== withoutSpaces(number) || !isRight) {
+  // The files of South Sulawesi have an older number behind their own one, which only programs see.
+  if (!ourNumber?.startsWith(withoutSpaces(number)) || !isRight) {
     throw new Error(`This is not decision ${number} about ${year}`);
   }
 
   const codes = new Map(regencies.map(({ code, region }) => [lettersOf(region), code]));
   const wages = new Map();
+  const amountOf = (rupiah, cents = '0') => Number(`${rupiah.replaceAll('.', '')}.${cents}`);
+  const [, onlyPlace, onlyYear, onlyRupiah, onlyCents] = text.match(SENTENCE) ?? [];
 
-  for (const { index, 0: row, 1: kind, 2: name, 3: rupiah, 4: cents = '0' } of text.matchAll(ROW)) {
+  if (onlyPlace) {
+    const code = codes.get(lettersOf(onlyPlace.replace('(UMK)', '')));
+
+    if (!code || Number(onlyYear) !== year) {
+      throw new Error(`Unexpected place or year: ${onlyPlace} ${onlyYear}`);
+    }
+
+    wages.set(code, amountOf(onlyRupiah, onlyCents));
+  }
+
+  for (const { index, 0: row, 1: kind, 2: name, 3: rupiah, 4: cents } of onlyPlace ? [] : text.matchAll(ROW)) {
     // In the regulation, a wage has a second, rounded amount. An amount alone is the UMP, from a cell for many places.
     if (isMinistry && !/^\s*Rp/.test(text.slice(index + row.length))) {
       continue;
@@ -67,20 +85,17 @@ export function readDecision(text, { year, number, ump, without, unknown = [], i
 
     // After the table, some decisions have a longer one with the wages of single industries.
     if (code && !wages.has(code)) {
-      wages.set(code, Number(`${rupiah.replaceAll('.', '')}.${cents}`));
+      wages.set(code, amountOf(rupiah, cents));
     }
   }
 
-  const named = new Set([...text.matchAll(NAMED)].map(([, name]) => codes.get(lettersOf(name))));
-  const isWrong = ({ code }) =>
-    wages.has(code) === [...without, ...unknown].includes(code) ||
-    (isMinistry && named.has(code) === unknown.includes(code));
-  const wrong = regencies.filter(isWrong);
+  if (isMinistry) {
+    const named = new Set([...text.matchAll(NAMED)].map(([, name]) => codes.get(lettersOf(name))));
+    const wrong = [...without.filter((code) => !named.has(code)), ...unknown.filter((code) => named.has(code))];
 
-  if (wrong.length) {
-    throw new Error(
-      `In the table or not, against "without" and "unknown": ${wrong.map(({ name }) => name).join(', ')}`,
-    );
+    if (wrong.length) {
+      throw new Error(`Named or not, against "without" and "unknown": ${wrong.join(', ')}`);
+    }
   }
 
   for (const [code, wage] of wages) {
@@ -91,6 +106,34 @@ export function readDecision(text, { year, number, ump, without, unknown = [], i
   }
 
   return wages;
+}
+
+// Puts the wages of all files of a decision together: [{ number, wages }] to code -> { wage, number }.
+export function joinFiles(files, { without, unknown = [] }, regencies) {
+  const joined = new Map();
+
+  for (const { number, wages } of files) {
+    for (const [code, wage] of wages) {
+      if (joined.has(code) && joined.get(code).wage !== wage) {
+        throw new Error(`Two files have another wage for ${code}`);
+      }
+
+      // The regulation of the ministry is the last file, so the decision of the governor counts.
+      if (!joined.has(code)) {
+        joined.set(code, { wage, number });
+      }
+    }
+  }
+
+  const wrong = regencies.filter(({ code }) => joined.has(code) === [...without, ...unknown].includes(code));
+
+  if (wrong.length) {
+    throw new Error(
+      `In the files or not, against "without" and "unknown": ${wrong.map(({ name }) => name).join(', ')}`,
+    );
+  }
+
+  return joined;
 }
 
 // The provinces that had a decision about an earlier year, and have none about this year.
@@ -121,16 +164,7 @@ async function main() {
   let rows = await load('wages/cities');
   const texts = new Map();
 
-  for (const decision of decisions) {
-    const { province, year, number, url } = decision;
-    const isOfProvince = (row) => Number(row.year) === year && row.code.startsWith(`${province}.`);
-
-    if (isRead(decision, rows, regencies)) {
-      continue;
-    }
-
-    const title = `${provinces.get(province)} ${year}`;
-
+  async function textOf(url, title) {
     if (!texts.has(url)) {
       const response = await fetch(url, { signal: AbortSignal.timeout(120_000), redirect: 'error' });
 
@@ -141,23 +175,48 @@ async function main() {
       texts.set(url, (await extractText(new Uint8Array(await response.arrayBuffer()), { mergePages: true })).text);
     }
 
-    const text = texts.get(url);
+    return texts.get(url);
+  }
 
-    if (!text.trim()) {
-      console.error(`${title}: a scan without text. Type its rows into data/wages/cities.csv by hand.`);
-      process.exitCode = 1;
+  for (const decision of decisions) {
+    const { province, year } = decision;
+    const isOfProvince = (row) => Number(row.year) === year && row.code.startsWith(`${province}.`);
+    const ofProvince = regencies.filter((regency) => regency.province_code === province);
+    const files = [];
+
+    if (isRead(decision, rows, regencies)) {
       continue;
     }
 
-    const wages = readDecision(
-      text,
-      decision,
-      regencies.filter((regency) => regency.province_code === province),
-    );
+    for (const file of decision.files) {
+      // Rows that were typed from a scan, or read before.
+      const known = rows.filter((row) => isOfProvince(row) && row.decision === file.number);
+
+      if (known.length) {
+        files.push({ number: file.number, wages: new Map(known.map(({ code, wage }) => [code, Number(wage)])) });
+        continue;
+      }
+
+      const title = `${provinces.get(province)} ${year}, ${file.number}`;
+      const text = await textOf(file.url, title);
+
+      if (text.trim()) {
+        files.push({ number: file.number, wages: readDecision(text, { ...decision, ...file }, ofProvince) });
+      } else {
+        console.error(`${title}: a scan without text. Type its rows into data/wages/cities.csv by hand.`);
+        process.exitCode = 1;
+      }
+    }
+
+    if (files.length < decision.files.length) {
+      continue;
+    }
+
+    const joined = joinFiles(files, decision, ofProvince);
 
     // Also the rows of an older decision, or of one that was not complete.
     rows = rows.filter((row) => !isOfProvince(row));
-    rows.push(...[...wages].map(([code, wage]) => ({ year: String(year), code, wage, decision: number })));
+    rows.push(...[...joined].map(([code, { wage, number }]) => ({ year: String(year), code, wage, decision: number })));
     rows.sort((a, b) => a.year - b.year || a.code.localeCompare(b.code));
     await writeFile(
       FILE,
@@ -166,7 +225,7 @@ async function main() {
         rows.map((row) => [row.year, row.code, row.wage, row.decision]),
       ),
     );
-    console.log(`${title}: ${wages.size} wages`);
+    console.log(`${provinces.get(province)} ${year}: ${joined.size} wages`);
   }
 }
 

@@ -7,9 +7,9 @@ Inflation comes from Statistics Indonesia (BPS), for 150 cities and regencies an
 in a year for each December since 1979 and each month since 2024, and in a year for 11 groups of goods and services
 since 2024.
 
-The minimum wage of each province (UMP) comes from the Ministry of Manpower, by year since 2016. Cities and regencies can
-have one of their own (UMK), never lower, which comes from the decisions of the governors and a regulation of the
-ministry. We have 23 provinces so far. In Jakarta and some others, no place has one.
+The minimum wage of each province (UMP) comes from the Ministry of Manpower, by year since 2016. Cities and regencies
+can have one of their own (UMK), never lower, which comes from the decisions of the governors and a regulation of the
+ministry. We have 33 provinces so far, some of them only in part. In Jakarta and some others, no place has one.
 
 The food prices come from two official surveys, which are never mixed:
 
@@ -114,18 +114,22 @@ so it is not a separate check.
   when a saved number is no longer there.
 - From April, it fails while the ministry has no wages of that year yet.
 - `data/wages/cities.csv` has the minimum wages of cities and regencies (UMK), from the PDF decisions of the governors.
-  `data/wages/decisions.json` lists the decisions: the number, the address of the file, the UMP of that year, and the
-  places `without` a wage of their own. The UMP applies there. `umpUrl` is the official source of a UMP that the ministry
-  does not have yet.
-- Entries with `isMinistry` come from the regulation about the wage subsidy. For each province with a UMP above
-  Rp3,500,000, its annex says which cities and regencies have a UMK and which have none. `unknown` has the places that it
-  forgets. It appeared in October 2026 (number 16) and in December (number 18), so it helps only when the decisions of the
-  governors are hard to find. In 2026 all its 30 wages for Java are the same as in the decisions.
+  `data/wages/decisions.json` has one entry for each province and year: the `files` with their number and address, the UMP
+  of that year, and the places `without` a wage of their own. The UMP applies there. In some provinces each place has its
+  own decision, so the entry has more files. `unknown` has the places that no file names. `umpUrl` is the official source
+  of a UMP that the ministry does not have yet.
+- Files with `isMinistry` are the regulation about the wage subsidy. For each province with a UMP above Rp3,500,000, its
+  annex says which cities and regencies have a UMK and which have none. In the other provinces it names only the places
+  with a UMK above that amount. It appeared in October 2026 (number 16) and in December (number 18), so it helps only
+  when the decisions of the governors are hard to find. In 2026 all its 30 wages for Java are the same as in the
+  decisions.
 - **Once a year**, when a governor decides (from late November to 31 December), add the decision to that list and run
-  `node scrapers/decisions.js`. It reads only what is new, or has another number. It stops when the heading of the file has
-  another number or year, when a place is neither in the table nor in `without`, or when a wage is lower than the
-  UMP. For a scan without text, as in Yogyakarta, it asks you to type the rows into `cities.csv` by hand. The site does not build while a decision in the list was not read. To read a corrected file with the same
-  number, delete its rows first, or type them again for a scan.
+  `node scrapers/decisions.js`. It reads only what is new, or has another number. It stops when the heading of the file
+  has another number or year, when a place is not in a file, `without` or `unknown`, or when a wage is lower than the
+  UMP. For a scan without text, it asks you to type the rows into `cities.csv` by hand. Do the same when the text of a
+  scan is full of errors, as in Lampung, and add the wages to the test. The site does not build while a decision in the
+  list was not read. To read a corrected file with the same number, delete its rows first, or type them again for a
+  scan.
 - `.github/workflows/decisions.yml` fails in January and February while a province of last year has no new decision.
 - What a wage buys is the UMP divided by the average price today in the province, from the survey of the Ministry of Trade.
 

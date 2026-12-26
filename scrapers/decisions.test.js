@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readDecision, withoutDecision } from './decisions.js';
+import { joinFiles, readDecision, withoutDecision } from './decisions.js';
 
 const REGENCIES = [
   { code: '36.03', name: 'Kab. Tangerang', region: 'Kabupaten Tangerang' },
@@ -19,6 +19,12 @@ TANGERANG 5.399.405,69
 Selatan 5.247.870
 `;
 const read = (text, changes = {}) => readDecision(text, { ...DECISION, ...changes }, REGENCIES);
+const join = (files, without = [], unknown = []) =>
+  joinFiles(
+    files.map(([number, wages]) => ({ number, wages: new Map(wages) })),
+    { without, unknown },
+    REGENCIES,
+  );
 
 test('a table is read by name, with the first amount of a row, also when a name has two lines', () => {
   assert.deepEqual(
@@ -49,12 +55,38 @@ test('a table that starts with the wages of last year is refused', () => {
   assert.throws(() => read(head + table.replace('UMK 2026 UMK 2025', 'UMK 2025 UMK 2026')), /wages of 2025/);
 });
 
-test('a place is in the table, or we know that it has no wage of its own', () => {
-  const shorter = head + table.slice(0, table.indexOf('3. '));
+test('a decision about one place has its wage in a sentence', () => {
+  const one = `${headOf('1991/XI/Tahun 202611/III/Tahun 2023', 2026)}KESATU : Upah Minimum Kota Tangerang Tahun 2026 sebesar
+Rp5.399.405,69 (lima juta) KEDUA : Upah Minimum Sektoral Kota Tangerang Tahun 2026 sebesar Rp6.000.000`;
+  const number = '1991/XI/Tahun 2026';
 
-  assert.throws(() => read(shorter), /Kota Tangerang Selatan/);
-  assert.equal(read(shorter, { without: ['36.74'] }).size, 2);
-  assert.throws(() => read(head + table, { without: ['36.74'] }), /Kota Tangerang Selatan/);
+  assert.deepEqual([...read(one, { number })], [['36.71', 5399405.69]]);
+  assert.throws(() => read(one.replace('Tangerang Tahun', 'Bekasi Tahun'), { number }), /Unexpected place/);
+  assert.throws(() => read(one.replace('Tangerang Tahun 2026', 'Tangerang Tahun 2025'), { number }), /or year/);
+});
+
+test('a place is in a file, or we know that it has no wage of its own, or that no file names it', () => {
+  const first = ['1', [['36.03', 5_210_377]]];
+  const second = ['2', [['36.71', 5_399_405]]];
+
+  assert.throws(() => join([first, second]), /: Kota Tangerang Selatan$/);
+  assert.equal(join([first, second], ['36.74']).get('36.71').number, '2');
+  assert.equal(join([first, second], [], ['36.74']).size, 2);
+  assert.throws(() => join([first, second], ['36.71', '36.74']), /: Kota Tangerang$/);
+});
+
+test('two files with the same place must have the same wage, and the first one counts', () => {
+  const joined = (wage) =>
+    join(
+      [
+        ['1', [['36.03', 5_210_377]]],
+        ['2', [['36.03', wage]]],
+      ],
+      ['36.71', '36.74'],
+    );
+
+  assert.deepEqual([...joined(5_210_377)], [['36.03', { wage: 5_210_377, number: '1' }]]);
+  assert.throws(() => joined(5_210_378), /another wage for 36.03/);
 });
 
 test('a wage can be the same as the one of the province, but not lower, and we must know that one', () => {
@@ -99,8 +131,8 @@ sehingga menggunakan UMP Banten sebagai acuan sebesar jdih.kemnaker.go.id - 9 - 
   const readAll = (changes) => readDecision(annex, { ...decision, ...changes }, [...REGENCIES, serang, lebak]).size;
 
   assert.equal(readAll({ without: ['36.71', '36.73'], unknown: ['36.02'] }), 2);
-  assert.throws(() => readAll({ without: ['36.71', '36.73', '36.02'] }), /Kab. Lebak$/);
-  assert.throws(() => readAll({ without: ['36.71'], unknown: ['36.73', '36.02'] }), /Kota Serang$/);
+  assert.throws(() => readAll({ without: ['36.71', '36.73', '36.02'] }), /: 36.02$/);
+  assert.throws(() => readAll({ without: ['36.71'], unknown: ['36.73', '36.02'] }), /: 36.73$/);
   assert.throws(() => readDecision(annex, { ...decision, year: 2027 }, REGENCIES), /not of 2027/);
   assert.throws(() => readDecision(annex.replace('KOTA 2026', 'KOTA'), decision, REGENCIES), /not of 2026/);
   assert.throws(() => readDecision(annex, { ...decision, isMinistry: false }, REGENCIES), /not decision/);

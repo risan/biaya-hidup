@@ -50,6 +50,11 @@ test('the page of a city has its own wage with the decision, and the one of its 
     'href',
     /pdf$/,
   );
+  // In Lampung each place has its own decision.
+  await page.goto('/kota/bandar-lampung/');
+  await expect(page.getByRole('link', { name: 'Keputusan Gubernur Lampung Nomor G/673/V.08/HK/2026' })).toBeVisible();
+  await page.goto('/kota/kab-pringsewu/');
+  await expect(page.locator('main')).toContainText('Kami belum menemukan sumber resmi');
   await page.goto('/kota/padang/');
   await expect(page.locator('main')).toContainText('Situs ini belum punya angka UMK untuk provinsi ini.');
   await page.goto('/kota/jakarta-selatan/');
