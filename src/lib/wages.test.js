@@ -8,6 +8,7 @@ import {
   cityWageChange,
   decisions,
   decisionsOf,
+  fileOf,
   provinceWageIn,
   wageOf,
   provinceWages,
@@ -79,6 +80,18 @@ test('a decision that was not read, lost a place, or changed its number stops th
   );
   assert.throws(() => checkDecisions([{ ...only[0], without: [] }], cityRows), /cities.csv/);
   assert.throws(() => checkDecisions([...only, ...only], cityRows), /two decisions/);
+});
+
+test('the regulation of the ministry can come after the decisions of the governor', () => {
+  const [decision] = decisions.filter(({ province, year }) => province === '73' && year === 2027);
+  const { files, unknown } = decision;
+  const later = { ...decision, files: [...files, { number: '1', isMinistry: true }], without: unknown, unknown: [] };
+
+  assert.doesNotThrow(() => checkDecisions([later], cityRows));
+  assert.equal(fileOf('73.01', later).number, '1');
+  assert.equal(fileOf('73.71', later).number, '1991/XI/Tahun 2026');
+  // Without the regulation, no file says that the other places have no wage of their own.
+  assert.throws(() => checkDecisions([{ ...later, files }], cityRows), /No file says/);
 });
 
 test('no city wage is lower than the one of the province, and each rises a little every year', () => {

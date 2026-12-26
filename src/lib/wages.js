@@ -60,6 +60,14 @@ export function checkDecisions(decisions, cityRows) {
     );
   }
 
+  const unsure = decisions.find(
+    ({ files, without }) => without.length && files.length > 1 && !files.some(({ isMinistry }) => isMinistry),
+  );
+
+  if (unsure) {
+    throw new Error(`No file says that a place in ${unsure.province} has no wage of its own in ${unsure.year}`);
+  }
+
   if (new Set(decisions.map(({ province, year }) => `${province} ${year}`)).size !== decisions.length) {
     throw new Error('decisions.json has two decisions about the same province and year');
   }
@@ -91,9 +99,11 @@ export function cityWage(code, { year }) {
   return row ? Number(row.wage) : null;
 }
 
-// The file about a city or regency. Undefined: each file is about another one.
+// The file with the wage of a city or regency, or the one that says that it has none: only the regulation of the ministry
+// can say that when there are more files.
 export const fileOf = (code, { year, files }) =>
-  files.length === 1 ? files[0] : files.find(({ number }) => number === rowByCity.get(`${year} ${code}`)?.decision);
+  files.find(({ number }) => number === rowByCity.get(`${year} ${code}`)?.decision) ??
+  files.find(({ isMinistry }) => isMinistry || files.length === 1);
 
 export const isUnknown = (code, { unknown = [] }) => unknown.includes(code);
 

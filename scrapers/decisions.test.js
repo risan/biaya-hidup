@@ -21,7 +21,7 @@ Selatan 5.247.870
 const read = (text, changes = {}) => readDecision(text, { ...DECISION, ...changes }, REGENCIES);
 const join = (files, without = [], unknown = []) =>
   joinFiles(
-    files.map(([number, wages]) => ({ number, wages: new Map(wages) })),
+    files.map(([number, wages, isMinistry]) => ({ number, isMinistry, wages: new Map(wages) })),
     { without, unknown },
     REGENCIES,
   );
@@ -61,6 +61,13 @@ Rp5.399.405,69 (lima juta) KEDUA : Upah Minimum Sektoral Kota Tangerang Tahun 20
   const number = '1991/XI/Tahun 2026';
 
   assert.deepEqual([...read(one, { number })], [['36.71', 5399405.69]]);
+  assert.equal(read(one.replace('Rp5.399.405,69', 'Rp.5.399.405.69'), { number }).get('36.71'), 5399405.69);
+
+  for (const amount of ['Rp5.399.405,6', 'Rp5.399.4056', 'Rp5399405']) {
+    assert.throws(() => read(one.replace('Rp5.399.405,69', amount), { number }), /No wage found/, amount);
+  }
+
+  assert.throws(() => read(one, { number: '1991/XI' }), /not decision/);
   assert.throws(() => read(one.replace('Tangerang Tahun', 'Bekasi Tahun'), { number }), /Unexpected place/);
   assert.throws(() => read(one.replace('Tangerang Tahun 2026', 'Tangerang Tahun 2025'), { number }), /or year/);
 });
@@ -75,12 +82,12 @@ test('a place is in a file, or we know that it has no wage of its own, or that n
   assert.throws(() => join([first, second], ['36.71', '36.74']), /: Kota Tangerang$/);
 });
 
-test('two files with the same place must have the same wage, and the first one counts', () => {
+test('two files with the same place must have the same wage, and the decision of the governor counts', () => {
   const joined = (wage) =>
     join(
       [
+        ['2', [['36.03', wage]], true],
         ['1', [['36.03', 5_210_377]]],
-        ['2', [['36.03', wage]]],
       ],
       ['36.71', '36.74'],
     );

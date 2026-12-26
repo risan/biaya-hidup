@@ -12,12 +12,17 @@ const FILE = `${DATA}wages/cities.csv`;
 // No minimum wage of a month was ever higher.
 const HIGHEST = 20_000_000;
 // Two rows of Central Java have a point before the cents: Rp.2.335.126.00.
-const ROW =
-  /\b(Kabupaten|Kab\.|Kota)\s+([a-z][a-z\s.-]*?)\s*(?:Rp\.?\s*)?(\d{1,2}\.\d{3}\.\d{3})(?:[.,](\d{2}))?(?!\d|[.,]\d)/gi;
+const AMOUNT = String.raw`(\d{1,2}\.\d{3}\.\d{3})(?:[.,](\d{2}))?(?!\d|[.,]\d)`;
+const ROW = new RegExp(String.raw`\b(Kabupaten|Kab\.|Kota)\s+([a-z][a-z\s.-]*?)\s*(?:Rp\.?\s*)?${AMOUNT}`, 'gi');
 
 // A decision about one place: "Upah Minimum Kabupaten Mamuju Tahun 2027 sebesar Rp3.584.818,86".
-const SENTENCE =
-  /Upah\s+Minimum\s+((?:Kabupaten|Kota)\s+[a-z(][a-z\s.()-]*?)\s+Tahun\s+(20\d\d)\s+sebesar\s+Rp\s?(\d{1,2}\.\d{3}\.\d{3})(?:,(\d{2}))?/i;
+const SENTENCE = new RegExp(
+  String.raw`Upah\s+Minimum\s+((?:Kabupaten|Kota)\s+[a-z][a-z\s.-]*?)\s+Tahun\s+(20\d\d)\s+sebesar\s+Rp\.?\s*${AMOUNT}`,
+  'i',
+);
+
+// The files of South Sulawesi have the end of an older number behind their own one, which only programs see.
+const LEFTOVER = /(?:11)?\/iii\/tahun2023$/;
 
 // A row of the regulation, with or without a wage, and what can follow it: the next row, an amount, words of the cell for
 // places without a wage, the signature, or the address at the end of a page.
@@ -42,8 +47,7 @@ export function readDecision(text, { year, number, ump, without = [], unknown = 
     ? title?.includes('subsidigaji')
     : title?.includes('upahminimum') && title.includes(`tahun${year}`);
 
-  // The files of South Sulawesi have an older number behind their own one, which only programs see.
-  if (!ourNumber?.startsWith(withoutSpaces(number)) || !isRight) {
+  if (ourNumber?.replace(LEFTOVER, '') !== withoutSpaces(number) || !isRight) {
     throw new Error(`This is not decision ${number} about ${year}`);
   }
 
@@ -53,7 +57,7 @@ export function readDecision(text, { year, number, ump, without = [], unknown = 
   const [, onlyPlace, onlyYear, onlyRupiah, onlyCents] = text.match(SENTENCE) ?? [];
 
   if (onlyPlace) {
-    const code = codes.get(lettersOf(onlyPlace.replace('(UMK)', '')));
+    const code = codes.get(lettersOf(onlyPlace));
 
     if (!code || Number(onlyYear) !== year) {
       throw new Error(`Unexpected place or year: ${onlyPlace} ${onlyYear}`);
@@ -89,6 +93,10 @@ export function readDecision(text, { year, number, ump, without = [], unknown = 
     }
   }
 
+  if (!isMinistry && !wages.size) {
+    throw new Error(`No wage found in decision ${number}`);
+  }
+
   if (isMinistry) {
     const named = new Set([...text.matchAll(NAMED)].map(([, name]) => codes.get(lettersOf(name))));
     const wrong = [...without.filter((code) => !named.has(code)), ...unknown.filter((code) => named.has(code))];
@@ -108,17 +116,18 @@ export function readDecision(text, { year, number, ump, without = [], unknown = 
   return wages;
 }
 
-// Puts the wages of all files of a decision together: [{ number, wages }] to code -> { wage, number }.
+// Puts the wages of all files of a decision together: [{ number, isMinistry, wages }] to code ->
+// { wage, number }.
 export function joinFiles(files, { without, unknown = [] }, regencies) {
   const joined = new Map();
 
-  for (const { number, wages } of files) {
+  // The decision of a governor counts before the regulation of the ministry.
+  for (const { number, wages } of files.toSorted((a, b) => Boolean(a.isMinistry) - Boolean(b.isMinistry))) {
     for (const [code, wage] of wages) {
       if (joined.has(code) && joined.get(code).wage !== wage) {
         throw new Error(`Two files have another wage for ${code}`);
       }
 
-      // The regulation of the ministry is the last file, so the decision of the governor counts.
       if (!joined.has(code)) {
         joined.set(code, { wage, number });
       }
@@ -193,7 +202,7 @@ async function main() {
       const known = rows.filter((row) => isOfProvince(row) && row.decision === file.number);
 
       if (known.length) {
-        files.push({ number: file.number, wages: new Map(known.map(({ code, wage }) => [code, Number(wage)])) });
+        files.push({ ...file, wages: new Map(known.map(({ code, wage }) => [code, Number(wage)])) });
         continue;
       }
 
@@ -201,7 +210,7 @@ async function main() {
       const text = await textOf(file.url, title);
 
       if (text.trim()) {
-        files.push({ number: file.number, wages: readDecision(text, { ...decision, ...file }, ofProvince) });
+        files.push({ ...file, wages: readDecision(text, { ...decision, ...file }, ofProvince) });
       } else {
         console.error(`${title}: a scan without text. Type its rows into data/wages/cities.csv by hand.`);
         process.exitCode = 1;
