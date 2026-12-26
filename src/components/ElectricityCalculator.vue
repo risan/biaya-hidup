@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 import { formatRupiah } from '../lib/format.js';
 
 const { powers, labels } = defineProps({
-  // { id, name, price }, with the price of a kWh.
+  // { id, name, price, lowest }, with the price of a kWh, and the lowest monthly bill or null.
   powers: { type: Array, required: true },
   labels: { type: Object, required: true },
 });
@@ -11,7 +11,8 @@ const { powers, labels } = defineProps({
 const MAX_DIGITS = 5;
 const digits = ref('200');
 const power = ref('1300');
-const bill = computed(() => Number(digits.value) * powers.find(({ id }) => id === power.value).price);
+const chosen = computed(() => powers.find(({ id }) => id === power.value));
+const bill = computed(() => Number(digits.value) * chosen.value.price);
 
 // On a slow phone, a reader can fill in the form before Vue starts, which then puts the first values back.
 const early = import.meta.env.SSR
@@ -50,6 +51,9 @@ onMounted(() => {
     </div>
     <p class="calculator-result" role="status">
       {{ labels.bill }} <strong>{{ formatRupiah(bill, labels.locale) }}</strong>
+    </p>
+    <p v-if="chosen.lowest > bill" class="lowest">
+      {{ labels.lowest.replace('{bill}', formatRupiah(chosen.lowest, labels.locale)) }}
     </p>
     <p class="muted small">{{ labels.billNote }}</p>
   </div>

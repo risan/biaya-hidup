@@ -277,7 +277,7 @@
   "khl_city": "Kebutuhan hidup layak (KHL) di {province} tahun {costYear} adalah {cost} per bulan, menurut Kementerian Ketenagakerjaan. UMP {year} adalah {share} dari KHL itu.",
   "khl_note": "Kebutuhan hidup layak (KHL) adalah biaya hidup layak per bulan bagi seorang pekerja dan keluarganya, menurut Kementerian Ketenagakerjaan. UMP {year} mencapai KHL {costYear} di {count} dari {total} provinsi.",
   "khl_method": "Kebutuhan hidup layak (KHL) {year} dihitung oleh Kementerian Ketenagakerjaan dengan metode ILO: pengeluaran per orang, dikali jumlah anggota keluarga, dibagi jumlah anggota keluarga yang bekerja. Isinya makanan, tempat tinggal, kesehatan dan pendidikan, serta kebutuhan pokok lain. Gubernur memakainya untuk menetapkan UMP tahun berikutnya. Kementerian menerbitkan angkanya di Instagram. Kami menyalinnya dari {first} dan {second}, yang angkanya sama untuk semua provinsi.",
-  "csv_khl": "Kebutuhan hidup layak (KHL) setiap provinsi, 2025",
+  "csv_khl": "Kebutuhan hidup layak (KHL) setiap provinsi per tahun",
   "nav_fuel": "BBM",
   "fuel_title": "Harga BBM",
   "fuel_page_title": "Harga BBM Pertamina",
@@ -338,5 +338,6 @@
   "stations_diesel_note": "Mutu diesel tidak sama: Dexlite punya angka setana 51, dan Pertamina Dex 53. Biosolar dan Pertalite tidak ada di tabel ini, karena disubsidi atau harganya ditetapkan pemerintah.",
   "stations_note": "Tanggal di tabel adalah hari terakhir kami melihat daftar harga itu. {link}",
   "stations_method": "Harga Shell berasal dari halaman resmi {shell}. Harga BP dan Vivo kami baca dari daftar harga di {first} dan {second}, karena program kami tidak bisa membuka situs BP dan kami tidak menemukan situs Vivo. Program kami memeriksanya setiap hari. Harga Pertamina di perbandingan itu adalah harga di Jakarta.",
-  "csv_stations": "Harga BBM Shell, BP, dan Vivo di Jakarta dan sekitarnya"
+  "csv_stations": "Harga BBM Shell, BP, dan Vivo di Jakarta dan sekitarnya",
+  "electricity_bill_lowest": "Dengan tagihan bulanan (pascabayar), kamu membayar paling sedikit {bill}."
 }

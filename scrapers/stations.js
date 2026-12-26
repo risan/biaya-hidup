@@ -61,65 +61,151 @@ export function readPrices(html, products) {
   return Object.fromEntries(found);
 }
 
-// The newest list of a company counts. The same prices only move `seen`, the last day when somebody saw them.
-export function addList(rows, { brand, time, prices, url }) {
-  const date = time.slice(0, 10);
-  const last = rows.findLast((row) => row.brand === brand);
-  const codes = KINDS.map((kind) => [kind, prices[kind] ?? null]);
+const lastPrice = (rows, kind) => Number(rows.findLast((row) => row[kind])?.[kind]) || null;
 
-  if (date <= last.seen) {
+// The newest list of a company counts. The same prices only move `seen`, the last time when somebody saw them.
+export function addList(rows, { brand, time, prices, url }) {
+  const ofBrand = rows.filter((row) => row.brand === brand);
+  const last = ofBrand.at(-1);
+  const next = KINDS.map((kind) => [kind, prices[kind] ?? null]);
+
+  if (time <= last.seen) {
     return rows;
   }
 
-  if (codes.every(([kind, price]) => (Number(last[kind]) || null) === price)) {
-    return rows.map((row) => (row === last ? { ...last, seen: date, url } : row));
+  if (next.every(([kind, price]) => (Number(last[kind]) || null) === price)) {
+    return rows.map((row) => (row === last ? { ...last, seen: time, url } : row));
   }
 
-  for (const [kind, price] of codes) {
-    const before = Number(last[kind]) || price;
-    const isWrong =
-      price !== null &&
-      !(price >= LOWEST && price <= HIGHEST && price / before <= LARGEST_JUMP && before / price <= LARGEST_JUMP);
+  for (const [kind, price] of next) {
+    // A fuel can be gone for some time. Without an older price, the one of another company is close.
+    const before = lastPrice(ofBrand, kind) ?? lastPrice(rows, kind);
+    const isGood =
+      price === null ||
+      (price >= LOWEST && price <= HIGHEST && price / before <= LARGEST_JUMP && before / price <= LARGEST_JUMP);
 
-    if (isWrong) {
+    if (!isGood) {
       throw new Error(`${brand} ${kind} went from ${before} to ${price}: ${url}`);
     }
   }
 
-  return [...rows, { brand, from: date, seen: date, ...Object.fromEntries(codes), url }];
+  const from = time.slice(0, 10);
+  const row = { brand, from, seen: time, ...Object.fromEntries(next), url };
+
+  // On the first day of a month, a list can still have the old prices in the morning.
+  return last.from === from ? rows.map((item) => (item === last ? row : item)) : [...rows, row];
 }
 
 const textsOf = (node) => (typeof node === 'string' ? [node] : Object.values(node ?? {}).flatMap(textsOf));
 
+// A fuel that is not there now has no row in the table. So each row must be read, or its fuel would look gone.
 export function readShell(json) {
   const table = textsOf(json).find((text) => text.includes('Harga per Liter')) ?? '';
   const prices = readPrices(table, BRANDS.shell.products);
+  const rows = (table.match(/<tr\b/g) ?? []).length - 1;
 
-  if (!Object.values(prices).some(Boolean)) {
-    throw new Error('No prices on the page of Shell');
+  if (rows < 1 || Object.keys(prices).length !== rows) {
+    throw new Error('The price table of Shell has changed');
   }
 
   return prices;
 }
 
-// The lists of BP and Vivo in an article. A list that misses a fuel is not used: the newspaper could have forgotten it.
-export function readArticle(html, url) {
+export function readTime(html, url) {
   const time = html.match(/"datePublished"\s*:\s*"(\d{4}-\d\d-\d\dT\d\d:\d\d)[^"]*\+07:00"/)?.[1];
 
   if (!time) {
     throw new Error(`No date in ${url}`);
   }
 
-  return ['bp', 'vivo'].flatMap((brand) => {
-    const { products } = BRANDS[brand];
-    const prices = readPrices(html, products);
-    const isComplete = Object.keys(products).every((kind) => kind in prices);
-
-    return isComplete && Object.values(prices).some(Boolean) ? [{ brand, time, prices, url }] : [];
-  });
+  return time;
 }
 
-async function get(url) {
+// The prices of BP or Vivo in an article. Null when the list misses a fuel: the newspaper could have forgotten it.
+export function readArticle(html, brand) {
+  const { products } = BRANDS[brand];
+  const prices = readPrices(html, products);
+  const isComplete = Object.keys(products).every((kind) => kind in prices);
+
+  return isComplete && Object.values(prices).some(Boolean) ? prices : null;
+}
+
+const samePrices = (a, b) => KINDS.every((kind) => (a[kind] ?? null) === (b[kind] ?? null));
+
+// Returns the new rows, and what went wrong: one source, article or list that fails must not stop the others. `get` gives
+// the text of an address, and `now` is the time in Jakarta.
+export async function update(before, { get, now }) {
+  const errors = [];
+  const lists = [];
+  const attempt = async (work) => {
+    try {
+      return await work();
+    } catch (error) {
+      errors.push(error);
+
+      return null;
+    }
+  };
+
+  await attempt(async () => {
+    const prices = readShell(JSON.parse(await get(`${SHELL_PAGE}.model.json`)));
+
+    lists.push({ brand: 'shell', time: now, prices, url: `${SHELL_PAGE}.html` });
+  });
+
+  for (const { page, article } of NEWS) {
+    const links = (await attempt(async () => (await get(page)).match(article))) ?? [];
+
+    for (const url of [...new Set(links)].slice(0, MAX_ARTICLES)) {
+      await attempt(async () => {
+        const html = await get(url);
+        const time = readTime(html, url);
+
+        for (const brand of ['bp', 'vivo']) {
+          const prices = await attempt(() => readArticle(html, brand));
+
+          if (prices) {
+            lists.push({ brand, time, prices, url });
+          }
+        }
+      });
+    }
+  }
+
+  let rows = before;
+  const used = new Map();
+
+  for (const list of lists.sort((a, b) => a.time.localeCompare(b.time))) {
+    const added = (await attempt(() => addList(rows, list))) ?? rows;
+    const other = used.get(list.brand);
+
+    if (added === rows) {
+      continue;
+    }
+
+    // The later one is saved, but one of the two could have a typing error.
+    if (other?.time.slice(0, 10) === list.time.slice(0, 10) && !samePrices(other.prices, list.prices)) {
+      errors.push(new Error(`Two lists of ${list.brand} on one day are different: ${other.url} and ${list.url}`));
+    }
+
+    rows = added;
+    used.set(list.brand, list);
+  }
+
+  for (const brand of Object.keys(BRANDS)) {
+    const { seen } = rows.findLast((row) => row.brand === brand);
+
+    if ((Date.parse(now.slice(0, 10)) - Date.parse(seen.slice(0, 10))) / DAY > MAX_DAYS) {
+      errors.push(new Error(`No new list of ${brand} since ${seen}. See README.md.`));
+    }
+  }
+
+  return { rows, errors };
+}
+
+async function getSlowly(url) {
+  await wait(PAUSE);
+
   const response = await fetch(url, {
     headers: { 'User-Agent': 'Mozilla/5.0 (compatible; price-research)' },
     signal: AbortSignal.timeout(60_000),
@@ -132,61 +218,10 @@ async function get(url) {
   return response.text();
 }
 
-async function readNews({ page, article }) {
-  const links = [...new Set((await get(page)).match(article) ?? [])].slice(0, MAX_ARTICLES);
-  const lists = [];
-
-  for (const url of links) {
-    await wait(PAUSE);
-    lists.push(...readArticle(await get(url), url));
-  }
-
-  return lists;
-}
-
-async function run() {
+if (import.meta.main) {
   // Jakarta is 7 hours ahead, and the runner has UTC.
-  const today = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
-  const errors = [];
-  // One source that fails must not stop the others.
-  const attempt = async (work, otherwise) => {
-    try {
-      return await work();
-    } catch (error) {
-      errors.push(error);
-      console.error(error.message);
-
-      return otherwise;
-    }
-  };
-  const shell = await attempt(
-    async () => [
-      {
-        brand: 'shell',
-        time: today,
-        prices: readShell(JSON.parse(await get(`${SHELL_PAGE}.model.json`))),
-        url: `${SHELL_PAGE}.html`,
-      },
-    ],
-    [],
-  );
-  const news = [];
-
-  for (const source of NEWS) {
-    news.push(...(await attempt(() => readNews(source), [])));
-  }
-
-  // On the first day of a month, a newspaper can have a list with the old prices in the morning, and with the new ones later.
-  const lists = new Map(
-    [...shell, ...news]
-      .sort((a, b) => a.time.localeCompare(b.time))
-      .map((list) => [`${list.time.slice(0, 10)} ${list.brand}`, list]),
-  );
-  let rows = parseCsv(await readFile(FILE, 'utf8'));
-
-  for (const list of lists.values()) {
-    rows = await attempt(() => addList(rows, list), rows);
-  }
+  const now = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 16);
+  const { rows, errors } = await update(parseCsv(await readFile(FILE, 'utf8')), { get: getSlowly, now });
 
   await writeFile(
     FILE,
@@ -197,20 +232,10 @@ async function run() {
   );
 
   for (const brand of Object.keys(BRANDS)) {
-    const { seen } = rows.findLast((row) => row.brand === brand);
-
-    console.log(`${brand}: seen on ${seen}`);
-
-    if ((Date.parse(today) - Date.parse(seen)) / DAY > MAX_DAYS) {
-      errors.push(new Error(`No new list of ${brand} since ${seen}. See README.md.`));
-    }
+    console.log(`${brand}: seen on ${rows.findLast((row) => row.brand === brand).seen}`);
   }
 
   if (errors.length) {
     throw new AggregateError(errors, errors.map(({ message }) => message).join('; '));
   }
-}
-
-if (import.meta.main) {
-  await run();
 }

@@ -28,7 +28,7 @@ const blockText = ({ until: end, price }, before) =>
   {isOld && <p class="notice">{m.electricity_old({ until: formatDate(until, locale) })}</p>}
 
   <h2>{m.electricity_calculator_title()}</h2>
-  <ElectricityCalculator client:load powers={powers.map(({ id, name, price }) => ({ id, name, price }))} labels={{ ...electricityLabels(), locale }} />
+  <ElectricityCalculator client:load powers={powers.map(({ id, name, price, va, hasSubsidy }) => ({ id, name, price, lowest: hasSubsidy ? null : lowestBill(va, price) }))} labels={{ ...electricityLabels(), locale }} />
 
   <h2>{m.electricity_table_title()}</h2>
   <div class="table-scroll">

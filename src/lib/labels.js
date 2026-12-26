@@ -108,6 +108,7 @@ export const electricityLabels = () => ({
   use: m.electricity_use(),
   bill: m.electricity_bill(),
   billNote: m.electricity_bill_note(),
+  lowest: m.electricity_bill_lowest({ bill: '{bill}' }),
 });
 
 export const calculatorLabels = () => ({

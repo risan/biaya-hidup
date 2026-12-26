@@ -171,8 +171,9 @@ so it is not a separate check.
 - `.github/workflows/decisions.yml` fails in January and February while a province of last year has no new decision.
 - `data/wages/khl.csv` has the cost of a decent life (KHL), typed by hand. The ministry published it on Instagram in
   December 2025, and Medcom and Kontan have the same 38 numbers. The site compares the KHL of a year with the UMP of the
-  next one, because the governors do the same. **Once a year**, add a row when all provinces are known and the UMP of the
-  next year is in `provinces.csv`: a year of only some provinces does not work.
+  next one, because the governors do the same. **Once a year**, add a row when all provinces are known, and name its
+  source in `src/pages/[...lang]/sources/index.astro` and `khl_method` in `messages/`. The site shows it as soon as it has
+  the UMP of the next year. A year of only some provinces does not work.
 - What a wage buys is the UMP divided by the average price today in the province, from the survey of the Ministry of Trade.
 
 ## The Fuel Prices
@@ -204,12 +205,13 @@ so it is not a separate check.
 ### Shell, BP and Vivo
 
 - `data/fuel/stations.csv` has a row for each time that a price of a company changed: `from` is the first day when we saw
-  these prices, and `seen` the last one. An empty cell means that the fuel was not in the list.
+  these prices, and `seen` the time of the last list. An empty cell means that the fuel was not in the list.
 - `scrapers/stations.js` reads the page of Shell, and the lists of BP and Vivo in the newest articles of two newspapers.
   The site of BP refuses programs, and we found no site of Vivo. Only the numbers are used, never the text.
 - A list in an article only counts when it has every fuel of the company, with a price or with "-". When a company stops
   selling a fuel, take it out of `src/lib/station-names.js`.
-- It does not save a price that rose or fell by more than half. It fails when a source has a problem, or when nobody saw
+- It does not save a price that rose or fell by more than half. When two lists of a company on one day are different, it
+  saves the later one and fails, so that somebody looks. It also fails when a source has a problem, or when nobody saw
   the prices of a company for 45 days. Then add the row by hand.
 
 ## The Electricity Prices

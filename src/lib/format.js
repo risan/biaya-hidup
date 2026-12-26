@@ -11,11 +11,15 @@ export const formatList = (words, locale) => new Intl.ListFormat(intlLocale(loca
 
 export const formatRupiah = (value, locale) => `Rp${formatNumber(Math.round(value), locale)}`;
 
-// The source rounds its prices to 50 rupiah, so an average must not look more exact.
 // Electricity has a price in cents.
 export const formatTariff = (value, locale) =>
   `Rp${new Intl.NumberFormat(intlLocale(locale), { minimumFractionDigits: Number.isInteger(value) ? 0 : 2 }).format(value)}`;
 
+// Without a digit after the comma.
+export const formatShare = (value, locale) =>
+  new Intl.NumberFormat(intlLocale(locale), { style: 'percent', maximumFractionDigits: 0 }).format(value);
+
+// The source rounds its prices to 50 rupiah, so an average must not look more exact.
 export const formatPrice = (value, locale) =>
   value === null || value === undefined ? '–' : formatRupiah(Math.round(value / 50) * 50, locale);
 
@@ -41,10 +45,6 @@ export const formatBytes = (bytes) =>
 export const changeTone = (value) => (Math.abs(value ?? 0) < 0.0005 ? 'is-flat' : value > 0 ? 'is-up' : 'is-down');
 
 // Inflation has two decimals, as at BPS: 3.01 is "3,01%" in Indonesian.
-// Without a digit after the comma.
-export const formatShare = (value, locale) =>
-  new Intl.NumberFormat(intlLocale(locale), { style: 'percent', maximumFractionDigits: 0 }).format(value);
-
 export const formatPercent = (value, locale) =>
   value === null || value === undefined
     ? '–'

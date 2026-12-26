@@ -32,10 +32,11 @@ test('the stations of other companies are next to those of Pertamina', async ({ 
   await expect(page).toHaveURL('/bbm/spbu/');
   await expect(page.locator('.stations thead th')).toHaveText(['Jenis', 'Pertamina', 'Shell', 'BP', 'Vivo']);
   await expect(row).toContainText(`Rp${regions['31'].prices.pertamax.toLocaleString('id-ID')}`);
-  await expect(row).toContainText('Revvo 92');
-  expect((await (await request.get('/csv/bbm/spbu.csv')).text()).split('\n')[0]).toBe(
-    'brand,from,seen,ron92,ron95,ron98,diesel,url',
-  );
+
+  const [header, ...rows] = (await (await request.get('/csv/bbm/spbu.csv')).text()).trim().split('\n');
+  const bp = rows.findLast((line) => line.startsWith('bp,')).split(',')[header.split(',').indexOf('ron92')];
+
+  await expect(row.locator('td').nth(2)).toContainText(bp ? `Rp${Number(bp).toLocaleString('id-ID')}` : '–');
 });
 
 test('a click on the map chooses the province, without WebGL the list still works', async ({ page }) => {

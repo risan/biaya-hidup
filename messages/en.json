@@ -277,7 +277,7 @@
   "khl_city": "The cost of a decent life (KHL) in {province} in {costYear} is {cost} per month, according to the Ministry of Manpower. The provincial minimum wage of {year} is {share} of it.",
   "khl_note": "The KHL is the monthly cost of a decent life for a worker and their family, according to the Ministry of Manpower. The minimum wage of {year} reaches the KHL of {costYear} in {count} of {total} provinces.",
   "khl_method": "The Ministry of Manpower calculates the cost of a decent life (KHL) of {year} with the method of the ILO: the spending per person, times the number of people in the family, divided by the number of them who work. It has food, housing, health and education, and other basic needs. Governors use it to set the minimum wage of the next year. The ministry published the numbers on Instagram. We copied them from {first} and {second}, which have the same numbers for every province.",
-  "csv_khl": "The cost of a decent life (KHL) of each province, 2025",
+  "csv_khl": "The cost of a decent life (KHL) of each province by year",
   "nav_fuel": "Fuel",
   "fuel_title": "Fuel prices",
   "fuel_page_title": "Fuel prices of Pertamina",
@@ -338,5 +338,6 @@
   "stations_diesel_note": "The quality of diesel is not the same: Dexlite has cetane number 51, and Pertamina Dex 53. Biosolar and Pertalite are not in this table, because they have a subsidy or a price that the government decides.",
   "stations_note": "The date in the table is the last day when we saw that price list. {link}",
   "stations_method": "The prices of Shell come from its official page, {shell}. We read those of BP and Vivo from the price lists in {first} and {second}, because our program cannot open the site of BP and we did not find a site of Vivo. Our program looks every day. The prices of Pertamina in that comparison are those in Jakarta.",
-  "csv_stations": "The fuel prices of Shell, BP and Vivo in and around Jakarta"
+  "csv_stations": "The fuel prices of Shell, BP and Vivo in and around Jakarta",
+  "electricity_bill_lowest": "With a monthly bill (postpaid), you pay at least {bill}."
 }

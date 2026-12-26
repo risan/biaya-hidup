@@ -17,8 +17,9 @@ const rows = load('wages/provinces').filter(({ year }) => year <= thisYear);
 
 export const wageYear = Number(rows.at(-1).year);
 
-// The cost of a decent life (KHL) of each province. The governors use it for the minimum wage of the next year.
-const costs = load('wages/khl').at(-1);
+// The cost of a decent life (KHL) of each province. The governors use it for the minimum wage of the next year, so it
+// waits for that year.
+const costs = load('wages/khl').findLast(({ year }) => Number(year) < wageYear);
 
 export const costYear = Number(costs.year);
 

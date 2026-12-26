@@ -34,7 +34,7 @@ export const stations = [
 
     return {
       name,
-      seen: row.seen,
+      seen: row.seen.slice(0, 10),
       url: row.url,
       prices: Object.fromEntries(
         KINDS.map((kind) => [kind, row[kind] ? [{ name: products[kind], price: Number(row[kind]) }] : []]),
