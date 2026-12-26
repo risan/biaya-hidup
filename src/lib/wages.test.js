@@ -1,7 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { provinces } from './data.js';
-import { wageOf, provinceWages, wageYear } from './wages.js';
+import {
+  checkDecisions,
+  cityRows,
+  cityWage,
+  cityWageChange,
+  decisions,
+  decisionsOf,
+  provinceWageIn,
+  wageOf,
+  provinceWages,
+  wageYear,
+} from './wages.js';
 
 test('every province has a wage of the newest year, from the highest to the lowest', () => {
   assert.equal(provinceWages.length, provinces.length);
@@ -32,4 +43,56 @@ test('a wage buys more rice than beef in every province', () => {
 
     assert.ok(amountOf('beras-medium') > amountOf('daging-sapi'), name);
   }
+});
+
+test('a decision counts from its own year, and the one of the next year is known before', () => {
+  const yearsOf = (province, year) => {
+    const { current, next } = decisionsOf(province, year);
+
+    return [current?.year, next?.year];
+  };
+
+  assert.deepEqual(yearsOf('33', 2026), [2026, 2027]);
+  assert.deepEqual(yearsOf('33', 2027).at(0), 2027);
+  // A province whose first decision is about the next year.
+  assert.deepEqual(yearsOf('33', 2025), [undefined, 2026]);
+  assert.deepEqual(yearsOf('11', 2026), [undefined, undefined]);
+});
+
+test('a city has its own wage and the change of it, or none', () => {
+  assert.equal(cityWage('33.74', { year: 2026 }), 3701709);
+  assert.equal(cityWage('33.05', { year: 2027 }), null);
+  assert.equal(cityWageChange('32.73', { year: 2026 }), 4737678 / 4482914.09 - 1);
+  assert.equal(cityWageChange('33.05', { year: 2027 }), null);
+});
+
+test('a decision that was not read, lost a place, or changed its number stops the build', () => {
+  const only = decisions.filter(({ province, year }) => province === '33' && year === 2027);
+
+  assert.doesNotThrow(() => checkDecisions(only, cityRows));
+  assert.throws(() => checkDecisions([{ ...only[0], year: 2030 }], cityRows), /cities.csv/);
+  assert.throws(() => checkDecisions([{ ...only[0], number: '1' }], cityRows), /cities.csv/);
+  assert.throws(() => checkDecisions([{ ...only[0], without: [] }], cityRows), /cities.csv/);
+  assert.throws(() => checkDecisions([...only, ...only], cityRows), /two decisions/);
+});
+
+test('every city wage is higher than the one of the province and of the year before', () => {
+  for (const { province, year, ump, umpUrl } of decisions) {
+    const official = wageOf({ provinceCode: province }).history.find((item) => item.year === year);
+
+    assert.ok(official ? official.wage === ump : umpUrl, `${province} ${year}`);
+
+    for (const { code, wage } of cityRows.filter(
+      (row) => row.code.startsWith(`${province}.`) && Number(row.year) === year,
+    )) {
+      assert.ok(Number(wage) > Math.max(ump, cityWage(code, { year: year - 1 }) ?? 0), `${code} ${year}`);
+    }
+  }
+});
+
+test('the wage of the province changes on 1 January, also when the ministry does not have the new one yet', () => {
+  assert.deepEqual(provinceWageIn('33', 2026), { year: 2026, wage: 2327386.07, change: 2327386.07 / 2169349 - 1 });
+  assert.deepEqual(provinceWageIn('33', 2027), { year: 2027, wage: 2655454, change: 2655454 / 2327386.07 - 1 });
+  // A province without decisions.
+  assert.equal(provinceWageIn('11', 2026).year, 2026);
 });

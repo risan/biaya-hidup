@@ -1,0 +1,69 @@
+[
+  {
+    "province": "32",
+    "year": 2025,
+    "number": "561.7/Kep.798-Kesra/2024",
+    "url": "https://jdih.jabarprov.go.id/page/eksekusi_download/32/2024kg00320798.pdf",
+    "ump": 2191232.18,
+    "without": []
+  },
+  {
+    "province": "32",
+    "year": 2026,
+    "number": "561.7/Kep.862-Kesra/2025",
+    "url": "https://jdih.jabarprov.go.id/page/eksekusi_download/32/2025kg00320862.pdf",
+    "ump": 2317601,
+    "without": []
+  },
+  {
+    "province": "32",
+    "year": 2027,
+    "number": "561/Kep.740-Kesra/2026",
+    "url": "https://jdih.jabarprov.go.id/page/eksekusi_download/32/2026kg0320740.pdf",
+    "ump": 3000000,
+    "umpUrl": "https://jabarprov.go.id/berita/kdm-tetapkan-ump-jawa-barat-2027-sebesar-rp3-juta-26915",
+    "without": ["32.07", "32.79"]
+  },
+  {
+    "province": "33",
+    "year": 2026,
+    "number": "100.3.3.1/505 Tahun 2025",
+    "url": "https://jdih.jatengprov.go.id/inventarisasi-hukum/file/kepgub_100-3-3-1-505_th_2025/sk_100.3.3.1-505_th_2025_auten.pdf",
+    "ump": 2327386.07,
+    "without": []
+  },
+  {
+    "province": "33",
+    "year": 2027,
+    "number": "100.3.3.1/452 Tahun 2026",
+    "url": "https://jdih.jatengprov.go.id/inventarisasi-hukum/file/kepgub_100-3-3-1-452_th_2026/sk_100.3.3.1-452_th_2026_auten.pdf",
+    "ump": 2655454,
+    "umpUrl": "https://jdih.jatengprov.go.id/inventarisasi-hukum/file/kepgub_100-3-3-1-438_th_2026/sk_100.3.3.1-438_th_2026_auten.pdf",
+    "without": ["33.05", "33.15", "33.71"]
+  },
+  {
+    "province": "35",
+    "year": 2026,
+    "number": "100.3.3.1/937/013/2025",
+    "url": "https://files.jdih.jatimprov.go.id/jdih-prod/uploads/topics/2025kg00350937.pdf",
+    "ump": 2446880,
+    "without": []
+  },
+  {
+    "province": "36",
+    "year": 2026,
+    "number": "703 Tahun 2025",
+    "url": "https://ppid.bantenprov.go.id/storage/document/kepgub-banten-upah-minimum-kabupaten-dan-kota-tahun-2026-202512241557.pdf",
+    "ump": 3100881.4,
+    "without": []
+  },
+  {
+    "province": "36",
+    "year": 2027,
+    "number": "714 Tahun 2026",
+    "url": "https://ppid.bantenprov.go.id/storage/document/keputusan-gubernur-banten-nomor-714-tahun-2026-tentang-upah-minimum-kabupatenkota-di-provinsi-banten-tahun-2027-202611251856.pdf",
+    "ump": 3372828.7,
+    "umpUrl": "https://ppid.bantenprov.go.id/storage/document/kepgub-banten-um-provinsi-2027-202611211200.pdf",
+    "without": []
+  }
+]

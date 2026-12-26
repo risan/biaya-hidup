@@ -8,7 +8,8 @@ in a year for each December since 1979 and each month since 2024, and in a year 
 since 2024.
 
 The minimum wage of each province (UMP) comes from the Ministry of Manpower, by year since 2016. Cities and regencies can
-have a higher one of their own (UMK), which is not here yet.
+have a higher one of their own (UMK), which comes from the decisions of the governors. We have West Java, Central Java,
+East Java and Banten so far.
 
 The food prices come from two official surveys, which are never mixed:
 
@@ -60,14 +61,20 @@ column `31` and in `/api/inflasi/jakarta.json`. `places.csv` in the zip has the 
 
 The minimum wages are in rupiah per month, with one row for each year and one column for each province:
 [`/csv/upah/provinsi.csv`](https://biayahidup.risanb.com/csv/upah/provinsi.csv), and with names in
-[`/api/upah/provinsi.json`](https://biayahidup.risanb.com/api/upah/provinsi.json).
+[`/api/upah/provinsi.json`](https://biayahidup.risanb.com/api/upah/provinsi.json). The minimum wages of cities and
+regencies have one row for each year and place, with the decision that they come from:
+[`/csv/upah/kota.csv`](https://biayahidup.risanb.com/csv/upah/kota.csv). A place without a row in a year has no wage of its
+own when others in its province have one: the wage of the province applies.
 
 ## Source
 
 - [BPS](https://www.bps.go.id), Statistics Indonesia, for inflation. Its [terms](https://www.bps.go.id/id/term-of-use)
   allow reuse when you name BPS and link to the original table.
 
-- [Satudata Kemnaker](https://satudata.kemnaker.go.id), the data site of the Ministry of Manpower, for the minimum wages.
+- [Satudata Kemnaker](https://satudata.kemnaker.go.id), the data site of the Ministry of Manpower, for the minimum wages of
+  provinces.
+- The decisions of the governors, for the minimum wages of cities and regencies. The [list](data/wages/decisions.json) has
+  a link to each.
 - [PIHPS](https://www.bi.go.id/hargapangan), the food price survey of Bank Indonesia.
 - [SP2KP](https://sp2kp.kemendag.go.id), the price survey of the Ministry of Trade.
 
@@ -105,6 +112,16 @@ so it is not a separate check.
   numbers it read, when the title names other years than the sheet, when a province has no wage in the newest year, or
   when a saved number is no longer there.
 - From April, it fails while the ministry has no wages of that year yet.
+- `data/wages/cities.csv` has the minimum wages of cities and regencies (UMK), from the PDF decisions of the governors.
+  `data/wages/decisions.json` lists the decisions: the number, the address of the file, the UMP of that year, and the
+  places `without` a wage of their own. The UMP applies there. `umpUrl` is the official source of a UMP that the ministry
+  does not have yet.
+- **Once a year**, when a governor decides (from late November to 31 December), add the decision to that list and run
+  `node scrapers/decisions.js`. It reads only what is new, or has another number. It stops when the heading of the file has
+  another number or year, when a place is neither in the table nor in `without`, or when a wage is not higher than the
+  UMP. The site does not build while a decision in the list was not read. To read a corrected file with the same
+  number, delete its rows first.
+- `.github/workflows/decisions.yml` fails in January and February while a province of last year has no new decision.
 - What a wage buys is the UMP divided by the average price today in the province, from the survey of the Ministry of Trade.
 
 ## The Survey of the Ministry of Trade
@@ -169,6 +186,7 @@ node scrapers/sayurbox.js                               # the online shop, today
 node scrapers/bps.js                                    # inflation, this year and the last one
 node scrapers/bps.js --from 1979                        # inflation, everything
 node scrapers/kemnaker.js                               # minimum wages, from the saved files
+node scrapers/decisions.js                              # minimum wages of cities, only new decisions
 ```
 
 GitHub Actions collects the survey of Bank Indonesia twice a day, the Ministry of Trade and the shop once a day, inflation on the first ten days of each month, and reads the minimum wages when a new file arrives. It commits the changes. Cloudflare then builds the site.

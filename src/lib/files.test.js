@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { parseCsv } from './csv.js';
 import { bank, cities, DATA_DATE, dates, foods, foodSeries } from './data.js';
-import { foodCsv, wageCsv } from './downloads.js';
+import { cityWageCsv, foodCsv, wageCsv } from './downloads.js';
 import { history, latestPrices } from './latest.js';
 import { ministry } from './ministry.js';
 
@@ -52,4 +52,18 @@ test('only the survey of Bank Indonesia has an official average', () => {
 
   assert.deepEqual(header(bank), ['date', 'average', 'official', '11.05']);
   assert.deepEqual(header(ministry), ['date', 'average', '11.01', '11.02']);
+});
+
+test('each city wage has the decision that it comes from', () => {
+  const rows = parseCsv(cityWageCsv());
+
+  assert.ok(
+    rows.every(({ name, province, wage, decision, url }) => name && province && Number(wage) && decision && url),
+  );
+  assert.deepEqual(
+    rows
+      .filter(({ year, code }) => year === '2026' && code === '35.78')
+      .map(({ name, wage, decision }) => [name, wage, decision]),
+    [['Kota Surabaya', '5288796', '100.3.3.1/937/013/2025']],
+  );
 });

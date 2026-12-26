@@ -237,7 +237,7 @@
   "wage_since": "dari {year}",
   "wage_month": "per bulan",
   "wage_province": "Upah minimum provinsi (UMP) {province} tahun {year} adalah",
-  "wage_higher": "Kota dan kabupaten boleh punya upah minimum sendiri (UMK), yang lebih tinggi. Situs ini belum punya angka UMK.",
+  "wage_higher": "Kota dan kabupaten boleh punya upah minimum sendiri (UMK), yang lebih tinggi. Situs ini belum punya angka UMK untuk provinsi ini.",
   "wage_jakarta": "Upah ini berlaku di seluruh Jakarta.",
   "wage_buys": "Yang bisa dibeli dengan upah 1 bulan",
   "wage_history": "Riwayat",
@@ -251,5 +251,16 @@
   "see_wage": "Lihat peta upah",
   "wage_highest": "Paling tinggi",
   "wage_lowest": "Paling rendah",
-  "wage_home_note": "Upah minimum provinsi (UMP) {year}, per bulan. Persen: perubahan dari {before}."
+  "wage_home_note": "Upah minimum provinsi (UMP) {year}, per bulan. Persen: perubahan dari {before}.",
+  "wage_cities_hint": "Kota dan kabupaten boleh punya upah minimum sendiri (UMK), yang lebih tinggi. Situs ini sudah punya UMK di {provinces}: buka provinsinya untuk melihat daftarnya.",
+  "city_wage": "Upah minimum (UMK) {region} tahun {year} adalah",
+  "city_wage_none": "Pada tahun {year}, {region} tidak punya upah minimum sendiri (UMK), jadi upah minimum provinsi (UMP) yang berlaku:",
+  "city_wage_next": "Mulai 1 Januari {year}, UMK-nya",
+  "city_wage_next_none": "Mulai 1 Januari {year}, {region} tidak punya UMK sendiri, jadi UMP yang berlaku:",
+  "city_wage_source": "Sumber: {links}.",
+  "decision_name": "Keputusan Gubernur {province} Nomor {number}",
+  "city_wages_title": "UMK per kota dan kabupaten",
+  "city_wages_ump": "UMP: tidak punya UMK sendiri, jadi upah minimum provinsi yang berlaku. UMP {year}: {wage}.",
+  "csv_city_wage": "UMK per kota dan kabupaten di {provinces}, dengan nomor keputusan gubernurnya. Daerah tanpa baris pada suatu tahun tidak punya UMK sendiri, jika daerah lain di provinsinya punya",
+  "city_wage_method": "Upah minimum kota dan kabupaten (UMK) kami baca dari keputusan gubernur setiap provinsi. Program kami membaca tabel di dalam berkas PDF, lalu memeriksa bahwa setiap UMK lebih tinggi daripada UMP. Daerah yang tidak ada di tabel tidak punya UMK pada tahun itu, jadi UMP yang berlaku. Provinsi lain menyusul. Keputusan yang sudah kami baca:"
 }

@@ -2,10 +2,11 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { strToU8, zipSync } from 'fflate';
 import { toCsv } from './csv.js';
-import { bank, provinces } from './data.js';
+import { bank, provinces, regencies } from './data.js';
 import { COUNTRY, groups, inflationPlaces } from './inflation.js';
 import { ministry } from './ministry.js';
 import { DATA_DIR } from './survey.js';
+import { cityRows, decisions } from './wages.js';
 
 const csvs = new Map();
 
@@ -81,6 +82,22 @@ export const inflationCsv = (id) =>
 
 // One row for each year and one column for each province, exactly as the ministry has the numbers.
 export const wageCsv = () => dataFile('wages/provinces.csv').toString();
+
+// One row for each year and place, with the decision that has the number.
+export function cityWageCsv() {
+  const places = new Map(regencies.map((regency) => [regency.code, regency]));
+
+  return toCsv(
+    ['year', 'code', 'name', 'province', 'wage', 'decision', 'url'],
+    cityRows.map(({ year, code, wage, decision }) => {
+      const { region, province, provinceCode } = places.get(code);
+      // Two governors can use the same number.
+      const { url } = decisions.find((item) => item.number === decision && item.province === provinceCode);
+
+      return [year, code, region, province, wage, decision, url];
+    }),
+  );
+}
 
 export const inflationZip = () =>
   buildZip('inflasi', () => ({

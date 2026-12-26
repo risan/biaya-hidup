@@ -37,6 +37,8 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: node --test scrapers/kemnaker.test.js
       - run: node scrapers/kemnaker.js
+      # The push below does not start check.yml. This compares the new UMP with the one in decisions.json.
+      - run: node --test src/lib/wages.test.js
 
       # The collector writes only good numbers. It can still fail after that, when the ministry is late.
       - name: Commit data

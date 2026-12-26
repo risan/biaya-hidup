@@ -1,13 +1,19 @@
-// The minimum wage of a month in each province (UMP), by year, from the Ministry of Manpower.
+// The minimum wage of a month: of each province (UMP), by year, from the Ministry of Manpower, and of cities and
+// regencies (UMK), from the decisions of the governors.
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { provinces, regencies } from './data.js';
+import { isRead } from './decisions.js';
 import { ministry } from './ministry.js';
 import { changeOf } from './prices.js';
-import { load } from './survey.js';
+import { DATA_DIR, load } from './survey.js';
 
 // What a wage buys: a cheap and an expensive food, and two between them.
 const BASKET = ['beras-medium', 'telur-ayam', 'minyakita', 'daging-sapi'];
 
-const rows = load('wages/provinces');
+// A new wage starts on 1 January, and is known weeks before. The site is built every day.
+const thisYear = new Date(Date.now() + 7 * 3_600_000).getUTCFullYear();
+const rows = load('wages/provinces').filter(({ year }) => year <= thisYear);
 
 export const wageYear = Number(rows.at(-1).year);
 
@@ -43,3 +49,55 @@ export const provinceWages = provinces
   .sort((a, b) => b.wage - a.wage);
 
 export const wageOf = ({ provinceCode }) => provinceWages.find(({ code }) => code === provinceCode);
+
+// A decision that was not read must not look like places without a wage of their own, so it stops the build.
+export function checkDecisions(decisions, cityRows) {
+  const unread = decisions.find((decision) => !isRead(decision, cityRows, regencies));
+
+  if (unread) {
+    throw new Error(
+      `Run "node scrapers/decisions.js": cities.csv does not have the wages of decision ${unread.number}`,
+    );
+  }
+
+  if (new Set(decisions.map(({ province, year }) => `${province} ${year}`)).size !== decisions.length) {
+    throw new Error('decisions.json has two decisions about the same province and year');
+  }
+}
+
+export const decisions = JSON.parse(readFileSync(path.join(DATA_DIR, 'wages/decisions.json'), 'utf8')).sort(
+  (a, b) => a.province - b.province || a.year - b.year,
+);
+export const cityRows = load('wages/cities');
+checkDecisions(decisions, cityRows);
+
+const wageByCity = new Map(cityRows.map(({ year, code, wage }) => [`${year} ${code}`, Number(wage)]));
+
+// The newest decision of a province that counts in a year, and the one about the next year. Each can be missing.
+export function decisionsOf(province, year = thisYear) {
+  const ofProvince = decisions.filter((decision) => decision.province === province);
+
+  return {
+    current: ofProvince.findLast((decision) => decision.year <= year),
+    next: ofProvince.find((decision) => decision.year === year + 1),
+  };
+}
+
+// The wage of a city or regency in the year of a decision. Null: it has none of its own, and the one of the province
+// counts.
+export const cityWage = (code, { year }) => wageByCity.get(`${year} ${code}`) ?? null;
+
+export const cityWageChange = (code, decision) =>
+  changeOf(cityWage(code, decision), cityWage(code, { year: decision.year - 1 }));
+
+// The wage of a province in a year. In the first weeks of a year the ministry does not have it yet, but the decision about
+// the cities does.
+export function provinceWageIn(province, year = thisYear) {
+  const { history } = wageOf({ provinceCode: province });
+  const official = history.findLast((item) => item.year <= year);
+  const { current } = decisionsOf(province, year);
+  const newest = current?.year > official.year ? { year: current.year, wage: current.ump } : official;
+  const before = history.find((item) => item.year === newest.year - 1)?.wage ?? null;
+
+  return { ...newest, change: changeOf(newest.wage, before) };
+}
