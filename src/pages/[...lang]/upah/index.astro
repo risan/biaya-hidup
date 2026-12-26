@@ -2,11 +2,11 @@
 import Base from '../../../layouts/Base.astro';
 import WageExplorer from '../../../components/WageExplorer.vue';
 import '../../../styles/grid.css';
-import { formatList, formatRupiah } from '../../../lib/format.js';
+import { formatRupiah } from '../../../lib/format.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
 import { foodOptions, wageLabels } from '../../../lib/labels.js';
 import { ministry, places } from '../../../lib/ministry.js';
-import { cityWage, decisionsOf, provinceWages, wageYear } from '../../../lib/wages.js';
+import { cityRows, cityWage, decisionsOf, provinceWages, wageYear } from '../../../lib/wages.js';
 import * as m from '../../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths();
@@ -28,18 +28,21 @@ function citiesOf(code) {
   const decisions = [current, next].filter(Boolean);
   const isMissing = (decision) => places.some((place) => place.provinceCode === code && !cityWage(place.code, decision));
 
+  const hasAny = cityRows.some((row) => row.code.startsWith(`${code}.`));
+  const noteOf = (facts) => (hasAny ? m.city_wages_ump(facts) : m.city_wages_none(facts));
+
   return decisions.length
     ? {
         years: decisions.map(({ year }) => year),
         places: places
-          .filter(({ provinceCode }) => provinceCode === code)
+          .filter(({ provinceCode }) => hasAny && provinceCode === code)
           .map((place) => ({
             name: place.name,
             href: localizeHref(`/kota/${place.slug}/`, locale),
             wages: decisions.map((decision) => cityWage(place.code, decision)),
           }))
           .sort((a, b) => b.wages[0] - a.wages[0]),
-        notes: decisions.filter(isMissing).map(({ year, ump }) => m.city_wages_ump({ year, wage: formatRupiah(ump, locale) })),
+        notes: decisions.filter(isMissing).map(({ year, ump }) => noteOf({ year, wage: formatRupiah(ump, locale) })),
       }
     : null;
 }
@@ -49,7 +52,7 @@ const labels = {
   locale,
   title: m.wage_page_title({ year: wageYear }),
   lede,
-  higher: m.wage_cities_hint({ provinces: formatList(provinceWages.filter(({ code }) => citiesOf(code)).map(({ name }) => name).sort(), locale) }),
+  higher: m.wage_cities_hint({ count: provinceWages.filter(({ code }) => citiesOf(code)).length }),
   note: m.wage_note({ link: anchor(localizeHref('/sources/#upah', locale), m.home_note_link()) }),
 };
 ---

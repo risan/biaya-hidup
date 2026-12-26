@@ -252,15 +252,17 @@
   "wage_highest": "Highest",
   "wage_lowest": "Lowest",
   "wage_home_note": "The provincial minimum wage (UMP) in {year}, per month. Percent: the change from {before}.",
-  "wage_cities_hint": "A city or regency can have its own minimum wage (UMK), which can be higher. This site has the UMK in {provinces}: open the province to see the list.",
+  "wage_cities_hint": "A city or regency can have its own minimum wage (UMK), which can be higher. This site has the UMK in {count} provinces: open the province to see the list.",
   "city_wage": "The minimum wage (UMK) of {region} in {year} is",
-  "city_wage_none": "In {year}, {region} has no minimum wage of its own (UMK), so the provincial minimum wage (UMP) applies:",
+  "city_wage_none": "In {year}, {region} has no minimum wage of its own (UMK), so the provincial minimum wage (UMP) applies.",
   "city_wage_next": "From 1 January {year}, the UMK is",
   "city_wage_next_none": "From 1 January {year}, {region} has no UMK of its own, so the UMP applies:",
   "city_wage_source": "Source: {links}.",
   "decision_name": "Decision {number} of the governor of {province}",
+  "regulation_name": "Regulation of the Ministry of Manpower Number {number}",
   "city_wages_title": "UMK by city and regency",
   "city_wages_ump": "UMP: no UMK of its own, so the provincial minimum wage applies. UMP {year}: {wage}.",
-  "csv_city_wage": "The minimum wage (UMK) of cities and regencies in {provinces}, with the number of the governor's decision. A place without a row in a year has no UMK of its own, when others in its province have one",
-  "city_wage_method": "We read the minimum wages of cities and regencies (UMK) from the decision of the governor of each province. Our program reads the table in the PDF file, and checks that no UMK is lower than the UMP. Some decisions are scanned pictures without text. We copy the numbers of those by hand. A place that is not in the table has no UMK that year, so the UMP applies there. Other provinces will follow. The decisions that we have read:"
+  "city_wages_none": "No city or regency in this province has a UMK of its own in {year}. UMP {year}: {wage}.",
+  "csv_city_wage": "The minimum wage (UMK) of cities and regencies in {count} provinces, with the number of the decision or regulation. A place without a row in a year has no UMK of its own, when others in its province have one",
+  "city_wage_method": "We read the minimum wages of cities and regencies (UMK) from the decision of the governor of each province. Our program reads the table in the PDF file, and checks that no UMK is lower than the UMP. Some decisions are scanned pictures without text. We copy the numbers of those by hand. A place that is not in the table has no UMK that year, so the UMP applies there. For provinces with a UMP above Rp3,500,000, we use the annex of a regulation of the Ministry of Manpower, which names each of their cities and regencies. Other provinces will follow. The decisions that we have read:"
 }

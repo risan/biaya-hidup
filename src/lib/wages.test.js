@@ -56,7 +56,8 @@ test('a decision counts from its own year, and the one of the next year is known
   assert.deepEqual(yearsOf('33', 2027).at(0), 2027);
   // A province whose first decision is about the next year.
   assert.deepEqual(yearsOf('33', 2025), [undefined, 2026]);
-  assert.deepEqual(yearsOf('11', 2026), [undefined, undefined]);
+  // Jakarta never has one.
+  assert.deepEqual(yearsOf('31', 2026), [undefined, undefined]);
 });
 
 test('a city has its own wage and the change of it, or none', () => {
@@ -98,7 +99,7 @@ test('the wage of the province changes on 1 January, also when the ministry does
   assert.deepEqual(provinceWageIn('33', 2026), { year: 2026, wage: 2327386.07, change: 2327386.07 / 2169349 - 1 });
   assert.deepEqual(provinceWageIn('33', 2027), { year: 2027, wage: 2655454, change: 2655454 / 2327386.07 - 1 });
   // A province without decisions.
-  assert.equal(provinceWageIn('11', 2026).year, 2026);
+  assert.equal(provinceWageIn('31', 2026).year, 2026);
 });
 
 test('the wages that were typed from the scans of Yogyakarta are right', () => {

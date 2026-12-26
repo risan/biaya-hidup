@@ -76,3 +76,23 @@ test('a province with an earlier decision needs one of this year', () => {
   assert.deepEqual(withoutDecision(decisions, 2028), ['32', '33']);
   assert.deepEqual(withoutDecision(decisions, 2026), []);
 });
+
+test('the regulation of the ministry is read from the part about the province', () => {
+  const annex = `NOMOR 18 TAHUN 2026 TENTANG PEDOMAN BANTUAN SUBSIDI GAJI/UPAH Menimbang : a. bahwa
+KABUPATEN/KOTA UPAH MINIMUM KABUPATEN/KOTA 2026 (Dalam Rupiah)
+7 Kepulauan Riau 1 Kabupaten Lingga Tidak ditetapkan UMK, sehingga menggunakan UMP Kepulauan Riau sebesar Rp3.879.520,00
+2 Kota Tanjungpinang 9 Banten 1 Kabupaten Tangerang Rp5.210.377,00 Rp5.300.000,00 2 Kota Tangerang
+3 Kota Tangerang Selatan Rp5.247.870,00 Rp5.300.000,00`;
+  const decision = { ...DECISION, number: '18 Tahun 2026', isMinistry: true, without: ['36.71'] };
+
+  assert.deepEqual(
+    [...readDecision(annex, decision, REGENCIES)],
+    [
+      ['36.03', 5210377],
+      ['36.74', 5247870],
+    ],
+  );
+  assert.throws(() => readDecision(annex, { ...decision, year: 2027 }, REGENCIES), /not of 2027/);
+  assert.throws(() => readDecision(annex.replace('KOTA 2026', 'KOTA'), decision, REGENCIES), /not of 2026/);
+  assert.throws(() => readDecision(annex, { ...decision, isMinistry: false }, REGENCIES), /not decision/);
+});

@@ -1,4 +1,5 @@
-// The minimum wage of each city and regency (UMK), from the decisions of the governors, which are PDF files.
+// The minimum wage of each city and regency (UMK), from the decisions of the governors, which are PDF files. For the
+// provinces with a wage above 3,500,000 rupiah, a regulation of the Ministry of Manpower has all places (`isMinistry`).
 // `node scrapers/decisions.js` reads the decisions in data/wages/decisions.json that do not have all their wages yet.
 // `node scrapers/decisions.js --check` fails when a province with a decision of last year has none of this year.
 import { readFile, writeFile } from 'node:fs/promises';
@@ -18,12 +19,17 @@ const lettersOf = (text) => text.toLowerCase().replace(/[^a-z]/g, '');
 const withoutSpaces = (text) => text.toLowerCase().replace(/\s/g, '');
 
 // Returns code -> wage. `regencies` has all of the province, and `ump` is the wage of the province in that year.
-export function readDecision(text, { year, number, ump, without }, regencies) {
+export function readDecision(text, { year, number, ump, without, isMinistry }, regencies) {
   // The text can also name older decisions, so only the heading counts: "NOMOR 703 TAHUN 2025 TENTANG UPAH MINIMUM ...
   // TAHUN 2026 GUBERNUR BANTEN, Menimbang".
   const [, ourNumber, title] = withoutSpaces(text).match(/nomor:?(.*?)tentang(.*?)menimbang/) ?? [];
 
-  if (ourNumber !== withoutSpaces(number) || !title.includes('upahminimum') || !title.includes(`tahun${year}`)) {
+  // The regulation is about a subsidy for lower wages. The year is above its table.
+  const isRight = isMinistry
+    ? title?.includes('subsidigaji')
+    : title?.includes('upahminimum') && title.includes(`tahun${year}`);
+
+  if (ourNumber !== withoutSpaces(number) || !isRight) {
     throw new Error(`This is not decision ${number} about ${year}`);
   }
 
@@ -41,8 +47,8 @@ export function readDecision(text, { year, number, ump, without }, regencies) {
         .at(-1);
       const firstYear = header.match(/20\d\d/)?.[0];
 
-      if (firstYear && Number(firstYear) !== year) {
-        throw new Error(`The first column has the wages of ${firstYear}`);
+      if (firstYear ? Number(firstYear) !== year : isMinistry) {
+        throw new Error(`The first column has the wages of ${firstYear}, not of ${year}`);
       }
     }
 
@@ -94,6 +100,7 @@ async function main() {
 
   const regencies = await load('regencies');
   let rows = await load('wages/cities');
+  const texts = new Map();
 
   for (const decision of decisions) {
     const { province, year, number, url } = decision;
@@ -104,13 +111,18 @@ async function main() {
     }
 
     const title = `${provinces.get(province)} ${year}`;
-    const response = await fetch(url, { signal: AbortSignal.timeout(120_000), redirect: 'error' });
 
-    if (!response.ok) {
-      throw new Error(`${title}: HTTP ${response.status}`);
+    if (!texts.has(url)) {
+      const response = await fetch(url, { signal: AbortSignal.timeout(120_000), redirect: 'error' });
+
+      if (!response.ok) {
+        throw new Error(`${title}: HTTP ${response.status}`);
+      }
+
+      texts.set(url, (await extractText(new Uint8Array(await response.arrayBuffer()), { mergePages: true })).text);
     }
 
-    const { text } = await extractText(new Uint8Array(await response.arrayBuffer()), { mergePages: true });
+    const text = texts.get(url);
 
     if (!text.trim()) {
       console.error(`${title}: a scan without text. Type its rows into data/wages/cities.csv by hand.`);

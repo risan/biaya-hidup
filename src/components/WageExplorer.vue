@@ -143,7 +143,7 @@ onMounted(load);
             </ol>
             <template v-if="item.cities">
               <h2 class="group-title">{{ labels.cities }}</h2>
-              <table class="city-wages">
+              <table v-if="item.cities.places.length" class="city-wages">
                 <thead>
                   <tr>
                     <td></td>

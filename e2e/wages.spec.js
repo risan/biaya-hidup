@@ -46,6 +46,11 @@ test('the page of a city has its own wage with the decision, and the one of its 
     /^https:.*\.pdf$/,
   );
   await page.goto('/kota/banda-aceh/');
+  await expect(page.getByRole('link', { name: /Peraturan Menteri Ketenagakerjaan Nomor/ })).toHaveAttribute(
+    'href',
+    /pdf$/,
+  );
+  await page.goto('/kota/padang/');
   await expect(page.locator('main')).toContainText('Situs ini belum punya angka UMK untuk provinsi ini.');
   await page.goto('/kota/jakarta-selatan/');
   await expect(page.locator('main')).toContainText('Upah ini berlaku di seluruh Jakarta.');
@@ -93,10 +98,14 @@ test('a place without a wage of its own shows the one of the province in the sam
   await page.goto('/kota/kab-kebumen/');
   await expect(page.locator('main')).toContainText(
     new RegExp(
-      `${decision.year}, Kabupaten Kebumen tidak punya .*UMP\\)? yang berlaku: ${ump.replaceAll('.', '\\.')} per bulan`,
+      `${decision.year}, Kabupaten Kebumen tidak punya .*UMP\\)? yang berlaku.*${ump.replaceAll('.', '\\.')} per bulan`,
     ),
   );
   await page.goto('/upah/?provinsi=33');
   await expect(page.locator('.city-wages tbody tr').filter({ hasText: 'Kab. Kebumen' })).toContainText('UMP');
   await expect(page.locator('.wage-details')).toContainText(`UMP ${decision.year}: ${ump}`);
+  // Papua Pegunungan has no UMK at all.
+  await page.goto('/upah/?provinsi=95');
+  await expect(page.locator('.wage-details')).toContainText('Tidak ada kota atau kabupaten di provinsi ini');
+  await expect(page.locator('.city-wages')).toHaveCount(0);
 });
