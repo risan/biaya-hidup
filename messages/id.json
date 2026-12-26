@@ -261,6 +261,7 @@
   "city_wage_unknown": "Kami belum menemukan sumber resmi yang menyebut apakah {region} punya upah minimum sendiri (UMK) pada tahun {year}.",
   "city_wage_source": "Sumber: {links}.",
   "decision_name": "Keputusan Gubernur {province} Nomor {number}",
+  "government_news_name": "Berita resmi Pemerintah Provinsi {province}",
   "regulation_name": "Peraturan Menteri Ketenagakerjaan Nomor {number}",
   "city_wages_title": "UMK per kota dan kabupaten",
   "city_wages_ump": "UMP: tidak punya UMK sendiri, jadi upah minimum provinsi yang berlaku. UMP {year}: {wage}.",
@@ -289,6 +290,5 @@
   "fuel_source": "Harga BBM berasal dari daftar harga resmi Pertamina di {link}. Program kami memeriksanya setiap hari, dan menyimpan baris baru setiap kali ada harga yang berubah.",
   "fuel_past": "Pertamina hanya menampilkan harga hari ini. Harga lama kami ambil dari salinan halaman resmi itu di {link}, sejak Maret 2022. Tidak setiap bulan ada salinannya. Karena itu ada bulan yang kosong dalam riwayat, dan harga sebelum April 2023 bisa mulai berlaku beberapa hari lebih awal daripada tanggal yang kami tulis.",
   "fuel_limit": "Satu provinsi punya satu harga, kecuali Kota Batam dan Kota Sabang, yang punya harga sendiri karena berada di kawasan perdagangan bebas. Harga di Pertashop sedikit berbeda. Situs ini belum punya harga dari perusahaan lain, seperti Shell, BP, dan Vivo.",
-  "fuel_no_data": "tidak ada data",
-  "government_news_name": "Berita resmi Pemerintah Provinsi {province}"
+  "fuel_no_data": "tidak ada data"
 }

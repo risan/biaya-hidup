@@ -261,6 +261,7 @@
   "city_wage_unknown": "We have not found an official source that says whether {region} has a minimum wage of its own (UMK) in {year}.",
   "city_wage_source": "Source: {links}.",
   "decision_name": "Decision {number} of the governor of {province}",
+  "government_news_name": "Official news of the government of {province}",
   "regulation_name": "Regulation of the Ministry of Manpower Number {number}",
   "city_wages_title": "UMK by city and regency",
   "city_wages_ump": "UMP: no UMK of its own, so the provincial minimum wage applies. UMP {year}: {wage}.",
@@ -289,6 +290,5 @@
   "fuel_source": "Fuel prices come from the official price list of Pertamina at {link}. Our program checks it every day, and saves a new row each time that a price changes.",
   "fuel_past": "Pertamina shows only the prices of today. The older prices come from copies of that official page at the {link}, since March 2022. There is no copy for every month. So the history has some empty months, and a price from before April 2023 can have started a few days earlier than the date that we show.",
   "fuel_limit": "A province has one price, but the cities of Batam and Sabang have their own, because they are free trade zones. The prices at a Pertashop are a little different. This site does not have the prices of other companies yet, such as Shell, BP and Vivo.",
-  "fuel_no_data": "no data",
-  "government_news_name": "Official news of the government of {province}"
+  "fuel_no_data": "no data"
 }
