@@ -97,8 +97,9 @@ so it is not a separate check.
 
 ## The Minimum Wages
 
-- `scrapers/kemnaker.js` reads every Excel file with the UMP on the data site of the Ministry of Manpower, and writes
-  `data/wages/provinces.csv` again. The four provinces of 2022 start in 2024. The ministry has no UMP for Central Java,
+- The data site of the Ministry of Manpower does not answer GitHub. A small Rust program in a container at home saves its
+  Excel files with the UMP in `data/wages/files`, once a day: see [`home-fetcher`](home-fetcher/README.md).
+- `scrapers/kemnaker.js` reads all these files, and writes `data/wages/provinces.csv` again. The four provinces of 2022 start in 2024. The ministry has no UMP for Central Java,
   Yogyakarta and East Java in 2016.
 - Each file also has the average of all provinces. The collector saves nothing when that is not the average of the
   numbers it read, when the title names other years than the sheet, when a province has no wage in the newest year, or
@@ -167,10 +168,10 @@ node scrapers/sp2kp.js                                  # the Ministry of Trade,
 node scrapers/sayurbox.js                               # the online shop, today
 node scrapers/bps.js                                    # inflation, this year and the last one
 node scrapers/bps.js --from 1979                        # inflation, everything
-node scrapers/kemnaker.js                               # minimum wages, everything
+node scrapers/kemnaker.js                               # minimum wages, from the saved files
 ```
 
-GitHub Actions collects the survey of Bank Indonesia twice a day, the Ministry of Trade and the shop once a day, inflation on the first ten days of each month, and minimum wages daily from January to March and monthly after that. It commits the changes. Cloudflare then builds the site.
+GitHub Actions collects the survey of Bank Indonesia twice a day, the Ministry of Trade and the shop once a day, inflation on the first ten days of each month, and reads the minimum wages when a new file arrives. It commits the changes. Cloudflare then builds the site.
 
 The collector of Bank Indonesia stops at an unknown city, a price it cannot read, or when there is no price for 14 days. For a new city, add a
 line to `data/cities.csv`.

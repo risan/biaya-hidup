@@ -1,0 +1,31 @@
+#!/bin/sh
+# Cron runs this once a day in the container at home. It saves the files of the ministry, and pushes them when they
+# changed. Git uses more memory than the program, so the slow part of it runs only then.
+cd /srv/biaya-hidup/repo || exit 1
+
+files=data/wages/files
+status=0
+
+date '+%F %T'
+mkdir -p "$files"
+/usr/local/bin/biaya-hidup-fetch "$files" || status=1
+
+# The second one is a commit that an earlier run could not push.
+if [ -z "$(git status --porcelain -- "$files")" ] && [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
+  exit "$status"
+fi
+
+for attempt in 1 2 3; do
+  # The files here always win, so this starts again from the newest main and has no conflicts to solve.
+  if git fetch --quiet origin main && git reset --quiet origin/main && git add "$files" &&
+    { git diff --cached --quiet || git commit --quiet -m "Save the wage files of the ministry $(date +%F)"; } &&
+    git push --quiet origin HEAD:main; then
+    echo "Pushed"
+    exit "$status"
+  fi
+
+  sleep $((attempt * 10))
+done
+
+echo "The push failed" >&2
+exit 1
