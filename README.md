@@ -62,6 +62,20 @@ GitHub Actions runs this twice a day and commits the changes. Cloudflare then bu
 The collector stops at an unknown city, a price it cannot read, or when there is no price for 14 days. For a new city, add a
 line to `data/cities.csv`.
 
+## Visits
+
+[Pagepulse](https://github.com/risan/pagepulse), the site owner's own analytics at `stats.risanb.com`, counts the visits without cookies, and clicks on the buttons with a name in `data-pagepulse-click`. The script tag is in [`src/layouts/Base.astro`](src/layouts/Base.astro). Pagepulse accepts visits only from `pangan.risanb.com`, and the script does nothing on localhost.
+
+## Error Reports
+
+Errors in the browser go to [Ooops!](https://github.com/risan/ooops), the site owner's own error tracker at `errors.risanb.com`. This happens only on `pangan.risanb.com`, never on localhost or a preview. [`src/lib/errors.js`](src/lib/errors.js) starts it.
+
+A report holds the error and its stack, the page address without the part after `?` or `#`, the browser, the screen and window size, and up to 15 recent steps: pages opened, the kind of control clicked, and failed requests. Quoted text, links, email addresses and numbers are removed from error messages, because they can hold what a visitor typed.
+
+The build makes source maps, so that a report shows the original file and line. A build of `main` in Workers Builds uploads them with the build secret `OOOPS_UPLOAD_TOKEN`, which only production builds may have. Every build then deletes the maps from `dist/`, because they are not public.
+
+Do not edit `src/vendor/ooops`: a test compares it with its `manifest.json`. To update it, run `npm run export:app -- <this folder>/src/vendor/ooops` in a clean checkout of Ooops!.
+
 ## Develop
 
 ```bash

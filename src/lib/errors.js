@@ -3,7 +3,7 @@ import { captureException, init } from '../vendor/ooops/index.js';
 export const ORIGIN = 'https://pangan.risanb.com';
 const ENDPOINT = 'https://errors.risanb.com/api/ingest';
 // Public: it can only send errors.
-const KEY = '';
+const KEY = 'ee881db9242e56fb1aa432809876b6cd';
 
 // Errors go to Ooops!, the site owner's own error tracker, and only from the live site.
 export function startErrorReports({
