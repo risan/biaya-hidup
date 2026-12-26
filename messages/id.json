@@ -273,6 +273,7 @@
   "fuel_title": "Harga BBM",
   "fuel_page_title": "Harga BBM Pertamina",
   "fuel_lede": "Harga per liter di SPBU Pertamina, dari daftar harga resmi {date}.",
+  "fuel_old_date": "{date} (terakhir kami periksa {seen})",
   "fuel_map_label": "Peta harga BBM per provinsi",
   "fuel_legend": "Rupiah per liter",
   "fuel_region": "Provinsi atau kota",

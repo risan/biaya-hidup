@@ -1,4 +1,6 @@
 import { foodName, foods, GROUPS } from './data.js';
+import { formatDate } from './format.js';
+import { fuelDate, fuelSeen, isFuelOld } from './fuel.js';
 import * as m from '../paraglide/messages.js';
 
 export function decisionName({ number, isMinistry, isNews }, province) {
@@ -7,6 +9,12 @@ export function decisionName({ number, isMinistry, isNews }, province) {
   }
 
   return isMinistry ? m.regulation_name({ number }) : m.decision_name({ province, number });
+}
+
+export function fuelDateText(locale) {
+  const date = formatDate(fuelDate, locale);
+
+  return isFuelOld ? m.fuel_old_date({ date, seen: formatDate(fuelSeen, locale) }) : date;
 }
 
 const groupLabels = () => ({

@@ -13,8 +13,9 @@ mkdir -p "$wages" "$fuel"
 /usr/local/bin/biaya-hidup-fetch wages "$wages" || status=1
 
 if /usr/local/bin/biaya-hidup-fetch fuel "$fuel/prices.json"; then
-  # Prices can stay the same for months. This date, once a week, tells GitHub that they are still checked here.
-  if [ "$(date +%u)" = 1 ] || [ ! -f "$fuel/checked.txt" ]; then
+  # The day of new prices. Prices can stay the same for months, so once a week the date tells GitHub that they are still
+  # checked here.
+  if [ "$(date +%u)" = 1 ] || [ ! -f "$fuel/checked.txt" ] || [ -n "$(git status --porcelain -- "$fuel/prices.json")" ]; then
     date +%F > "$fuel/checked.txt"
   fi
 else

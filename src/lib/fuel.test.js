@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fuelHistory, fuelPrice } from './fuel-prices.js';
+import { fuelHistory, fuelPrice, isUnseen } from './fuel-prices.js';
 import { fuelRegionOf, fuelRegions, fuels, priceGroups } from './fuel.js';
 
 test('the history joins equal prices, and shows the time without data', () => {
@@ -20,15 +20,36 @@ test('the history joins equal prices, and shows the time without data', () => {
   // Not on the list in June.
   assert.deepEqual(fuelHistory(rows, '31')[1], { from: '2024-03-01', until: '2024-06-30', price: null });
   assert.equal(fuelPrice(rows.slice(0, 3), '31'), null);
-  assert.deepEqual(fuelHistory([rows[0], { from: '2024-02-01', until: '', 11: '' }], '11'), [
-    { from: '2024-02-01', until: '', price: null, isNotSold: true },
-    { from: '2024-01-01', until: '2024-01-31', price: 13_000 },
+});
+
+test('an empty cell of a complete list is a fuel that is not sold, also after more changes elsewhere', () => {
+  const rows = [
+    { from: '2025-02-01', until: '2025-02-10', 51: '13700', 81: '' },
+    { from: '2026-09-02', until: '2026-12-31', 51: '', 81: '' },
+    { from: '2027-01-01', until: '2027-01-31', 51: '', 81: '' },
+    { from: '2027-02-01', until: '', 51: '14000', 81: '' },
+  ];
+  const older = [
+    { from: '2025-02-11', until: '2026-09-01', price: null },
+    { from: '2025-02-01', until: '2025-02-10', price: 13_700 },
+  ];
+
+  assert.deepEqual(fuelHistory(rows, '51'), [
+    { from: '2027-02-01', until: '', price: 14_000 },
+    { from: '2026-09-02', until: '2027-01-31', price: null, isNotSold: true },
+    ...older,
   ]);
-  // Nobody saw a list in February.
-  assert.deepEqual(fuelHistory([rows[0], { from: '2024-03-01', until: '', 11: '' }], '11').slice(0, 2), [
-    { from: '2024-03-01', until: '', price: null, isNotSold: true },
-    { from: '2024-02-01', until: '2024-02-29', price: null },
+  assert.deepEqual(fuelHistory([rows[0], { ...rows[1], until: '' }], '51'), [
+    { from: '2026-09-02', until: '', price: null, isNotSold: true },
+    ...older,
   ]);
+  assert.deepEqual(fuelHistory(rows, '81'), []);
+});
+
+test('after 15 days without a check, nobody knows the prices', () => {
+  assert.equal(isUnseen('2026-12-01', '2026-12-16'), false);
+  assert.equal(isUnseen('2026-12-01', '2026-12-17'), true);
+  assert.equal(isUnseen('', '2026-12-17'), true);
 });
 
 test('Batam has a price of its own, and other cities have the one of their province', () => {

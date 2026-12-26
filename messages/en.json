@@ -273,6 +273,7 @@
   "fuel_title": "Fuel prices",
   "fuel_page_title": "Fuel prices of Pertamina",
   "fuel_lede": "The price of a litre at the fuel stations of Pertamina, from the official price list of {date}.",
+  "fuel_old_date": "{date} (last checked on {seen})",
   "fuel_map_label": "Map of fuel prices by province",
   "fuel_legend": "Rupiah per litre",
   "fuel_region": "Province or city",

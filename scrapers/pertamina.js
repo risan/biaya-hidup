@@ -123,10 +123,11 @@ export async function update(directory, today) {
     throw new Error(`The price list is of ${list.date}, and the last one was of ${saved.date}`);
   }
 
+  // The container writes this day with each new answer, and once a week without one.
+  const checked = (await readFile(`${directory}source/checked.txt`, 'utf8')).trim();
   // The source can also correct a price without a new date.
   const isNewer = list.date > saved.date;
-  const start = isNewer ? list.date : today;
-  const checked = (await readFile(`${directory}source/checked.txt`, 'utf8')).trim();
+  const start = isNewer ? list.date : checked;
   const header = ['from', 'until', ...regions.map(({ code }) => code)];
   const files = [];
 
@@ -155,9 +156,8 @@ export async function update(directory, today) {
     await writeFile(`${directory}prices/${id}.csv`, csv);
   }
 
-  // A new answer arrives on the day when the container saw it. An old one was last seen on the day in the file.
-  const isNew = files.length > 0 || isNewer;
-  const seen = [saved.seen, isNew ? today : checked].sort().at(-1);
+  // A list can appear some days before it starts.
+  const seen = [saved.seen, checked, list.date].sort().at(-1);
 
   await writeFile(`${directory}list.json`, `${JSON.stringify({ date: list.date, seen })}\n`);
   console.log(files.length ? `New prices: ${files.map(([id]) => id).join(', ')}` : 'No new prices');

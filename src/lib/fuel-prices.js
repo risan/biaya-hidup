@@ -13,8 +13,12 @@ export const isUnseen = (seen, date) => !((Date.parse(date) - Date.parse(seen)) 
 // Null when the fuel is not sold in the region.
 export const fuelPrice = (rows, code) => priceIn(rows.at(-1), code);
 
-// From new to old: { from, until, price }. `until` is empty for today, and `price` is null for a time without a
-// known price. The newest list is complete, so a fuel without a price there is `isNotSold`.
+// The first list that we read ourselves. It is complete, so an empty cell since then means that the fuel is not sold. In the
+// older copies it can also be missing.
+const FIRST_LIST = '2026-09-02';
+
+// From new to old: { from, until, price }. `until` is empty for today. `price` is null for a time without a known price,
+// and also with `isNotSold`.
 export function fuelHistory(rows, code) {
   const periods = [];
 
@@ -23,7 +27,7 @@ export function fuelHistory(rows, code) {
     const last = periods.at(-1);
     const isNext = last && addDays(last.until, 1) === row.from;
 
-    if (price === null) {
+    if (price === null && (!last || row.from < FIRST_LIST)) {
       continue;
     }
 
@@ -36,20 +40,7 @@ export function fuelHistory(rows, code) {
       periods.push({ from: addDays(last.until, 1), until: addDays(row.from, -1), price: null });
     }
 
-    periods.push({ from: row.from, until: row.until, price });
-  }
-
-  const last = periods.at(-1);
-
-  if (last?.until) {
-    const { from } = rows.at(-1);
-    const next = addDays(last.until, 1);
-
-    if (next < from) {
-      periods.push({ from: next, until: addDays(from, -1), price: null });
-    }
-
-    periods.push({ from, until: '', price: null, isNotSold: true });
+    periods.push({ from: row.from, until: row.until, price, ...(price === null && { isNotSold: true }) });
   }
 
   return periods.reverse();

@@ -140,10 +140,10 @@ test('the files change only for a good and newer list', async () => {
   assert.equal(await read('list.json'), '{"date":"2026-09-02","seen":"2026-10-05"}\n');
   await assert.rejects(arrive(good, '2026-09-02', '2026-10-21', '2026-10-05'), /last checked the prices on 2026-10-05/);
 
-  // A correction without a new date starts today, and a new list on its own date.
-  await arrive(withPrices('11000', '24200'), '2026-09-02', '2026-10-08', '2026-10-05');
+  // A correction without a new date starts on the day when it arrived, not when this runs, and a new list on its own date.
+  await arrive(withPrices('11000', '24200'), '2026-09-02', '2026-10-10', '2026-10-08');
   await arrive(withPrices('11000', '24200'), '2026-09-02', '2026-10-26');
-  await arrive(withPrices('11000', '25000'), '2026-11-01', '2026-11-02', '2026-10-26');
+  await arrive(withPrices('11000', '25000'), '2026-11-01', '2026-11-04', '2026-11-02');
   assert.deepEqual(await files(), [
     'from,until,11,11.72\n2024-01-01,2026-10-07,10000,10000\n2026-10-08,,11000,10000\n',
     'from,until,11,11.72\n2026-09-02,2026-10-31,24200,\n2026-11-01,,25000,\n',

@@ -102,7 +102,10 @@ expect 'somebody else changed the same file' 0 four 9
 echo 16000 > new-fuel
 echo 2026-01-08 > today
 expect 'new fuel prices are pushed' 0 four 10
-[ "$(fuel)" = '16000 2026-01-07' ]
+[ "$(fuel)" = '16000 2026-01-08' ]
+
+echo 2026-01-09 > today
+expect 'the date alone is not pushed on other days' 0 four 10
 
 echo 1 > weekday
 echo 2026-01-12 > today

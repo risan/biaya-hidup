@@ -1,11 +1,12 @@
 ---
 // The fuel prices on the page of a city or regency.
 import FuelPrices from './FuelPrices.astro';
-import { formatDate, formatRupiah } from '../lib/format.js';
+import { formatRupiah } from '../lib/format.js';
 import { fuelPrice } from '../lib/fuel-prices.js';
-import { fuelDate, fuelRegionOf, fuelRegions, fuels } from '../lib/fuel.js';
+import { fuelRegionOf, fuelRegions, fuels } from '../lib/fuel.js';
 import { localizeHref } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
+import { fuelDateText } from '../lib/labels.js';
 import * as m from '../paraglide/messages.js';
 
 const locale = Astro.currentLocale ?? 'id';
@@ -18,7 +19,7 @@ const items = fuels
 ---
 
 <h2>{m.fuel_title()}</h2>
-<p>{m.fuel_city({ region, date: formatDate(fuelDate, locale) })}</p>
+<p>{m.fuel_city({ region, date: fuelDateText(locale) })}</p>
 <FuelPrices items={items} />
 <p class="actions">
   <a class="btn" href={localizeHref(`/bbm/?wilayah=${code}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
