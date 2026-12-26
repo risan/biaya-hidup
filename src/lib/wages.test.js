@@ -76,7 +76,7 @@ test('a decision that was not read, lost a place, or changed its number stops th
   assert.throws(() => checkDecisions([...only, ...only], cityRows), /two decisions/);
 });
 
-test('every city wage is higher than the one of the province and of the year before', () => {
+test('no city wage is lower than the one of the province, and each rises a little every year', () => {
   for (const { province, year, ump, umpUrl } of decisions) {
     const official = wageOf({ provinceCode: province }).history.find((item) => item.year === year);
 
@@ -85,7 +85,11 @@ test('every city wage is higher than the one of the province and of the year bef
     for (const { code, wage } of cityRows.filter(
       (row) => row.code.startsWith(`${province}.`) && Number(row.year) === year,
     )) {
-      assert.ok(Number(wage) > Math.max(ump, cityWage(code, { year: year - 1 }) ?? 0), `${code} ${year}`);
+      const before = cityWage(code, { year: year - 1 });
+      // This also finds typing mistakes. The largest rise so far is 32%, in Pangandaran in 2027.
+      const [lowest, highest] = before ? [before, before * 1.35] : [0, ump * 3];
+
+      assert.ok(wage >= ump && wage > lowest && wage < highest, `${code} ${year}`);
     }
   }
 });
@@ -95,4 +99,12 @@ test('the wage of the province changes on 1 January, also when the ministry does
   assert.deepEqual(provinceWageIn('33', 2027), { year: 2027, wage: 2655454, change: 2655454 / 2327386.07 - 1 });
   // A province without decisions.
   assert.equal(provinceWageIn('11', 2026).year, 2026);
+});
+
+test('the wages that were typed from the scans of Yogyakarta are right', () => {
+  const wagesOf = (year) => ['34.71', '34.04', '34.02', '34.01', '34.03'].map((code) => cityWage(code, { year }));
+
+  // Yogyakarta, Sleman, Bantul, Kulon Progo, Gunungkidul.
+  assert.deepEqual(wagesOf(2026), [2827593, 2624387, 2509001, 2504520, 2468378]);
+  assert.deepEqual(wagesOf(2027), [3015487, 2834658, 2727000, 2726300, 2726000]);
 });

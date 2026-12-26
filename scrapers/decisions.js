@@ -59,8 +59,8 @@ export function readDecision(text, { year, number, ump, without }, regencies) {
   }
 
   for (const [code, wage] of wages) {
-    // By law, the wage of a city is higher than the one of its province.
-    if (!(wage > ump) || wage > HIGHEST) {
+    // The wage of a city can be the same as the one of its province, but not lower.
+    if (!(wage >= ump) || wage > HIGHEST) {
       throw new Error(`Unexpected wage ${wage} for ${code}, with ${ump} in the province`);
     }
   }
@@ -111,6 +111,13 @@ async function main() {
     }
 
     const { text } = await extractText(new Uint8Array(await response.arrayBuffer()), { mergePages: true });
+
+    if (!text.trim()) {
+      console.error(`${title}: a scan without text. Type its rows into data/wages/cities.csv by hand.`);
+      process.exitCode = 1;
+      continue;
+    }
+
     const wages = readDecision(
       text,
       decision,

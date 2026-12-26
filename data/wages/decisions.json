@@ -42,11 +42,37 @@
     "without": ["33.05", "33.15", "33.71"]
   },
   {
+    "province": "34",
+    "year": 2026,
+    "number": "443 Tahun 2025",
+    "url": "https://spl.jogjaprov.go.id/jdih-etalase/media/view/produk-hukum/file_peraturan/1775522209175e3c1df59ea.pdf",
+    "ump": 2417495,
+    "without": []
+  },
+  {
+    "province": "34",
+    "year": 2027,
+    "number": "397 Tahun 2026",
+    "url": "https://spl.jogjaprov.go.id/jdih-etalase/media/view/produk-hukum/file_peraturan/skgub397-2026.pdf",
+    "ump": 2725000,
+    "umpUrl": "https://spl.jogjaprov.go.id/jdih-etalase/media/view/produk-hukum/file_peraturan/skgub392-2026.pdf",
+    "without": []
+  },
+  {
     "province": "35",
     "year": 2026,
     "number": "100.3.3.1/937/013/2025",
     "url": "https://files.jdih.jatimprov.go.id/jdih-prod/uploads/topics/2025kg00350937.pdf",
     "ump": 2446880,
+    "without": []
+  },
+  {
+    "province": "35",
+    "year": 2027,
+    "number": "100.3.3.1/778/013/2026",
+    "url": "https://files.jdih.jatimprov.go.id/jdih-prod/uploads/topics/2026kg00350778_signed.pdf",
+    "ump": 2730000,
+    "umpUrl": "https://files.jdih.jatimprov.go.id/jdih-prod/uploads/topics/2026kg00350757.pdf",
     "without": []
   },
   {

@@ -8,8 +8,8 @@ in a year for each December since 1979 and each month since 2024, and in a year 
 since 2024.
 
 The minimum wage of each province (UMP) comes from the Ministry of Manpower, by year since 2016. Cities and regencies can
-have a higher one of their own (UMK), which comes from the decisions of the governors. We have West Java, Central Java,
-East Java and Banten so far.
+have one of their own (UMK), never lower, which comes from the decisions of the governors. We have all of Java
+so far, and Jakarta has none.
 
 The food prices come from two official surveys, which are never mixed:
 
@@ -118,9 +118,9 @@ so it is not a separate check.
   does not have yet.
 - **Once a year**, when a governor decides (from late November to 31 December), add the decision to that list and run
   `node scrapers/decisions.js`. It reads only what is new, or has another number. It stops when the heading of the file has
-  another number or year, when a place is neither in the table nor in `without`, or when a wage is not higher than the
-  UMP. The site does not build while a decision in the list was not read. To read a corrected file with the same
-  number, delete its rows first.
+  another number or year, when a place is neither in the table nor in `without`, or when a wage is lower than the
+  UMP. For a scan without text, as in Yogyakarta, it asks you to type the rows into `cities.csv` by hand. The site does not build while a decision in the list was not read. To read a corrected file with the same
+  number, delete its rows first, or type them again for a scan.
 - `.github/workflows/decisions.yml` fails in January and February while a province of last year has no new decision.
 - What a wage buys is the UMP divided by the average price today in the province, from the survey of the Ministry of Trade.
 
