@@ -16,6 +16,14 @@
     "without": []
   },
   {
+    "province": "32",
+    "year": 2027,
+    "number": "561/Kep.740-Kesra/2026",
+    "url": "https://jdih.jabarprov.go.id/page/eksekusi_download/32/2026kg0320740.pdf",
+    "ump": 3000000,
+    "without": ["32.07", "32.79"]
+  },
+  {
     "province": "33",
     "year": 2026,
     "number": "100.3.3.1/505 Tahun 2025",
