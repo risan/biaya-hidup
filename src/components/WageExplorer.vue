@@ -1,21 +1,24 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue';
-import { formatChange, formatRupiah, formatShort } from '../lib/format.js';
+import { formatChange, formatRupiah, formatShare, formatShort } from '../lib/format.js';
 import { priceColor, priceColors } from '../lib/map-colors.js';
 import { priceSteps } from '../lib/prices.js';
+import SegFilter from './SegFilter.vue';
 import { tipSides, useMap } from '../lib/use-map.js';
 import { useUrlState } from '../lib/use-url-state.js';
 import '../styles/explorer.css';
 
 const { provinces, labels } = defineProps({
-  // From the highest wage to the lowest: { code, name, wage, change, history, buys: [{ name, amount }], cities }, where
-  // cities is null, or { years, places: [{ name, href, wages }], notes }, with a text for each year.
+  // From the highest wage to the lowest: { code, name, wage, change, history, cost, costShare, buys: [{ name, amount }],
+  // cities }, where cities is null, or { years, places: [{ name, href, wages }], notes }, with a text for each year.
   provinces: { type: Array, required: true },
   labels: { type: Object, required: true },
 });
 
 const { locale } = labels;
 const province = ref('');
+// What the map shows: the wage, or how much of the cost of a decent life it is.
+const colors = ref('ump');
 const borders = shallowRef([]);
 const hasFailed = ref(false);
 const hovered = ref(null);
@@ -29,18 +32,34 @@ const { theme, noMap } = useMap({
   onHover: hoverMap,
   onPick: pick,
 });
-const limits = priceSteps(provinces.map(({ wage }) => wage));
+const colorOptions = Object.entries(labels.colors).map(([value, label]) => ({ value, label }));
+const MEASURES = {
+  ump: {
+    limits: priceSteps(provinces.map(({ wage }) => wage)),
+    valueOf: ({ wage }) => wage,
+    format: (limit) => formatShort(limit, locale),
+  },
+  khl: {
+    limits: [0.6, 0.7, 0.8, 0.9, 1],
+    valueOf: ({ costShare }) => costShare,
+    format: (limit) => formatShare(limit, locale),
+  },
+};
+const measure = computed(() => MEASURES[colors.value]);
+const rows = computed(() => provinces.toSorted((a, b) => measure.value.valueOf(b) - measure.value.valueOf(a)));
 const scene = computed(() => ({
   hasDots: false,
   shapes: borders.value,
-  colors: Object.fromEntries(provinces.map(({ code, wage }) => [code, priceColor(wage, limits, theme.value)])),
+  colors: Object.fromEntries(
+    provinces.map((item) => [item.code, priceColor(measure.value.valueOf(item), measure.value.limits, theme.value)]),
+  ),
   cities: [],
   selected: province.value,
 }));
 const legend = computed(() =>
-  priceColors(limits, theme.value).map((color, index) => ({
+  priceColors(measure.value.limits, theme.value).map((color, index) => ({
     color,
-    text: index ? formatShort(limits[index - 1], locale) : '',
+    text: index ? measure.value.format(measure.value.limits[index - 1]) : '',
   })),
 );
 const highest = Math.max(...provinces.flatMap(({ history }) => history.map(({ wage }) => wage)));
@@ -58,6 +77,9 @@ async function load() {
   }
 }
 
+const costText = ({ cost, costShare }) =>
+  labels.cost.replace('{cost}', formatRupiah(cost, locale)).replace('{share}', formatShare(costShare, locale));
+
 function hoverMap(code, point) {
   const target = provinces.find((item) => item.code === code);
 
@@ -70,6 +92,7 @@ function pick(code) {
 }
 
 useUrlState({
+  peta: { state: colors, allowed: () => Object.keys(MEASURES), initial: () => 'ump' },
   provinsi: { state: province, allowed: () => provinces.map(({ code }) => code), initial: () => '' },
 });
 // A province that the reader chose on the map can be far down in the list.
@@ -85,17 +108,26 @@ onMounted(load);
     <section class="map-view" :aria-label="labels.mapLabel">
       <div ref="canvas" class="map-canvas"></div>
       <p v-if="noMap" class="map-message">{{ labels.noMap }}</p>
+      <div class="map-card">
+        <SegFilter v-model="colors" :options="colorOptions" :label="labels.colorsLabel" />
+      </div>
       <div
         v-if="hovered"
         :class="['map-tip', hovered.sides]"
         :style="{ left: `${hovered.x}px`, top: `${hovered.y}px` }"
       >
         <span>{{ hovered.target.name }}</span>
-        <strong>{{ formatRupiah(hovered.target.wage, locale) }}</strong>
-        <span>{{ formatChange(hovered.target.change, locale) }} {{ labels.sinceYear }}</span>
+        <template v-if="colors === 'khl'">
+          <strong>{{ formatShare(hovered.target.costShare, locale) }} {{ labels.ofCost }}</strong>
+          <span>KHL {{ formatRupiah(hovered.target.cost, locale) }}</span>
+        </template>
+        <template v-else>
+          <strong>{{ formatRupiah(hovered.target.wage, locale) }}</strong>
+          <span>{{ formatChange(hovered.target.change, locale) }} {{ labels.sinceYear }}</span>
+        </template>
       </div>
       <div class="map-legend">
-        <p>{{ labels.legend }}</p>
+        <p>{{ colors === 'khl' ? labels.legendCost : labels.legend }}</p>
         <ol>
           <li v-for="step in legend" :key="step.color">
             <span class="swatch" :style="{ background: step.color }"></span>{{ step.text }}
@@ -111,19 +143,26 @@ onMounted(load);
       <p v-if="hasFailed" role="alert">
         {{ labels.failed }} <button class="btn" type="button" @click="load">{{ labels.retry }}</button>
       </p>
-      <p class="muted small">{{ labels.higher }}</p>
+      <p class="muted small">{{ colors === 'khl' ? labels.costNote : labels.higher }}</p>
       <ul ref="list" class="food-list wage-list">
-        <li v-for="item in provinces" :key="item.code" :class="{ 'is-selected': item.code === province }">
+        <li v-for="item in rows" :key="item.code" :class="{ 'is-selected': item.code === province }">
           <button
             type="button"
             :aria-expanded="item.code === province"
             @click="province = item.code === province ? '' : item.code"
           >
             <span>{{ item.name }}</span>
-            <span class="food-price">{{ formatRupiah(item.wage, locale) }}</span>
-            <span class="change">{{ formatChange(item.change, locale) }}</span>
+            <template v-if="colors === 'khl'">
+              <span>{{ formatRupiah(item.cost, locale) }}</span>
+              <strong class="change">{{ formatShare(item.costShare, locale) }}</strong>
+            </template>
+            <template v-else>
+              <span class="food-price">{{ formatRupiah(item.wage, locale) }}</span>
+              <span class="change">{{ formatChange(item.change, locale) }}</span>
+            </template>
           </button>
           <div v-if="item.code === province" class="wage-details">
+            <p class="cost">{{ costText(item) }}</p>
             <h2 class="group-title">{{ labels.buys }}</h2>
             <dl class="buys">
               <div v-for="food in item.buys" :key="food.id">
@@ -181,6 +220,9 @@ onMounted(load);
   flex: 0 0 100%;
   padding: var(--s-2) 12px var(--s-4);
   font-size: var(--fs-sm);
+}
+.cost {
+  margin: 0 0 var(--s-4);
 }
 .buys {
   display: grid;

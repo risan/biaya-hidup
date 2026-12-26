@@ -7,10 +7,11 @@ import MoneyCalculator from '../../components/MoneyCalculator.vue';
 import PriceChart from '../../components/PriceChart.vue';
 import '../../styles/grid.css';
 import { bank } from '../../lib/data.js';
-import { formatChange, formatDate, formatMonth, formatPercent, formatPrice, formatRupiah } from '../../lib/format.js';
+import { currentPrices, POWERS } from '../../lib/electricity.js';
+import { formatChange, formatDate, formatMonth, formatPercent, formatPrice, formatRupiah, formatTariff } from '../../lib/format.js';
 import { anchor, localePaths, localizeHref } from '../../lib/i18n.js';
 import { costSinceJanuary, COUNTRY, groups, inflationPlaces, latestInflation, month } from '../../lib/inflation.js';
-import { calculatorLabels, cityOptions, foodOptions, fuelDateText, inflationChartLabels, inflationMeasures, pickerLabels } from '../../lib/labels.js';
+import { calculatorLabels, cityOptions, foodOptions, fuelDateText, inflationChartLabels, inflationMeasures, pickerLabels, powerName } from '../../lib/labels.js';
 import { places } from '../../lib/ministry.js';
 import { fuels, priceGroups } from '../../lib/fuel.js';
 import { provinceWages, wageYear } from '../../lib/wages.js';
@@ -39,6 +40,11 @@ const wages = [
   [m.wage_highest(), provinceWages.slice(0, MOVERS)],
   [m.wage_lowest(), provinceWages.slice(-MOVERS).reverse()],
 ];
+const electricity = currentPrices();
+const electricityItems = POWERS.map((power) => ({
+  name: powerName(power, locale),
+  text: formatTariff(electricity.prices[power.id], locale),
+}));
 // From the lowest price in the country to the highest.
 const fuelItems = fuels.map((fuel) => {
   const ends = [priceGroups(fuel)[0].price, priceGroups(fuel).at(-1).price];
@@ -111,7 +117,13 @@ const fuelItems = fuels.map((fuel) => {
       <h2>{m.fuel_title()}</h2>
       <p class="muted small">{m.fuel_home_note({ date: fuelDateText(locale) })}</p>
       <FuelPrices items={fuelItems} />
-      <p><a class="btn" href={localizeHref('/bbm/', locale)}>{m.see_fuel()}</a></p>
+      <p class="buttons"><a class="btn" href={localizeHref('/bbm/', locale)}>{m.see_fuel()}</a> <a class="btn" href={localizeHref('/bbm/spbu/', locale)}>{m.stations_short()}</a></p>
+    </section>
+    <section class="card is-wide">
+      <h2>{m.electricity_title()}</h2>
+      <p class="muted small">{m.electricity_home_note({ from: formatDate(electricity.from, locale), until: formatDate(electricity.until, locale) })}</p>
+      <FuelPrices items={electricityItems} />
+      <p><a class="btn" href={localizeHref('/listrik/', locale)}>{m.see_electricity()}</a></p>
     </section>
   </div>
 
@@ -166,6 +178,12 @@ const fuelItems = fuels.map((fuel) => {
   .overview h3 {
     margin: var(--s-4) 0 var(--s-2);
     font-size: var(--fs-sm);
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
   }
 
   .headline {

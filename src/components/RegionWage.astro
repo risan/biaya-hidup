@@ -1,10 +1,10 @@
 ---
 // The minimum wage on the page of a city or regency: its own, when we have it, and the one of its province.
-import { formatChange, formatList, formatRupiah } from '../lib/format.js';
+import { formatChange, formatList, formatRupiah, formatShare } from '../lib/format.js';
 import { anchor, localizeHref } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
 import { decisionName } from '../lib/labels.js';
-import { cityWage, cityWageChange, decisionsOf, fileOf, isUnknown, provinceWageIn } from '../lib/wages.js';
+import { cityWage, cityWageChange, costYear, decisionsOf, fileOf, isUnknown, provinceWageIn, wageOf } from '../lib/wages.js';
 import * as m from '../paraglide/messages.js';
 
 const { region } = Astro.props;
@@ -15,6 +15,7 @@ const percent = (change, year) => (change === null ? '' : ` (${formatChange(chan
 const factsOf = ({ year }) => ({ region: region.region, year });
 const wageOfCity = (decision) => cityWage(region.code, decision);
 const province = provinceWageIn(region.provinceCode);
+const { cost, costShare } = wageOf(region);
 
 function sentenceOf(decision) {
   const wage = wageOfCity(decision);
@@ -67,6 +68,7 @@ const JAKARTA = '31';
   {m.wage_province({ province: region.province, year: province.year })}{' '}<strong>{formatRupiah(province.wage, locale)}</strong> {m.wage_month()}{percent(province.change, province.year)}.{' '}
   {region.provinceCode === JAKARTA ? m.wage_jakarta() : !sentences.length && m.wage_higher()}
 </p>
+<p>{m.khl_city({ province: region.province, costYear, cost: formatRupiah(cost, locale), year: costYear + 1, share: formatShare(costShare, locale) })}</p>
 {links.length > 0 && <p class="muted small" set:html={m.city_wage_source({ links: formatList(links, locale) })} />}
 <p class="actions">
   <a class="btn" href={localizeHref(`/upah/?provinsi=${region.provinceCode}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>

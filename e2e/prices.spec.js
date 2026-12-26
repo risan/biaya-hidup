@@ -249,6 +249,8 @@ test('no page is wider than a small phone', async ({ page }) => {
     '/inflasi/',
     '/upah/?provinsi=35',
     '/bbm/?bbm=pertamax',
+    '/bbm/spbu/',
+    '/en/listrik/',
     '/harga/minyak-kemasan-1/',
     '/kota/',
     '/kota/kab-polewali-mandar/',

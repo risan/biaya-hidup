@@ -1,0 +1,129 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { formatDate, formatRupiah } from '../../../lib/format.js';
+import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
+import { KINDS } from '../../../lib/station-names.js';
+import { stations } from '../../../lib/stations.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'id';
+const kindNames = { ron92: 'RON 92', ron95: 'RON 95', ron98: 'RON 98', diesel: m.stations_diesel() };
+---
+
+<Base title={m.stations_title()} description={m.stations_lede()} section="fuel">
+  <h1 class="page-title">{m.stations_title()}</h1>
+  <p class="lede">{m.stations_lede()}</p>
+  <div class="table-scroll">
+    <table class="tbl stations">
+      <thead>
+        <tr>
+          <th scope="col">{m.stations_kind()}</th>
+          {stations.map(({ name }) => <th scope="col" class="num">{name}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {KINDS.map((kind) => (
+          <tr>
+            <th scope="row">{kindNames[kind]}</th>
+            {stations.map(({ name: company, prices }) => (
+              <td class="num" data-company={company}>
+                {prices[kind].map(({ name, price }) => (
+                  <span class="price"><strong>{formatRupiah(price, locale)}</strong> <span class="muted">{name}</span></span>
+                ))}
+                {!prices[kind].length && <span class="muted">–</span>}
+              </td>
+            ))}
+          </tr>
+        ))}
+        <tr>
+          <th scope="row">{m.stations_seen()}</th>
+          {stations.map(({ name, seen, url }) => <td class="num" data-company={name}><a href={url} rel="noopener">{formatDate(seen, locale)}</a></td>)}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="notes">
+    <p>{m.stations_missing()}</p>
+    <p>{m.stations_diesel_note()}</p>
+    <p class="muted small" set:html={m.stations_note({ link: anchor(localizeHref('/sources/#bbm', locale), m.home_note_link()) })} />
+    <p><a class="btn" href={localizeHref('/bbm/', locale)}>{m.see_fuel()}</a></p>
+  </div>
+</Base>
+
+<style>
+  .table-scroll {
+    margin-top: var(--s-4);
+  }
+
+  .price {
+    display: block;
+  }
+
+  .price .muted {
+    display: block;
+    font-size: var(--fs-xs);
+  }
+
+  .price + .price {
+    margin-top: var(--s-2);
+  }
+
+  .notes {
+    max-width: 68ch;
+    margin-top: var(--s-4);
+  }
+
+  .notes p {
+    margin: 0 0 var(--s-3);
+  }
+
+  @media (max-width: 599px) {
+    /* Four companies do not fit next to each other, so each kind of fuel is a list. */
+    .stations,
+    .stations tbody,
+    .stations tr,
+    .stations th[scope='row'] {
+      display: block;
+    }
+
+    .stations thead {
+      display: none;
+    }
+
+    .stations th[scope='row'] {
+      border: 0;
+      font-weight: var(--fw-strong);
+      color: var(--ink);
+    }
+
+    .stations td {
+      display: grid;
+      grid-template-columns: 84px minmax(0, 1fr);
+      border: 0;
+      padding-block: 3px;
+      text-align: left;
+    }
+
+    .stations td::before {
+      content: attr(data-company);
+      color: var(--muted);
+    }
+
+    .stations tr {
+      padding-block: var(--s-2);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .stations td > * {
+      grid-column: 2;
+    }
+
+    .price {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--s-3);
+    }
+  }
+</style>

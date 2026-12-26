@@ -17,6 +17,12 @@ const rows = load('wages/provinces').filter(({ year }) => year <= thisYear);
 
 export const wageYear = Number(rows.at(-1).year);
 
+// The cost of a decent life (KHL) of each province. The governors use it for the minimum wage of the next year, so it
+// waits for that year.
+const costs = load('wages/khl').findLast(({ year }) => Number(year) < wageYear);
+
+export const costYear = Number(costs.year);
+
 // The average price of a food in the cities and regencies of a province today, or null.
 function provincePrice(id, province) {
   const prices = regencies
@@ -32,6 +38,7 @@ export const provinceWages = provinces
   .map(({ code, name }) => {
     const history = rows.flatMap((row) => (row[code] ? [{ year: Number(row.year), wage: Number(row[code]) }] : []));
     const { wage } = history.at(-1);
+    const cost = Number(costs[code]);
 
     return {
       code,
@@ -39,6 +46,8 @@ export const provinceWages = provinces
       wage,
       change: changeOf(wage, history.find(({ year }) => year === wageYear - 1)?.wage ?? null),
       history,
+      cost,
+      costShare: history.find(({ year }) => year === costYear + 1).wage / cost,
       buys: BASKET.map((id) => {
         const price = provincePrice(id, code);
 

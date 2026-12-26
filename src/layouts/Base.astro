@@ -25,9 +25,9 @@ const NAV_LINKS = [
   ['inflation', '/inflasi/', m.nav_inflation(), 'percent'],
   ['wage', '/upah/', m.nav_wage(), 'banknote'],
   ['fuel', '/bbm/', m.nav_fuel(), 'fuel'],
+  ['electricity', '/listrik/', m.nav_electricity(), 'zap'],
   ['cities', '/kota/', m.nav_cities(), 'building-2'],
   ['download', '/download/', m.nav_download(), 'download'],
-  ['sources', '/sources/', m.nav_sources(), 'book-open'],
 ];
 
 const LANGUAGE_NAMES = { en: 'English', id: 'Bahasa Indonesia' };
@@ -41,6 +41,7 @@ const CREDITS = [
   ['SP2KP, Kementerian Perdagangan', 'https://sp2kp.kemendag.go.id'],
   ['Kementerian Ketenagakerjaan', 'https://satudata.kemnaker.go.id'],
   ['Pertamina', 'https://mypertamina.id/about/product-price'],
+  ['PLN', 'https://www.pln.co.id/pelanggan-id/tarif-tenaga-listrik-id/penyesuaian-tarif-id'],
   ['Wilayah ID', 'https://wilayah.risanb.com/'],
 ];
 
@@ -143,6 +144,7 @@ const themeLabel = (mode) => m.theme_label({ mode });
           <p>{m.footer_disclaimer()}</p>
           <nav class="footer-links" aria-label={m.nav_footer()}>
             <a href={localizeHref('/perbandingan/', locale)}>{m.compare_title()}</a>
+            <a href={localizeHref('/bbm/spbu/', locale)}>{m.stations_short()}</a>
             <a href={localizeHref('/download/', locale)}>{m.nav_download()}</a>
             <a href={localizeHref('/sources/', locale)}>{m.nav_sources()}</a>
             <a href="https://github.com/risan/biaya-hidup">{m.footer_source()}</a>

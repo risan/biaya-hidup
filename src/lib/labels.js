@@ -1,5 +1,5 @@
 import { foodName, foods, GROUPS } from './data.js';
-import { formatDate } from './format.js';
+import { formatDate, formatNumber } from './format.js';
 import { fuelDate, fuelSeen, isFuelOld } from './fuel.js';
 import * as m from '../paraglide/messages.js';
 
@@ -61,7 +61,7 @@ export const inflationLabels = () => ({
   noteGroup: m.inflation_note_group(),
 });
 
-export const wageLabels = (year) => ({
+export const wageLabels = (year, costYear) => ({
   ...loadLabels(),
   ...mapLabels(),
   mapLabel: m.wage_map_label(),
@@ -70,6 +70,11 @@ export const wageLabels = (year) => ({
   buys: m.wage_buys(),
   history: m.wage_history(),
   cities: m.city_wages_title(),
+  colorsLabel: m.colors_label(),
+  colors: { ump: m.wage_colors_ump(), khl: m.wage_colors_khl() },
+  legendCost: m.khl_legend({ year: costYear + 1, costYear }),
+  ofCost: m.khl_of({ year: costYear }),
+  cost: m.khl_province({ costYear, cost: '{cost}', year: costYear + 1, share: '{share}' }),
 });
 
 export const fuelLabels = () => ({
@@ -83,6 +88,27 @@ export const fuelLabels = () => ({
   history: m.fuel_history({ name: '{name}', region: '{region}' }),
   now: m.fuel_now(),
   noData: m.fuel_no_data(),
+});
+
+export function powerName({ va, upTo, hasSubsidy, isOpen }, locale) {
+  const power = [va, upTo]
+    .filter(Boolean)
+    .map((value) => formatNumber(value, locale))
+    .join('–');
+
+  if (hasSubsidy) {
+    return m.electricity_power_subsidy({ power });
+  }
+
+  return isOpen ? m.electricity_power_open({ power }) : `${power} VA`;
+}
+
+export const electricityLabels = () => ({
+  power: m.electricity_power(),
+  use: m.electricity_use(),
+  bill: m.electricity_bill(),
+  billNote: m.electricity_bill_note(),
+  lowest: m.electricity_bill_lowest({ bill: '{bill}' }),
 });
 
 export const calculatorLabels = () => ({
