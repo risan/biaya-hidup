@@ -1,31 +1,36 @@
-//! Downloads the Excel files with the minimum wages from the Ministry of Manpower, whose site does not answer GitHub.
-//! It only saves them: `scrapers/kemnaker.js` reads and checks the numbers on GitHub.
+//! Downloads the Excel files with the minimum wages from the Ministry of Manpower, and the fuel prices of Pertamina.
+//! Their sites do not answer GitHub. It only saves the files: `scrapers/kemnaker.js` and `scrapers/pertamina.js` read
+//! and check the numbers on GitHub.
 use std::error::Error;
 use std::io::ErrorKind;
 use std::path::Path;
 use std::time::Duration;
 use std::{env, fs, process, thread};
 
+use serde::de::{DeserializeOwned, IgnoredAny};
 use serde::{Deserialize, Serialize};
 use ureq::Agent;
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
 const LIST: &str = "https://satudata.kemnaker.go.id/api/v1/data/list_data?page=1&limit=100&search=UMP";
+/// The page https://mypertamina.id/about/product-price shows this.
+const PRICES: &str = "https://api.web.mypertamina.id/price";
+const USAGE: &str = "usage: biaya-hidup-fetch wages <directory> | fuel <file>";
 const ATTEMPTS: u64 = 4;
 const LARGEST_FILE: u64 = 2_000_000;
 // The default of 128 kB for each is for large downloads.
 const BUFFER: usize = 16 * 1024;
 
 #[derive(Deserialize)]
-struct Answer {
-    data: List,
+struct Answer<T> {
+    data: List<T>,
 }
 
 #[derive(Deserialize)]
-struct List {
+struct List<T> {
     total: usize,
-    data: Vec<Listed>,
+    data: Vec<T>,
 }
 
 #[derive(Deserialize)]
@@ -93,15 +98,18 @@ fn is_of_the_ministry(url: &str) -> bool {
         })
 }
 
-fn read_list(answer: &[u8]) -> Result<Vec<Entry>> {
+fn read_answer<T: DeserializeOwned>(answer: &[u8]) -> Result<Vec<T>> {
     let Answer { data: list } = serde_json::from_slice(answer)?;
 
     if list.total > list.data.len() {
-        return Err(format!("The list has {} files, and {} arrived", list.total, list.data.len()).into());
+        return Err(format!("The list has {} rows, and {} arrived", list.total, list.data.len()).into());
     }
 
-    let entries = list
-        .data
+    Ok(list.data)
+}
+
+fn read_list(answer: &[u8]) -> Result<Vec<Entry>> {
+    let entries = read_answer::<Listed>(answer)?
         .into_iter()
         .filter(|listed| is_about_wages(&listed.judul))
         .map(|Listed { id, judul, file }| match file {
@@ -153,9 +161,24 @@ fn save(directory: &Path, entries: &[Entry], download: impl Fn(&str) -> Result<V
     Ok(files.len())
 }
 
+/// Saves the answer of Pertamina as it is. Returns whether it is another one than before.
+fn save_prices(file: &Path, answer: &[u8]) -> Result<bool> {
+    if read_answer::<IgnoredAny>(answer)?.is_empty() {
+        return Err("The answer has no prices".into());
+    }
+
+    if fs::read(file).is_ok_and(|saved| saved == answer) {
+        return Ok(false);
+    }
+
+    fs::write(file, answer)?;
+
+    Ok(true)
+}
+
 // Post-quantum encryption, which ring does not have, needs a larger library, and these files are public.
 #[expect(deprecated)]
-fn run(directory: &Path) -> Result<()> {
+fn run(source: &str, path: &Path) -> Result<()> {
     rustls::crypto::ring::default_provider()
         .install_default()
         .map_err(|_| "No encryption")?;
@@ -169,21 +192,33 @@ fn run(directory: &Path) -> Result<()> {
         .output_buffer_size(BUFFER)
         .build()
         .into();
-    let entries = read_list(&download(&agent, LIST)?)?;
-    let count = save(directory, &entries, |url| download(&agent, url))?;
 
-    println!("{} files, {count} new", entries.len());
+    match source {
+        "wages" => {
+            let entries = read_list(&download(&agent, LIST)?)?;
+            let count = save(path, &entries, |url| download(&agent, url))?;
+
+            println!("{} wage files, {count} new", entries.len());
+        }
+        "fuel" => {
+            let is_new = save_prices(path, &download(&agent, PRICES)?)?;
+
+            println!("{} fuel prices", if is_new { "New" } else { "The same" });
+        }
+        _ => return Err(USAGE.into()),
+    }
 
     Ok(())
 }
 
 fn main() {
-    let Some(directory) = env::args_os().nth(1) else {
-        eprintln!("usage: biaya-hidup-fetch <directory>");
+    let arguments: Vec<String> = env::args().skip(1).collect();
+    let [source, path] = arguments.as_slice() else {
+        eprintln!("{USAGE}");
         process::exit(2);
     };
 
-    if let Err(error) = run(Path::new(&directory)) {
+    if let Err(error) = run(source, Path::new(path)) {
         eprintln!("{error}");
         process::exit(1);
     }
@@ -266,6 +301,27 @@ mod tests {
         ] {
             assert!(read_list(&answer(1, "UMP", file)).is_err(), "{file}");
         }
+    }
+
+    #[test]
+    fn saves_the_prices_only_when_they_are_whole_and_new() {
+        let directory = empty_directory("fuel");
+        let file = directory.join("prices.json");
+        let old = br#"{"data":{"total":1,"data":[{"province":"Prov. Aceh"}]}}"#;
+
+        assert!(save_prices(&file, old).unwrap());
+        assert!(!save_prices(&file, old).unwrap());
+
+        for bad in [
+            &b"<html>"[..],
+            br#"{"data":{"total":0,"data":[]}}"#,
+            br#"{"data":{"total":2,"data":[{"province":"Prov. Aceh"}]}}"#,
+        ] {
+            assert!(save_prices(&file, bad).is_err());
+            assert_eq!(fs::read(&file).unwrap(), old);
+        }
+
+        fs::remove_dir_all(&directory).unwrap();
     }
 
     #[test]

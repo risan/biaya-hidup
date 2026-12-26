@@ -667,7 +667,7 @@ main.wrap {
 }
 
 /* Between the tab bar and a full header the nav and the actions only just fit, so the nav drops its icons. */
-@media (min-width: 720px) and (max-width: 799px) {
+@media (min-width: 720px) and (max-width: 959px) {
   .site-header .wrap {
     gap: var(--s-4);
   }

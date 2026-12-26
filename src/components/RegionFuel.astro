@@ -1,0 +1,26 @@
+---
+// The fuel prices on the page of a city or regency.
+import FuelPrices from './FuelPrices.astro';
+import { formatRupiah } from '../lib/format.js';
+import { fuelPrice } from '../lib/fuel-prices.js';
+import { fuelRegionOf, fuelRegions, fuels } from '../lib/fuel.js';
+import { localizeHref } from '../lib/i18n.js';
+import { icon } from '../lib/icons.js';
+import { fuelDateText } from '../lib/labels.js';
+import * as m from '../paraglide/messages.js';
+
+const locale = Astro.currentLocale ?? 'id';
+const code = fuelRegionOf(Astro.props.region);
+const region = fuelRegions.find((item) => item.code === code).name;
+const items = fuels
+  .map(({ name, rows }) => ({ name, price: fuelPrice(rows, code) }))
+  .filter(({ price }) => price !== null)
+  .map(({ name, price }) => ({ name, text: formatRupiah(price, locale) }));
+---
+
+<h2>{m.fuel_title()}</h2>
+<p>{m.fuel_city({ region, date: fuelDateText(locale) })}</p>
+<FuelPrices items={items} />
+<p class="actions">
+  <a class="btn" href={localizeHref(`/bbm/?wilayah=${code}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
+</p>

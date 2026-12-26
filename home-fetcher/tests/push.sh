@@ -10,9 +10,27 @@ cd "$work"
 export GIT_CONFIG_GLOBAL=/dev/null GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@test.invalid
 export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@test.invalid
 
-printf '#!/bin/sh\n[ ! -f "%s/down" ] && cp "%s/new" "$1/list.json"\n' "$work" "$work" > fetch
+cat > fetch <<EOF
+#!/bin/sh
+case "\$1" in
+  wages) [ ! -f "$work/down" ] && cp "$work/new" "\$2/list.json" ;;
+  fuel) [ ! -f "$work/fuel-down" ] && cp "$work/new-fuel" "\$2" ;;
+esac
+EOF
+# Not a Monday, unless a test changes it.
+cat > date <<EOF
+#!/bin/sh
+case "\$1" in
+  +%u) cat "$work/weekday" ;;
+  +%F) cat "$work/today" ;;
+esac
+EOF
+echo 3 > weekday
+echo 2026-01-07 > today
+echo 10000 > new-fuel
+PATH="$work:$PATH"
 sed "s#/srv/biaya-hidup/repo#$work/repo#; s#/usr/local/bin/biaya-hidup-fetch#$work/fetch#; s#sleep .*#sleep 0#" "$script" > run
-chmod +x fetch run
+chmod +x fetch run date
 
 git init --quiet --bare -b main remote.git
 git -C remote.git config uploadpack.allowFilter true
@@ -26,6 +44,11 @@ change() {
   git -C other add .
   git -C other commit --quiet -m "$1"
   git -C other push --quiet origin HEAD:main
+}
+
+# The fuel prices on the remote, and the day when they were checked.
+fuel() {
+  echo "$(git -C remote.git show main:data/fuel/source/prices.json) $(git -C remote.git show main:data/fuel/source/checked.txt)"
 }
 
 # expect <what happened> <exit status> <list on the remote> <commits on the remote>
@@ -46,6 +69,7 @@ expect() {
 change src/page.js 1
 change README.md 1
 git clone --quiet --depth 1 --filter=blob:none --sparse "file://$work/remote.git" repo
+# As in a container from before the fuel prices.
 git -C repo sparse-checkout set data/wages/files
 
 echo one > new
@@ -74,3 +98,29 @@ rm down
 change data/wages/files/list.json other
 echo four > new
 expect 'somebody else changed the same file' 0 four 9
+
+echo 16000 > new-fuel
+echo 2026-01-08 > today
+expect 'new fuel prices are pushed' 0 four 10
+[ "$(fuel)" = '16000 2026-01-08' ]
+
+echo 2026-01-09 > today
+expect 'the date alone is not pushed on other days' 0 four 10
+
+echo 1 > weekday
+echo 2026-01-12 > today
+expect 'on Monday the date is pushed' 0 four 11
+[ "$(fuel)" = '16000 2026-01-12' ]
+
+touch fuel-down
+echo five > new
+echo 2026-01-19 > today
+expect 'the wages arrive while Pertamina is down' 1 five 12
+[ "$(fuel)" = '16000 2026-01-12' ]
+
+rm fuel-down
+touch down
+echo 17000 > new-fuel
+echo 2026-01-26 > today
+expect 'the fuel prices arrive while the ministry is down' 1 five 13
+[ "$(fuel)" = '17000 2026-01-26' ]

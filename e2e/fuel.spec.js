@@ -1,0 +1,57 @@
+import { expect, test } from './fixtures.js';
+
+test('a reader chooses a fuel and a province, and the address keeps them', async ({ page, request }) => {
+  const { regions } = await (await request.get('/api/bbm/latest.json')).json();
+  const rupiah = (price) => `Rp${price.toLocaleString('id-ID')}`;
+  const pertamax = page.locator('.fuel-list > li').filter({ hasText: /^Pertamax\s*Rp/ });
+
+  await page.goto('/bbm/');
+  await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+  await expect(pertamax).toContainText(rupiah(regions['31'].prices.pertamax));
+  await page.getByLabel('Provinsi atau kota').selectOption('Kota Batam');
+  await expect(pertamax).toContainText(rupiah(regions['21.71'].prices.pertamax));
+  await pertamax.getByRole('button').click();
+  await expect(page).toHaveURL('/bbm/?wilayah=21.71&bbm=pertamax');
+  await page.reload();
+  await expect(page.locator('.map-card')).toContainText('Pertamax');
+  await expect(page.getByRole('heading', { name: 'Riwayat Pertamax: Kota Batam' })).toBeVisible();
+  await expect(page.locator('.periods > li').first()).toContainText(/– (sekarang|\d+ \w+ \d{4})/);
+  await expect(page.locator('.periods > li').last()).toContainText('3 Mar 2022');
+  // Bali had this fuel before.
+  await page.goto('/bbm/?bbm=pertamax-green-95&wilayah=51');
+  await expect(page.locator('.periods > li').first()).toContainText('Tidak dijual');
+  await expect(page.locator('.periods > li').nth(1)).toContainText('tidak ada data');
+});
+
+test('a click on the map chooses the province, without WebGL the list still works', async ({ page }) => {
+  await page.goto('/bbm/');
+  await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+
+  const box = await page.locator('.map-canvas').boundingBox();
+
+  // The borders arrive after the map. Kalimantan is in the middle of it.
+  await expect(async () => {
+    await page.mouse.click(box.x + box.width * 0.38, box.y + box.height * 0.43);
+    await expect(page).toHaveURL(/wilayah=6\d/, { timeout: 500 });
+  }).toPass();
+
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto('/bbm/?bbm=pertamax-turbo&wilayah=81');
+  await page.locator('.lang-switch').getByRole('link', { name: 'EN' }).click();
+  await expect(page).toHaveURL('/en/bbm/?bbm=pertamax-turbo&wilayah=81');
+  await expect(page.locator('.map-message')).toBeVisible();
+  await expect(page.locator('.fuel-list .is-selected')).toContainText('Not sold');
+});
+
+test('the page of a city and the start page have the fuel prices', async ({ page }) => {
+  await page.goto('/kota/batam/');
+  await expect(page.locator('main')).toContainText('SPBU Pertamina di Kota Batam');
+  await page.goto('/kota/bandung/');
+  await expect(page.locator('main')).toContainText('SPBU Pertamina di Jawa Barat');
+  await expect(page.locator('.fuels')).toContainText(/Pertalite\s*Rp\d/);
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Lihat peta harga BBM' }).click();
+  await expect(page).toHaveURL('/bbm/');
+});

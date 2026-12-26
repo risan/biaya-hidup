@@ -1,4 +1,6 @@
 import { foodName, foods, GROUPS } from './data.js';
+import { formatDate } from './format.js';
+import { fuelDate, fuelSeen, isFuelOld } from './fuel.js';
 import * as m from '../paraglide/messages.js';
 
 export function decisionName({ number, isMinistry, isNews }, province) {
@@ -7,6 +9,12 @@ export function decisionName({ number, isMinistry, isNews }, province) {
   }
 
   return isMinistry ? m.regulation_name({ number }) : m.decision_name({ province, number });
+}
+
+export function fuelDateText(locale) {
+  const date = formatDate(fuelDate, locale);
+
+  return isFuelOld ? m.fuel_old_date({ date, seen: formatDate(fuelSeen, locale) }) : date;
 }
 
 const groupLabels = () => ({
@@ -62,6 +70,19 @@ export const wageLabels = (year) => ({
   buys: m.wage_buys(),
   history: m.wage_history(),
   cities: m.city_wages_title(),
+});
+
+export const fuelLabels = () => ({
+  ...loadLabels(),
+  ...mapLabels(),
+  mapLabel: m.fuel_map_label(),
+  legend: m.fuel_legend(),
+  region: m.fuel_region(),
+  notSold: m.fuel_not_sold(),
+  byRegion: m.fuel_by_region({ name: '{name}' }),
+  history: m.fuel_history({ name: '{name}', region: '{region}' }),
+  now: m.fuel_now(),
+  noData: m.fuel_no_data(),
 });
 
 export const calculatorLabels = () => ({
