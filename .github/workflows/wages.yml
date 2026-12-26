@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths: [data/wages/files/**]
   schedule:
+    # Again every day in the months of the new files, when a run above failed.
+    - cron: "40 6 * 1-3 *"
     # From April, this fails when the wages of the year did not arrive.
     - cron: "40 6 1 4-12 *"
   workflow_dispatch:

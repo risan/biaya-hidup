@@ -12,7 +12,7 @@ ministry, and does nothing when the list is the same as the saved one.
 Needs rustup, and [Zig](https://ziglang.org) as C compiler for the encryption library.
 
 ```sh
-cargo test
+cargo test && tests/push.sh
 cargo build --release --target x86_64-unknown-linux-musl
 ```
 
