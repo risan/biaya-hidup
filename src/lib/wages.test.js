@@ -6,6 +6,7 @@ import {
   cityRows,
   cityWage,
   cityWageChange,
+  costYear,
   decisions,
   decisionsOf,
   fileOf,
@@ -190,4 +191,13 @@ test('the wages that were typed from scans are right', () => {
       wages,
     );
   }
+});
+
+test('every province has the cost of a decent life, compared with the wage of the year after it', () => {
+  assert.ok(provinceWages.every(({ cost }) => cost > 3_000_000 && cost < 8_000_000));
+
+  const { cost, costShare, history } = wageOf({ provinceCode: '34' });
+
+  assert.equal(costShare, history.find(({ year }) => year === costYear + 1).wage / cost);
+  assert.equal(costYear === 2025 ? cost : 4_604_982, 4_604_982);
 });

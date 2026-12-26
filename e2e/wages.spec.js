@@ -21,6 +21,26 @@ test('a reader opens a province in the list, and the address keeps it', async ({
   await expect(page).toHaveURL('/upah/');
 });
 
+test('the wages can be compared with the cost of a decent life', async ({ page, request }) => {
+  const rows = page.locator('.wage-list > li');
+
+  await page.goto('/upah/?provinsi=34');
+  await expect(page.locator('.wage-list .is-selected')).toContainText(/\(KHL\) \d{4}: Rp\d\.\d{3}\.\d{3} per bulan/);
+  await page.getByRole('button', { name: 'UMP dan biaya hidup layak' }).click();
+  await expect(page).toHaveURL(/peta=khl/);
+  await expect(page.locator('.map-legend')).toContainText('100%');
+  await expect(page.locator('.map-panel')).toContainText(/mencapai KHL \d{4} di \d+ dari 38 provinsi/);
+
+  const shares = (await rows.locator('.change').allTextContents()).map((text) => Number.parseInt(text, 10));
+
+  expect(shares).toEqual(shares.toSorted((a, b) => b - a));
+  await page.reload();
+  await expect(rows.first()).toContainText(`${shares[0]}%`);
+  await page.goto('/en/kota/kab-sleman/');
+  await expect(page.locator('main')).toContainText(/\(KHL\) in DI Yogyakarta in \d{4} is Rp\d,\d{3},\d{3} per month/);
+  expect((await (await request.get('/csv/upah/khl.csv')).text()).split('\n')[0]).toContain('year,11,12');
+});
+
 test('a click on the map opens the province', async ({ page }) => {
   await page.goto('/upah/');
   await expect(page.locator('.maplibregl-canvas')).toBeVisible();

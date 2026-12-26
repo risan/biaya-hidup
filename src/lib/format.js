@@ -37,6 +37,10 @@ export const formatBytes = (bytes) =>
 export const changeTone = (value) => (Math.abs(value ?? 0) < 0.0005 ? 'is-flat' : value > 0 ? 'is-up' : 'is-down');
 
 // Inflation has two decimals, as at BPS: 3.01 is "3,01%" in Indonesian.
+// Without a digit after the comma.
+export const formatShare = (value, locale) =>
+  new Intl.NumberFormat(intlLocale(locale), { style: 'percent', maximumFractionDigits: 0 }).format(value);
+
 export const formatPercent = (value, locale) =>
   value === null || value === undefined
     ? '–'

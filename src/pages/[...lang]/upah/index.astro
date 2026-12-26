@@ -6,7 +6,7 @@ import { formatList, formatRupiah } from '../../../lib/format.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
 import { foodOptions, wageLabels } from '../../../lib/labels.js';
 import { ministry, places } from '../../../lib/ministry.js';
-import { cityRows, cityWage, decisionsOf, isUnknown, provinceWages, wageYear } from '../../../lib/wages.js';
+import { cityRows, cityWage, costYear, decisionsOf, isUnknown, provinceWages, wageYear } from '../../../lib/wages.js';
 import * as m from '../../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths();
@@ -66,11 +66,17 @@ function citiesOf(code) {
 }
 
 const labels = {
-  ...wageLabels(wageYear),
+  ...wageLabels(wageYear, costYear),
   locale,
   title: m.wage_page_title({ year: wageYear }),
   lede,
   higher: m.wage_cities_hint({ count: provinceWages.filter(({ code }) => citiesOf(code)).length }),
+  costNote: m.khl_note({
+    costYear,
+    year: costYear + 1,
+    count: provinceWages.filter(({ costShare }) => costShare >= 1).length,
+    total: provinceWages.length,
+  }),
   note: m.wage_note({ link: anchor(localizeHref('/sources/#upah', locale), m.home_note_link()) }),
 };
 ---

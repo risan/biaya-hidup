@@ -2,7 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import { cities, provinces } from '../../../lib/data.js';
 import { decisionName } from '../../../lib/labels.js';
-import { decisions } from '../../../lib/wages.js';
+import { costYear, decisions } from '../../../lib/wages.js';
 import { inMinistry, ministry } from '../../../lib/ministry.js';
 import { formatList } from '../../../lib/format.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
@@ -14,6 +14,11 @@ const locale = Astro.currentLocale ?? 'id';
 const bankLink = anchor('https://www.bi.go.id/hargapangan', 'PIHPS, Bank Indonesia');
 const ministryLink = anchor('https://sp2kp.kemendag.go.id', 'SP2KP, Kementerian Perdagangan');
 const bpsLink = anchor('https://www.bps.go.id/id/statistics-table/2/MSMy/inflasi--umum-.html', 'BPS, Badan Pusat Statistik');
+// The ministry published the numbers only as pictures on Instagram. Both newspapers have the same numbers.
+const khlLinks = [
+  anchor('https://www.medcom.id/pendidikan/news-pendidikan/xkEdE17b-catat-ini-khl-di-tiap-provinsi-indonesia-berdasarkan-metode-baru-kemnaker', 'Medcom'),
+  anchor('https://nasional.kontan.co.id/news/ump-2026-harus-ditetapkan-24122025-ini-daftar-khl-di-38-provinsi-untuk-hitung-ump', 'Kontan'),
+];
 const wageLink = anchor('https://satudata.kemnaker.go.id/data', 'Satudata Kemnaker, Kementerian Ketenagakerjaan');
 const fuelLink = anchor('https://mypertamina.id/about/product-price', 'MyPertamina');
 const targetLink = anchor('https://www.bi.go.id/id/publikasi/ruang-media/news-release/Pages/sp_285326.aspx', m.see_target_link());
@@ -56,6 +61,7 @@ const ministryPlaces = ministry.regions.filter(inMinistry).length;
     <p>{m.wage_meaning()}</p>
     <p>{m.wage_method()}</p>
     <p>{m.city_wage_method()}</p>
+    <p set:html={m.khl_method({ year: costYear, first: khlLinks[0], second: khlLinks[1] })} />
     <ul>
       {ofGovernors.map(({ province, year, files, umpUrl }) => <li>UMK {year}: <Fragment set:html={linksOf({ province, files })} />{umpUrl && <Fragment>{' '}(<a href={umpUrl}>UMP {year}</a>)</Fragment>}</li>)}
       {[...ofMinistry].map(([url, [first, ...others]]) => <li>UMK {first.year}: <a href={url}>{m.regulation_name({ number: first.number })}</a> ({formatList([first, ...others].map(({ province }) => provinceName(province)).sort(), locale)})</li>)}

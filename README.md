@@ -11,6 +11,9 @@ The minimum wage of each province (UMP) comes from the Ministry of Manpower, by 
 can have one of their own (UMK), never lower, which comes from the decisions of the governors and a regulation of the
 ministry. We have 33 provinces so far, some of them only in part. In Jakarta and some others, no place has one.
 
+The cost of a decent life (KHL) of each province comes from the Ministry of Manpower. We have 2025, the basis of the
+minimum wages of 2026.
+
 The fuel prices are those of Pertamina, for seven fuels in each province and in the free trade zones of Batam and Sabang,
 since March 2022 with some gaps.
 
@@ -67,7 +70,8 @@ The minimum wages are in rupiah per month, with one row for each year and one co
 [`/api/upah/provinsi.json`](https://biayahidup.risanb.com/api/upah/provinsi.json). The minimum wages of cities and
 regencies have one row for each year and place, with the decision that they come from:
 [`/csv/upah/kota.csv`](https://biayahidup.risanb.com/csv/upah/kota.csv). A row without a wage: the place has none of its
-own, and the wage of the province applies. A place that the source does not name has no row.
+own, and the wage of the province applies. A place that the source does not name has no row. The cost of a decent life is
+in [`/csv/upah/khl.csv`](https://biayahidup.risanb.com/csv/upah/khl.csv), with one column for each province.
 
 The fuel prices are in rupiah per litre, with one file for each fuel, such as
 [`/csv/bbm/pertamax.csv`](https://biayahidup.risanb.com/csv/bbm/pertamax.csv), and one row for each time that a price
@@ -153,6 +157,10 @@ so it is not a separate check.
   Their number comes from other news and only joins the two files; for East Kalimantan it is the number of an announcement,
   so the site does not show it. The amounts there can be without the cents. When the decision itself appears, use that one.
 - `.github/workflows/decisions.yml` fails in January and February while a province of last year has no new decision.
+- `data/wages/khl.csv` has the cost of a decent life (KHL), typed by hand. The ministry published it on Instagram in
+  December 2025, and Medcom and Kontan have the same 38 numbers. The site compares the KHL of a year with the UMP of the
+  next one, because the governors do the same. **Once a year**, add a row when all provinces are known and the UMP of the
+  next year is in `provinces.csv`: a year of only some provinces does not work.
 - What a wage buys is the UMP divided by the average price today in the province, from the survey of the Ministry of Trade.
 
 ## The Fuel Prices

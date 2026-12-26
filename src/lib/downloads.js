@@ -82,6 +82,7 @@ export const inflationCsv = (id) =>
 
 // One row for each year and one column for each province, exactly as the ministry has the numbers.
 export const wageCsv = () => dataFile('wages/provinces.csv').toString();
+export const costCsv = () => dataFile('wages/khl.csv').toString();
 
 // One row for each year and place, with the decision that has the number. No wage: the place has none of its own. A place
 // that the decision does not name has no row. News has no number: a reader could not find it on the linked page.
