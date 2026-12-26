@@ -152,5 +152,6 @@
   "compare_how_title": "Cara membacanya",
   "compare_how": "Selisih harga saja tidak berarti survei itu salah. Yang lebih penting: apakah kedua harga naik dan turun bersama. Kami mulai mencatat harga toko pada {start}, jadi hal itu baru terlihat setelah beberapa bulan.",
   "compare_independent": "Situs ini tidak bekerja sama dengan Sayurbox dan tidak dibayar olehnya.",
-  "compare_oil": "Untuk minyak goreng, tabel Bank Indonesia menulis per kg, tetapi penjelasannya per liter. Karena itu kami tidak menghitung selisihnya."
+  "compare_oil": "Untuk minyak goreng, tabel Bank Indonesia menulis per kg, tetapi penjelasannya per liter. Karena itu kami tidak menghitung selisihnya.",
+  "compare_empty": "Belum ada harga untuk semua produk. Coba lagi besok."
 }

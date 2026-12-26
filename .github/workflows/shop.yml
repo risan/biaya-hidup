@@ -19,6 +19,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          # A repeated run must start from the prices that the first one saved.
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-node@v7
         with:
@@ -42,8 +45,9 @@ jobs:
           git commit -m "Update shop prices $(TZ=Asia/Jakarta date +%Y-%m-%d)"
           # The other workflow can push at the same moment.
           for attempt in 1 2 3; do
-            git pull --rebase
-            git push && exit 0
+            if git pull --rebase && git push; then
+              exit 0
+            fi
             sleep 10
           done
           exit 1

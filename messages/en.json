@@ -152,5 +152,6 @@
   "compare_how_title": "How to read this",
   "compare_how": "A difference alone does not mean that the survey is wrong. What matters more is whether both prices rise and fall together. We started to note the shop prices on {start}, so this needs some months to show.",
   "compare_independent": "This site does not work with Sayurbox and is not paid by it.",
-  "compare_oil": "For cooking oil, the table of Bank Indonesia says per kg, but its explanation says per litre. So we do not calculate the difference."
+  "compare_oil": "For cooking oil, the table of Bank Indonesia says per kg, but its explanation says per litre. So we do not calculate the difference.",
+  "compare_empty": "There are no prices for all products yet. Try again tomorrow."
 }

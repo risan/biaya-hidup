@@ -39,6 +39,11 @@ jobs:
             exit 0
           fi
           git commit -m "Update data $(TZ=Asia/Jakarta date +%Y-%m-%d)"
-          # A pull request can have been merged in the meantime.
-          git pull --rebase
-          git push
+          # A pull request or the prices of the shop can have been added in the meantime.
+          for attempt in 1 2 3; do
+            if git pull --rebase && git push; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1

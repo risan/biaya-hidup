@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { checkJump, mergeRows, readPrice } from './sayurbox.js';
+import { checkJump, collect, readPrice } from './sayurbox.js';
 
 const product = { sku: '2', shop_name: 'Bawang Merah | 1 Kg' };
 const page = (variant, [lat, lng] = ['-6.3033181', '106.8908002']) => `<script>
@@ -35,6 +35,7 @@ test('a product that is out of stock has no price', () => {
 
 test('a page that has changed is an error, not a product out of stock', () => {
   assert.throws(() => readPrice(page({ stockAvailable: undefined }), product), /no stock/);
+  assert.throws(() => readPrice(page({ price: 0 }), product), /No price/);
   assert.throws(() => readPrice(page({ price: '44600' }), product), /No price/);
   assert.throws(() => readPrice(page({ variantName: '500 g' }), product), /is now "Bawang Merah \| 500 g"/);
   assert.throws(() => readPrice(page(), { ...product, sku: '3' }), /No price/);
@@ -50,23 +51,65 @@ test('a price that jumps is an error, compared per kg with the last known price'
     { food: 'bawang-merah', amount: '1', price: '44600' },
     { food: 'bawang-merah', amount: '1', price: '' },
   ];
-  const check = (amount, price) => checkJump({ food: 'bawang-merah', amount, price }, saved);
+  const check = (amount, price) => checkJump({ food: 'bawang-merah', amount, price }, saved, 1);
 
   assert.throws(() => check('1', 446_000), /jumped/);
   assert.throws(() => check('1', 1), /jumped/);
   check('1', 90_000);
   check('0.2', 8900);
   check('1', null);
-  checkJump({ food: 'telur-ayam', amount: '1', price: 30_000 }, saved);
 });
 
-test('a second run on the same day replaces the prices, and keeps those that it did not find', () => {
-  const row = (date, food, price) => ({ date, food, price });
-  const saved = [row('2026-12-25', 'a', '1'), row('2026-12-26', 'a', '2'), row('2026-12-26', 'b', '3')];
+test('the first price of a food is compared with the survey', () => {
+  const check = (price, survey) => checkJump({ food: 'gula-premium', amount: '1', price }, [], survey);
 
-  assert.deepEqual(mergeRows(saved, [row('2026-12-26', 'a', 4)]), [
-    row('2026-12-25', 'a', '1'),
-    row('2026-12-26', 'b', '3'),
-    row('2026-12-26', 'a', 4),
-  ]);
+  check(19_000, '20550');
+  assert.throws(() => check(190_000, '20550'), /jumped/);
+  assert.throws(() => check(19_000, undefined), /jumped/);
+});
+
+test('one failure does not lose the other prices, and a second run only asks for what is missing', async () => {
+  const other = { food: 'b', sku: '1', slug: 'other', shop_name: 'Bawang Merah | 100 g', amount: '0.1' };
+  const products = [{ ...product, food: 'a', slug: 'broken', amount: '1' }, other];
+  const asked = [];
+  const run = (saved, pages) =>
+    collect({
+      date: '2026-12-26',
+      products,
+      saved,
+      getPage: async (slug) => {
+        asked.push(slug);
+
+        return pages[slug];
+      },
+      getSurveyPrice: async () => '44000',
+    });
+
+  const old = { date: '2026-12-25', food: 'a', sku: '2', amount: '1', price: '44000' };
+  const first = await run([old], { broken: '<html></html>', other: page() });
+
+  assert.deepEqual(first.errors, ['a: No product data on the page']);
+  assert.deepEqual(
+    first.rows.map(({ date, food, price }) => [date, food, price]),
+    [
+      ['2026-12-25', 'a', '44000'],
+      ['2026-12-26', 'b', 4450],
+    ],
+  );
+
+  asked.length = 0;
+  const second = await run(first.rows, { broken: page({ stockAvailable: 0 }) });
+
+  assert.deepEqual(asked, ['broken']);
+  assert.deepEqual(second.errors, []);
+  assert.deepEqual(
+    second.rows.map(({ food, price }) => [food, price]),
+    [
+      ['a', '44000'],
+      ['b', 4450],
+      ['a', null],
+    ],
+  );
+  // The empty row of a product that is back in stock is replaced.
+  assert.equal((await run(second.rows, { broken: page() })).rows.length, 3);
 });

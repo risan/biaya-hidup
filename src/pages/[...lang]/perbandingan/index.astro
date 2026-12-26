@@ -16,57 +16,62 @@ const differences = comparison.map(({ difference }) => difference).filter((diffe
 <Base title={m.compare_title()} description={m.compare_lede()} section="compare">
   <h1 class="page-title">{m.compare_title()}</h1>
   <p class="lede">{m.compare_lede()}</p>
-  {differences.length > 0 && (
-    <p class="result">
-      {m.compare_result({
-        date: formatDate(SHOP_DATE, locale),
-        more: differences.filter((difference) => difference > 0).length,
-        total: differences.length,
-        median: formatChange(median(differences), locale),
-      })}
-    </p>
+  {!SHOP_DATE && <p class="notice">{m.compare_empty()}</p>}
+  {SHOP_DATE && (
+    <Fragment>
+      {differences.length > 0 && (
+        <p class="result">
+          {m.compare_result({
+            date: formatDate(SHOP_DATE, locale),
+            more: differences.filter((difference) => difference > 0).length,
+            total: differences.length,
+            median: formatChange(median(differences), locale),
+          })}
+        </p>
+      )}
+      <div class="table-scroll">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th scope="col">{m.col_food()}</th>
+              <th scope="col" class="num">{m.col_survey()}</th>
+              <th scope="col" class="num">Sayurbox</th>
+              <th scope="col" class="num">{m.col_difference()}</th>
+              <th scope="col">{m.col_product()}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {comparison.map(({ food, product, packPrice, survey, shop, difference }) => (
+              <tr>
+                <td><a href={localizeHref(`/harga/${food.id}/`, locale)}>{foodName(food, locale)}</a></td>
+                <td class="num">{formatPrice(survey, locale)}</td>
+                <td class="num">
+                  {shop === null ? <span class="muted">{m.not_available()}</span> : <strong>{formatPrice(shop, locale)}</strong>}
+                  {product.unit === 'liter' && <span class="muted small"> {m.per_liter()}</span>}
+                </td>
+                <td class="num"><Change value={difference} /></td>
+                <td><a href={`https://www.sayurbox.com/product/${product.slug}`} rel="noopener">{product.name}</a>{packPrice && <span class="muted small"> Rp{formatNumber(packPrice, locale)}</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="notes muted small">{m.compare_dates({ survey: formatDate(SURVEY_DATE, locale), shop: formatDate(SHOP_DATE, locale) })} {m.compare_oil()}</p>
+
+      <div class="reasons">
+        <h2>{m.compare_why_title()}</h2>
+        <ul>
+          <li>{m.compare_why_pack()}</li>
+          <li>{m.compare_why_quality()}</li>
+          <li>{m.compare_why_place()}</li>
+        </ul>
+
+        <h2>{m.compare_how_title()}</h2>
+        <p>{m.compare_how({ start: formatDate(START_DATE, locale) })}</p>
+        <p>{m.compare_independent()}</p>
+      </div>
+    </Fragment>
   )}
-  <div class="table-scroll">
-    <table class="tbl">
-      <thead>
-        <tr>
-          <th scope="col">{m.col_food()}</th>
-          <th scope="col" class="num">{m.col_survey()}</th>
-          <th scope="col" class="num">Sayurbox</th>
-          <th scope="col" class="num">{m.col_difference()}</th>
-          <th scope="col">{m.col_product()}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {comparison.map(({ food, product, packPrice, survey, shop, difference }) => (
-          <tr>
-            <td><a href={localizeHref(`/harga/${food.id}/`, locale)}>{foodName(food, locale)}</a></td>
-            <td class="num">{formatPrice(survey, locale)}</td>
-            <td class="num">
-              {shop === null ? <span class="muted">{m.not_available()}</span> : <strong>{formatPrice(shop, locale)}</strong>}
-              {product.unit === 'liter' && <span class="muted small"> {m.per_liter()}</span>}
-            </td>
-            <td class="num"><Change value={difference} /></td>
-            <td><a href={`https://www.sayurbox.com/product/${product.slug}`} rel="noopener">{product.name}</a>{packPrice && <span class="muted small"> Rp{formatNumber(packPrice, locale)}</span>}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-  <p class="notes muted small">{m.compare_dates({ survey: formatDate(SURVEY_DATE, locale), shop: formatDate(SHOP_DATE, locale) })} {m.compare_oil()}</p>
-
-  <div class="reasons">
-    <h2>{m.compare_why_title()}</h2>
-    <ul>
-      <li>{m.compare_why_pack()}</li>
-      <li>{m.compare_why_quality()}</li>
-      <li>{m.compare_why_place()}</li>
-    </ul>
-
-    <h2>{m.compare_how_title()}</h2>
-    <p>{m.compare_how({ start: formatDate(START_DATE, locale) })}</p>
-    <p>{m.compare_independent()}</p>
-  </div>
 </Base>
 
 <style>

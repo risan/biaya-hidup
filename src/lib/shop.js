@@ -6,12 +6,16 @@ const JAKARTA = '31.71';
 const products = load('shop/products');
 const prices = load('shop/prices');
 
-const rowOf = (date, { food, sku }) => prices.find((row) => row.date === date && row.food === food && row.sku === sku);
+const rowOf = (rows, date, { food, sku }) =>
+  rows.find((row) => row.date === date && row.food === food && row.sku === sku);
 
-const shopDates = [...new Set(prices.map(({ date }) => date))].sort();
-export const START_DATE = shopDates[0];
 // The newest day with every product, so that a failed download does not look like an empty shelf.
-export const SHOP_DATE = shopDates.findLast((date) => products.every((product) => rowOf(date, product)));
+export const completeDay = (items, rows) =>
+  [...new Set(rows.map(({ date }) => date))].sort().findLast((date) => items.every((item) => rowOf(rows, date, item)));
+
+export const START_DATE = prices.map(({ date }) => date).sort()[0];
+// Undefined after a change of the products, until the next prices.
+export const SHOP_DATE = completeDay(products, prices);
 
 const isReported = (index) => foods.some(({ id }) => foodSeries(id).raw.get(JAKARTA)[index] !== null);
 // The newest survey in Jakarta that is not newer than the prices of the shop.
@@ -25,8 +29,8 @@ export function compare({ unit }, { amount, price }, survey) {
   return { shop, difference: unit === 'kg' && survey && shop ? shop / survey - 1 : null };
 }
 
-export const comparison = products.map((product) => {
-  const row = rowOf(SHOP_DATE, product);
+export const comparison = (SHOP_DATE ? products : []).map((product) => {
+  const row = rowOf(prices, SHOP_DATE, product);
   const survey = foodSeries(product.food).filled.get(JAKARTA)[surveyIndex];
 
   return {

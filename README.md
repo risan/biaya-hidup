@@ -49,7 +49,9 @@ never in the averages, the map or the downloads.
 - `scrapers/sayurbox.js` opens these 12 product pages once a day, with a pause between them. The `robots.txt` of the shop
   allows these pages. A price is not saved, and the run fails, when the product has another name (the name has the size
   of the pack), when the place of delivery has changed, or when the price is more than 2.5 times, or less than 0.4 times,
-  the last one. For a new name, check the amount and correct `products.csv`. A real jump needs a row by hand.
+  the last one. The first price of a food is compared with the survey. A real jump needs a row by hand.
+- After a change in `products.csv`, also check the amount, and run `node scrapers/sayurbox.js` in the same pull request.
+  Without new prices, the page is empty until the next day.
 - A pack of eggs weighs 0.9 to 1 kg and counts as 0.95 kg. Cooking oil has no difference, because the survey does not say
   clearly if its price is per kg or per litre.
 

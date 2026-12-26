@@ -221,6 +221,8 @@ test('the comparison has the survey beside the shop', async ({ page }) => {
   const cells = page.locator('.tbl tbody tr').filter({ hasText: 'Bawang merah' }).getByRole('cell');
 
   await expect(cells.nth(1)).toHaveText(/^Rp[\d.]+$/);
+  await expect(cells.nth(2)).toHaveText(/^Rp[\d.]+$|^Tidak tersedia$/);
+  await expect(cells.nth(3)).toHaveText(/^[+-]?[\d,]+%$|^–$/);
   await expect(cells.nth(4)).toContainText('Bawang Merah 1 kg');
 });
 
@@ -238,5 +240,16 @@ test('no page is wider than a small phone', async ({ page }) => {
   ]) {
     await page.goto(path);
     expect(await overflow(page), path).toBe(0);
+  }
+});
+
+test('the menu fits next to the other controls at every width', async ({ page }) => {
+  for (const path of ['/kota/', '/en/kota/']) {
+    await page.goto(path);
+
+    for (const width of [720, 800, 900, 912, 980, 1000]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await overflow(page), `${path} ${width}`).toBe(0);
+    }
   }
 });
