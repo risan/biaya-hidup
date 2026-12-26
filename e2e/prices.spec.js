@@ -222,7 +222,7 @@ test('a city has the price of each food', async ({ page }) => {
 
 test('the comparison has the survey beside the shop', async ({ page }) => {
   await page.goto('/pangan/');
-  await page.getByRole('link', { name: 'Harga survei dan harga toko online' }).click();
+  await page.locator('main').getByRole('link', { name: 'Harga survei dan harga toko online' }).click();
   await expect(page).toHaveURL('/perbandingan/');
 
   const cells = page.locator('.tbl tbody tr').filter({ hasText: 'Bawang merah' }).getByRole('cell');
@@ -346,6 +346,8 @@ test('the page of a city has a table and a chart for each survey', async ({ page
 
 test('a change of the survey keeps the food, or takes one of the same kind', async ({ page }) => {
   await page.goto('/pangan/?pangan=minyak-curah');
+  // A click before the scripts start does nothing.
+  await expect(page.locator('.map-legend')).toBeVisible();
   await page.getByRole('button', { name: 'Kemendag', exact: true }).click();
   await expect(page.locator('.map-card')).toContainText('Minyak goreng curah');
   await foodRow(page, 'Minyakita').getByRole('button').click();
