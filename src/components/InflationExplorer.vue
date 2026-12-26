@@ -47,13 +47,13 @@ const shown = computed(() => (city.value ? latest.value?.places[city.value] : co
 const scene = computed(() => ({
   hasDots: true,
   shapes: borders.value,
-  // BPS has the groups by city, but the site has no number of them for a whole province.
-  colors:
-    group.value === ALL
-      ? Object.fromEntries(
-          Object.entries(provinces).map(([code, percent]) => [code, inflationColor(percent, theme.value)]),
-        )
-      : {},
+  // The site has the numbers of a group only by city. Then a province must not look grey, which has a meaning here.
+  colors: Object.fromEntries(
+    Object.entries(provinces).map(([code, percent]) => [
+      code,
+      group.value === ALL ? inflationColor(percent, theme.value) : 'transparent',
+    ]),
+  ),
   cities: latest.value
     ? cities
         .filter(({ code }) => cityValue(code) !== null)
@@ -169,7 +169,10 @@ onMounted(load);
           labels.openCity.replace('{name}', selectedCity.name)
         }}</a>
       </p>
-      <p class="muted small" v-html="labels.note"></p>
+      <p class="muted small">
+        {{ labels.note }} {{ group === ALL ? labels.noteProvinces : labels.noteGroup }}
+        <span v-html="labels.links"></span>
+      </p>
     </section>
   </div>
 </template>

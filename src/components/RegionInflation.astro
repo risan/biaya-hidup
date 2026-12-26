@@ -54,10 +54,15 @@ const percent = (value) => formatPercent(value, locale);
       </div>
       <PriceChart client:visible isInflation foods={inflationMeasures()} food="yearly" cities={[place]} city={place.slug} folder="inflasi" labels={inflationChartLabels(locale)} />
     </div>
+    <p class="chart-note muted small" set:html={m.chart_note({ link: anchor(localizeHref('/sources/', locale), m.home_note_link()) })} />
   </Fragment>
 )}
 
 <style>
+  .chart-note {
+    margin-top: var(--s-3);
+  }
+
   .inflation-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

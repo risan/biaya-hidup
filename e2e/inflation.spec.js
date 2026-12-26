@@ -49,6 +49,12 @@ test('the start page leads to the page of a city', async ({ page }) => {
   await expect(page).toHaveURL('/kota/kab-asmat/');
   // BPS has no number for this regency, so the page has the one of its province.
   await expect(page.locator('main')).toContainText('Di provinsi Papua Selatan, inflasinya');
+  // Also when the browser brings the start page back as it was.
+  await page.goBack();
+  await page.locator('#place').click();
+  await page.locator('#place').pressSequentially('asmat');
+  await page.getByRole('option', { name: 'Kab. Asmat' }).click();
+  await expect(page).toHaveURL('/kota/kab-asmat/');
 });
 
 test('the calculator follows the amount and the year', async ({ page }) => {

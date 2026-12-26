@@ -23,10 +23,10 @@ const groupRows = new Map(groups.map(({ id }) => [id, read(`groups/${id}`).find(
 const centralJakarta = regencies.find(({ code }) => code === CENTRAL_JAKARTA);
 const known = new Set(read('places').flatMap(({ code, yearly_id: id }) => (id ? [code] : [])));
 
-// The places with a number, with the names and the pages that they have on this site.
+// The places with a number. `page` is the slug of the page about a city, and `slug` the name of the file.
 export const inflationPlaces = [
-  { ...centralJakarta, code: JAKARTA, name: 'Jakarta' },
-  ...regencies.filter(({ code }) => known.has(code)),
+  { ...centralJakarta, code: JAKARTA, name: 'Jakarta', slug: 'jakarta', page: centralJakarta.slug },
+  ...regencies.filter(({ code }) => known.has(code)).map((region) => ({ ...region, page: region.slug })),
 ].sort((a, b) => a.code.localeCompare(b.code));
 
 // The place of BPS that a city or regency belongs to, or undefined.
@@ -35,7 +35,8 @@ export const inflationPlaceOf = ({ code, provinceCode }) =>
 
 const seriesByCode = new Map();
 
-// Each month of one place. The changes in a year are those of BPS since 2024, and calculated before that.
+// Each month of one place. The changes in a year are those of BPS since 2024 and in each December, and calculated for
+// the other months.
 export function inflationSeries(code) {
   if (!seriesByCode.has(code)) {
     const monthly = monthlyRows.map((row) => numberOf(row, code));

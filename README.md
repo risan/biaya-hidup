@@ -4,7 +4,8 @@ The cost of living in Indonesia, by city: [biayahidup.risanb.com](https://biayah
 month and food prices by day.
 
 Inflation comes from Statistics Indonesia (BPS), for 150 cities and regencies and all 38 provinces: by month since 1979,
-and in a year for 11 groups of goods and services since 2024.
+in a year for each December since 1979 and each month since 2024, and in a year for 11 groups of goods and services
+since 2024.
 
 The food prices come from two official surveys, which are never mixed:
 
@@ -52,7 +53,7 @@ Inflation is in percent, with one row for each month: 3.01 is 3.01%.
 | The newest month | [`/api/inflasi/latest.json`](https://biayahidup.risanb.com/api/inflasi/latest.json) |
 
 Column `00` is Indonesia, and other columns with two digits are provinces. BPS has one number for all of Jakarta, in
-column `31`. `places.csv` in the zip has the names. An empty cell means that BPS did not measure that place then.
+column `31` and in `/api/inflasi/jakarta.json`. `places.csv` in the zip has the names. An empty cell means that BPS did not measure that place then.
 
 ## Source
 
@@ -76,9 +77,15 @@ so it is not a separate check.
   has other region codes than Kemendagri, and calls some regencies by their capital: Purwokerto is Kab. Banyumas.
 - `data/inflation/groups.csv` has the table of each group.
 - The collector stops when a table, place, group or month has another name than expected, and then saves nothing.
-- The change in a year is the number of BPS since 2024. Before that, `src/lib/inflation.js` calculates it from 12 changes
-  by month. For Indonesia, it is at most a few hundredths of a point from the published number.
-- The list of cities and products of BPS changes every few years, so the history of a city can start late.
+- It also saves nothing while some tables do not have the newest month yet, or not for every place. On the tenth day of
+  the month it then fails.
+- The change in a year is the number of BPS since 2024 and in each December. For the other months before 2024,
+  `src/lib/inflation.js` calculates it from 12 changes by month. For Indonesia, that is usually less than 0.1 point from
+  the official number since 1999, but up to 0.7 points around 2008 and 3 points around 1998. A city can be further off.
+- The list of cities and products of BPS changes every few years. So the history of a city can start late, and its line
+  can jump: Bandung goes from 0.63% in December 2023 to 1.90% in January 2024.
+- Some old numbers do not fit each other: the months of 2010 give 6.55% for Indonesia, and the official year is 6.96%.
+  The files keep the numbers of BPS.
 
 ## The Survey of the Ministry of Trade
 

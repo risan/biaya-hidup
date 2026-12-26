@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { changeColor, changeColors, priceColor, priceColors } from './map-colors.js';
+import { changeColor, changeColors, priceColor, priceColors, inflationColor } from './map-colors.js';
 
 test('a higher price has a stronger colour', () => {
   const limits = [20_000, 30_000];
@@ -19,4 +19,14 @@ test('a small change is grey, and a rise and a fall have their own sides', () =>
   assert.equal(changeColor(-0.001, 'week', 'light'), colors[3]);
   assert.equal(changeColor(0.05, 'week', 'light'), colors[5]);
   assert.equal(changeColor(-0.5, 'week', 'light'), colors[0]);
+});
+
+test('grey is the target of Bank Indonesia, with both of its ends', () => {
+  const [grey, below, above] = [2.5, 1, 4].map((percent) => inflationColor(percent, 'light'));
+
+  assert.equal(inflationColor(1.5, 'light'), grey);
+  assert.equal(inflationColor(3.5, 'light'), grey);
+  assert.equal(inflationColor(1.49, 'light'), below);
+  assert.equal(inflationColor(3.51, 'light'), above);
+  assert.equal(new Set([-2, -0.5, 1, 2, 4, 6, 8].map((percent) => inflationColor(percent, 'dark'))).size, 7);
 });

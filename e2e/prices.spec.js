@@ -378,7 +378,9 @@ test('the prices of the ministry have their own dates', async ({ page, request }
   const { date, same_since: since } = ministry.foods['beras-medium'].cities['93.04'];
 
   await page.goto('/kota/kab-asmat/');
-  await expect(page.locator('.site-freshness')).toContainText(`Pangan: ${show(bank.date)}`);
+  await expect(page.locator('.site-freshness')).toContainText(
+    `Pangan: BI ${show(bank.date)}, Kemendag ${show(ministry.date)}.`,
+  );
   await expect(page.locator('.tbl tbody tr').first().locator('td').last()).toHaveText(show(date));
   await expect(page.locator('.tbl tbody tr').first().locator('td').nth(-2)).toHaveText(show(since));
 });

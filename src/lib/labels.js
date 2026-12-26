@@ -41,6 +41,8 @@ export const inflationLabels = () => ({
   inYear: m.since_year(),
   inMonth: m.inflation_in_month(),
   openCity: m.open_cost({ name: '{name}' }),
+  noteProvinces: m.inflation_note_provinces(),
+  noteGroup: m.inflation_note_group(),
 });
 
 export const calculatorLabels = () => ({

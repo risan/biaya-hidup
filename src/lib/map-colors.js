@@ -38,5 +38,10 @@ export function changeColor(change, period, theme) {
 }
 
 // Around the target of Bank Indonesia, 1.5% to 3.5% in a year, which is grey.
-export const INFLATION_LIMITS = [-1, 0, 1.5, 3.5, 5, 7];
-export const inflationColor = (percent, theme) => CHANGE[theme][stepOf(percent, INFLATION_LIMITS)];
+const BELOW_TARGET = [-1, 0, 1.5];
+const ABOVE_TARGET = [3.5, 5, 7];
+export const INFLATION_LIMITS = [...BELOW_TARGET, ...ABOVE_TARGET];
+
+// Both ends of the target are inside it.
+export const inflationColor = (percent, theme) =>
+  CHANGE[theme][stepOf(percent, BELOW_TARGET) + ABOVE_TARGET.filter((limit) => percent > limit).length];

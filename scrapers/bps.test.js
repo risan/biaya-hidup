@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readTable } from './bps.js';
+import { completeMonth, readTable } from './bps.js';
 
 const names = new Map([
   ['48', { code: '32.73', name: 'KOTA BANDUNG' }],
@@ -30,6 +30,31 @@ const answer = (changes = {}) => ({
 
 test('a table becomes changes by month and region code, without its parts and the whole year', () => {
   assert.deepEqual([...readTable(answer(), names, table)], [['2026-01', { 32.73: 0, '00': -0.5 }]]);
+});
+
+test('the whole year counts as December', () => {
+  assert.deepEqual([...readTable(answer(), names, { ...table, isWholeYear: true })], [['2026-12', { 32.73: 9 }]]);
+});
+
+test('a month is complete when every table has it for all its places', () => {
+  const full = {
+    months: new Map([
+      ['2026-10', { '00': 1, 32.73: 0 }],
+      ['2026-11', { '00': 1, 32.73: 0 }],
+    ]),
+    codes: ['00', '32.73'],
+  };
+  const late = { months: new Map([['2026-10', { '00': 1 }]]), codes: ['00'] };
+  const early = { months: new Map([['2026-12', { '00': 1 }]]), codes: ['00'] };
+  const holed = { months: new Map([['2026-11', { '00': 1 }]]), codes: ['00', '32.73'] };
+  const empty = { months: new Map(), codes: ['00'] };
+
+  assert.equal(completeMonth([full, full]), '2026-11');
+
+  for (const other of [late, early, holed, empty]) {
+    assert.equal(completeMonth([full, other]), null);
+    assert.equal(completeMonth([other, full]), null);
+  }
 });
 
 test('another table, place, year or month stops the update', () => {

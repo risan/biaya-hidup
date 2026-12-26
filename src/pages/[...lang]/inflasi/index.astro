@@ -20,7 +20,8 @@ const labels = {
   title: m.inflation_title(),
   lede: m.inflation_lede(facts),
   cityHref: localizeHref('/kota/x/', locale).replace('x/', ''),
-  note: `${m.inflation_note({ count: inflationPlaces.length })} ${anchor(localizeHref('/#grafik', locale), m.see_history())} · ${anchor(localizeHref('/sources/', locale), m.home_note_link())}`,
+  note: m.inflation_note({ count: inflationPlaces.length }),
+  links: `${anchor(localizeHref('/#grafik', locale), m.see_history())} · ${anchor(localizeHref('/sources/', locale), m.home_note_link())}`,
 };
 ---
 
@@ -28,7 +29,7 @@ const labels = {
   <InflationExplorer
     client:load
     groups={groups.map(({ id, name, nameEn }) => ({ id, name: locale === 'en' ? nameEn : name }))}
-    cities={cityOptions(inflationPlaces)}
+    cities={cityOptions(inflationPlaces.map((place) => ({ ...place, slug: place.page })))}
     provinces={Object.fromEntries(provinces.map(({ code }) => [code, latestInflation(code).yearly]))}
     country={country}
     labels={labels}

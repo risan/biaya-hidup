@@ -7,7 +7,7 @@ import PriceChart from '../../components/PriceChart.vue';
 import '../../styles/grid.css';
 import { bank } from '../../lib/data.js';
 import { formatDate, formatMonth, formatPercent, formatPrice } from '../../lib/format.js';
-import { localePaths, localizeHref } from '../../lib/i18n.js';
+import { anchor, localePaths, localizeHref } from '../../lib/i18n.js';
 import { costSinceJanuary, COUNTRY, groups, inflationPlaces, latestInflation, month } from '../../lib/inflation.js';
 import { calculatorLabels, cityOptions, foodOptions, inflationChartLabels, inflationMeasures, pickerLabels } from '../../lib/labels.js';
 import { places } from '../../lib/ministry.js';
@@ -85,6 +85,7 @@ const movers = [
 
   <h2 id="grafik">{m.history_inflation_title()}</h2>
   <PriceChart client:visible isInflation foods={inflationMeasures()} food="yearly" cities={cityOptions(inflationPlaces)} folder="inflasi" labels={inflationChartLabels(locale)} />
+  <p class="chart-note muted small" set:html={m.chart_note({ link: anchor(localizeHref('/sources/', locale), m.home_note_link()) })} />
 </Base>
 
 <style>
@@ -96,7 +97,8 @@ const movers = [
     margin-bottom: var(--s-5);
   }
 
-  .calculator-note {
+  .calculator-note,
+  .chart-note {
     margin-top: var(--s-3);
   }
 
