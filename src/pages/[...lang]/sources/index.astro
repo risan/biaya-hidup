@@ -10,6 +10,8 @@ export const getStaticPaths = () => localePaths();
 const locale = Astro.currentLocale ?? 'id';
 const bankLink = anchor('https://www.bi.go.id/hargapangan', 'PIHPS, Bank Indonesia');
 const ministryLink = anchor('https://sp2kp.kemendag.go.id', 'SP2KP, Kementerian Perdagangan');
+const bpsLink = anchor('https://www.bps.go.id/id/statistics-table/2/MSMy/inflasi--umum-.html', 'BPS, Badan Pusat Statistik');
+const targetLink = anchor('https://www.bi.go.id/id/publikasi/ruang-media/news-release/Pages/sp_285326.aspx', m.see_target_link());
 const ministryPlaces = ministry.regions.filter(inMinistry).length;
 ---
 
@@ -17,24 +19,32 @@ const ministryPlaces = ministry.regions.filter(inMinistry).length;
   <h1 class="page-title">{m.sources_title()}</h1>
   <p class="lede">{m.sources_lede()}</p>
   <div class="method">
-    <h2>{m.source_title()}</h2>
+    <h2>{m.inflation_title()}</h2>
+    <p set:html={m.inflation_source({ link: bpsLink })} />
+    <p>{m.inflation_method()}</p>
+    <p>{m.inflation_base()}</p>
+    <p>{m.inflation_limit()}</p>
+    <p set:html={m.see_target({ link: targetLink })} />
+
+    <h2>{m.food_sources_title()}</h2>
+    <h3>{m.source_title()}</h3>
     <p set:html={m.source_text({ link: bankLink, count: cities.length })} />
     <p set:html={m.source_text_ministry({ link: ministryLink, count: ministryPlaces, foods: ministry.foods.length })} />
 
-    <h2>{m.method_title()}</h2>
+    <h3>{m.method_title()}</h3>
     <p>{m.method_average()}</p>
     <p>{m.method_missing()} {m.method_example()}</p>
     <p>{m.method_mistakes()}</p>
     <p>{m.method_history()}</p>
     <p>{m.method_ministry()}</p>
 
-    <h2>{m.trust_title()}</h2>
+    <h3>{m.trust_title()}</h3>
     <p>{m.trust_change()}</p>
     <p>{m.trust_two({ count: cities.filter(inMinistry).length })}</p>
     <p>{m.trust_others()}</p>
     <p set:html={m.trust_shop({ link: anchor(localizeHref('/perbandingan/', locale), m.trust_shop_link()) })} />
 
-    <h2>{m.limits_title()}</h2>
+    <h3>{m.limits_title()}</h3>
     <ul>
       <li>{m.limit_cities({ count: cities.length })}</li>
       <li>{m.limit_repeated()}</li>
@@ -48,6 +58,10 @@ const ministryPlaces = ministry.regions.filter(inMinistry).length;
 <style>
   .method {
     max-width: 68ch;
+  }
+
+  .method h3 {
+    margin: var(--s-5) 0 var(--s-2);
   }
 
   .method p {

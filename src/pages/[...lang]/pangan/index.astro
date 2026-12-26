@@ -1,0 +1,57 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PriceExplorer from '../../../components/PriceExplorer.vue';
+import '../../../styles/grid.css';
+import { bank } from '../../../lib/data.js';
+import { formatDate } from '../../../lib/format.js';
+import { inMinistry, ministry, places } from '../../../lib/ministry.js';
+import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
+import { cityOptions, explorerLabels, foodOptions } from '../../../lib/labels.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'id';
+
+const labels = {
+  ...explorerLabels(),
+  locale,
+  title: m.food_home_heading(),
+  foodHref: localizeHref('/harga/x/', locale).replace('x/', ''),
+  cityHref: localizeHref('/kota/x/', locale).replace('x/', ''),
+};
+const methodLink = anchor(localizeHref('/sources/', locale), m.home_note_link());
+const compareLink = anchor(localizeHref('/perbandingan/', locale), m.compare_title());
+const describe = (survey, regions) => ({
+  foods: foodOptions(locale, survey.foods),
+  codes: regions.map(({ code }) => code),
+  average: Object.fromEntries(survey.foods.map(({ id }) => [id, survey.summarize(survey.foodSeries(id).national)])),
+});
+const ministryRegions = ministry.regions.filter(inMinistry);
+const surveys = {
+  bi: {
+    ...describe(bank, bank.regions),
+    lede: m.food_home_lede({ date: formatDate(bank.date, locale), count: bank.reportingCount, total: bank.regions.length }),
+    file: '/api/latest.json',
+    note: `${m.home_note({ link: methodLink })} ${compareLink}`,
+    hasDots: true,
+    hasFoodPages: true,
+  },
+  kemendag: {
+    ...describe(ministry, ministryRegions),
+    lede: m.home_lede_ministry({
+      date: formatDate(ministry.date, locale),
+      count: ministry.reportingCount,
+      total: ministryRegions.length,
+    }),
+    file: '/api/kemendag/latest.json',
+    note: m.home_note_ministry({ link: methodLink }),
+    hasDots: false,
+    hasFoodPages: false,
+  },
+};
+---
+
+<Base title={m.food_home_title()} description={m.food_home_description({ count: places.length })} section="prices" isWide>
+  <PriceExplorer client:load surveys={surveys} cities={cityOptions(places)} labels={labels} />
+</Base>

@@ -5,10 +5,11 @@ import '../styles/global.css';
 import '../styles/prices.css';
 import mainFont from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
 import { bank } from '../lib/data.js';
-import { formatDate } from '../lib/format.js';
+import { formatDate, formatMonth } from '../lib/format.js';
 import { LOCALES, localizeHref, unlocalizedPath } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
-import { ministry, places } from '../lib/ministry.js';
+import { month } from '../lib/inflation.js';
+import { places } from '../lib/ministry.js';
 import { buildRelease } from '../vendor/ooops/upload-maps.mjs';
 import * as m from '../paraglide/messages.js';
 
@@ -20,17 +21,21 @@ const switchPath = alternatePath ?? pagePath;
 const absoluteUrl = (targetLocale) => new URL(localizeHref(pagePath, targetLocale), Astro.site).href;
 
 const NAV_LINKS = [
-  ['prices', '/', m.nav_prices(), 'map-pin'],
+  ['prices', '/pangan/', m.nav_prices(), 'scale'],
+  ['inflation', '/inflasi/', m.nav_inflation(), 'percent'],
   ['cities', '/kota/', m.nav_cities(), 'building-2'],
-  ['compare', '/perbandingan/', m.nav_compare(), 'scale'],
   ['download', '/download/', m.nav_download(), 'download'],
   ['sources', '/sources/', m.nav_sources(), 'book-open'],
 ];
 
 const LANGUAGE_NAMES = { en: 'English', id: 'Bahasa Indonesia' };
 
+// The terms of the BPS WebAPI ask for this sentence, in these words.
+const BPS_NOTICE = 'Layanan ini menggunakan API Badan Pusat Statistik (BPS).';
+
 const CREDITS = [
   ['PIHPS, Bank Indonesia', 'https://www.bi.go.id/hargapangan'],
+  ['BPS', 'https://www.bps.go.id'],
   ['SP2KP, Kementerian Perdagangan', 'https://sp2kp.kemendag.go.id'],
   ['Wilayah ID', 'https://wilayah.risanb.com/'],
 ];
@@ -97,7 +102,7 @@ const themeLabel = (mode) => m.theme_label({ mode });
           ))}
         </nav>
         <div class="header-actions">
-          <span class="site-freshness">{m.freshness({ bank: formatDate(bank.date, locale), ministry: formatDate(ministry.date, locale) })}</span>
+          <span class="site-freshness">{m.freshness({ food: formatDate(bank.date, locale), inflation: formatMonth(month, locale) })}</span>
           <button
             class="icon-btn theme-toggle"
             type="button"
@@ -138,6 +143,7 @@ const themeLabel = (mode) => m.theme_label({ mode });
             <a href="https://github.com/risan/biaya-hidup">{m.footer_source()}</a>
           </nav>
         </div>
+        <p>{BPS_NOTICE}</p>
         <p class="footer-credits">
           {m.footer_credits_label()}{' '}
           {CREDITS.map(([name, url], index) => (

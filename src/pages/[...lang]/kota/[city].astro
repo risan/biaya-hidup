@@ -1,5 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import RegionInflation from '../../../components/RegionInflation.astro';
 import RegionPrices from '../../../components/RegionPrices.astro';
 import { bank } from '../../../lib/data.js';
 import { formatDate } from '../../../lib/format.js';
@@ -26,21 +27,23 @@ const files = [hasBank && [`/api/cities/${slug}.json`, m.survey_bank()], hasMini
 >
   <h1 class="page-title">{m.city_title({ name })}</h1>
   <p class="lede" set:html={m.city_lede({ region: anchor(`https://wilayah.risanb.com/kode/${code}/`, region.region), province })} />
+  <RegionInflation region={region} />
+  <h2>{m.food_prices_title()}</h2>
   <p class="actions">
-    <a class="btn" href={localizeHref(hasBank ? `/?kota=${code}` : `/?survei=kemendag&kota=${code}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
+    <a class="btn" href={localizeHref(hasBank ? `/pangan/?kota=${code}` : `/pangan/?survei=kemendag&kota=${code}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
     {files.map(([href, survey]) => (
       <a class="btn" href={href} data-pagepulse-click="Download data"><Fragment set:html={icon('download', { size: 15 })} />JSON {survey}</a>
     ))}
   </p>
   {hasBank && (
     <Fragment>
-      <h2>{m.survey_title_bank()}</h2>
+      <h3>{m.survey_title_bank()}</h3>
       <RegionPrices survey={bank} region={region} folder="cities" hasFoodPages />
     </Fragment>
   )}
   {hasMinistry && (
     <Fragment>
-      <h2>{m.survey_title_ministry()}</h2>
+      <h3>{m.survey_title_ministry()}</h3>
       <p class="survey-note muted small">{m.same_since_note({ start: formatDate(ministry.dates[0], locale) })} {hasBank && m.versus_bank_note()}</p>
       <RegionPrices survey={ministry} region={region} folder="kemendag" showsSameSince differenceOf={hasBank ? differenceFromBank : undefined} />
     </Fragment>
@@ -48,6 +51,10 @@ const files = [hasBank && [`/api/cities/${slug}.json`, m.survey_bank()], hasMini
 </Base>
 
 <style>
+  h3 {
+    margin: var(--s-6) 0 var(--s-3);
+  }
+
   .survey-note {
     max-width: 90ch;
     margin-bottom: var(--s-3);

@@ -11,16 +11,58 @@ const groupLabels = () => ({
 
 const loadLabels = () => ({ loading: m.loading(), failed: m.load_failed(), retry: m.retry() });
 
-export const explorerLabels = () => ({
-  ...loadLabels(),
-  groups: groupLabels(),
-  surveyLabel: m.survey_label(),
-  surveys: { bi: m.survey_bank(), kemendag: m.survey_ministry() },
+const placeLabels = () => ({
   place: m.place_label(),
   allCities: m.all_cities(),
   searchPlace: m.search_place(),
   clearPlace: m.clear_place(),
   noMatches: m.no_matches(),
+});
+
+const mapLabels = () => ({
+  noMap: m.map_unavailable(),
+  attribution: m.map_attribution(),
+  zoomIn: m.map_zoom_in(),
+  zoomOut: m.map_zoom_out(),
+});
+
+export const pickerLabels = () => ({ ...placeLabels(), place: m.picker_label(), allCities: m.picker_none() });
+
+export const inflationLabels = () => ({
+  ...loadLabels(),
+  ...placeLabels(),
+  ...mapLabels(),
+  place: m.inflation_place(),
+  allCities: m.whole_country(),
+  allGroups: m.all_groups(),
+  groupsTitle: m.groups_title(),
+  mapLabel: m.inflation_map_label(),
+  legend: m.inflation_legend(),
+  inYear: m.since_year(),
+  inMonth: m.inflation_in_month(),
+  openCity: m.open_cost({ name: '{name}' }),
+});
+
+export const calculatorLabels = () => ({
+  amount: m.calculator_amount(),
+  since: m.calculator_since(),
+  now: m.calculator_now(),
+  worth: m.calculator_worth({ amount: '{amount}', worth: '{worth}', year: '{year}' }),
+});
+
+// The two numbers of the inflation chart, in the place of the foods.
+export const inflationMeasures = () => [
+  { id: 'yearly', name: m.measure_yearly() },
+  { id: 'monthly', name: m.measure_monthly() },
+];
+
+export const explorerLabels = () => ({
+  ...loadLabels(),
+  ...placeLabels(),
+  ...mapLabels(),
+  groups: groupLabels(),
+  surveyLabel: m.survey_label(),
+  surveys: { bi: m.survey_bank(), kemendag: m.survey_ministry() },
   changeLabel: m.change_label(),
   periods: { day: m.period_day(), week: m.period_week(), month: m.period_month(), year: m.period_year() },
   since: { day: m.since_day(), week: m.since_week(), month: m.since_month(), year: m.since_year() },
@@ -30,10 +72,6 @@ export const explorerLabels = () => ({
   sameSince: m.same_since({ date: '{date}' }),
   legendChange: { day: m.legend_day(), week: m.legend_week(), month: m.legend_month(), year: m.legend_year() },
   mapLabel: m.map_label(),
-  noMap: m.map_unavailable(),
-  attribution: m.map_attribution(),
-  zoomIn: m.map_zoom_in(),
-  zoomOut: m.map_zoom_out(),
   openFood: m.open_food({ name: '{name}' }),
   openCity: m.open_city({ name: '{name}' }),
 });
@@ -48,6 +86,14 @@ export const chartLabels = (locale) => ({
   noCity: m.no_city(),
   average: m.average_line(),
   food: m.food_label(),
+});
+
+export const inflationChartLabels = (locale) => ({
+  ...chartLabels(locale),
+  chartLabel: m.inflation_chart_label(),
+  ranges: { '5y': m.range_5y(), '20y': m.range_20y(), all: m.range_all() },
+  average: m.whole_country(),
+  food: m.measure_label(),
 });
 
 // Without a unit, a price is for 1 kg.

@@ -1,56 +1,179 @@
 ---
 import Base from '../../layouts/Base.astro';
-import PriceExplorer from '../../components/PriceExplorer.vue';
+import Change from '../../components/Change.astro';
+import CityPicker from '../../components/CityPicker.vue';
+import MoneyCalculator from '../../components/MoneyCalculator.vue';
+import PriceChart from '../../components/PriceChart.vue';
 import '../../styles/grid.css';
 import { bank } from '../../lib/data.js';
-import { formatDate } from '../../lib/format.js';
-import { inMinistry, ministry, places } from '../../lib/ministry.js';
-import { anchor, localePaths, localizeHref } from '../../lib/i18n.js';
-import { cityOptions, explorerLabels, foodOptions } from '../../lib/labels.js';
+import { formatDate, formatMonth, formatPercent, formatPrice } from '../../lib/format.js';
+import { localePaths, localizeHref } from '../../lib/i18n.js';
+import { costSinceJanuary, COUNTRY, groups, inflationPlaces, latestInflation, month } from '../../lib/inflation.js';
+import { calculatorLabels, cityOptions, foodOptions, inflationChartLabels, inflationMeasures, pickerLabels } from '../../lib/labels.js';
+import { places } from '../../lib/ministry.js';
 import * as m from '../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths();
 
+const MOVERS = 5;
 const locale = Astro.currentLocale ?? 'id';
-
-const labels = {
-  ...explorerLabels(),
-  locale,
-  title: m.home_heading(),
-  foodHref: localizeHref('/harga/x/', locale).replace('x/', ''),
-  cityHref: localizeHref('/kota/x/', locale).replace('x/', ''),
-};
-const methodLink = anchor(localizeHref('/sources/', locale), m.home_note_link());
-const describe = (survey, regions) => ({
-  foods: foodOptions(locale, survey.foods),
-  codes: regions.map(({ code }) => code),
-  average: Object.fromEntries(survey.foods.map(({ id }) => [id, survey.summarize(survey.foodSeries(id).national)])),
-});
-const ministryRegions = ministry.regions.filter(inMinistry);
-const surveys = {
-  bi: {
-    ...describe(bank, bank.regions),
-    lede: m.home_lede({ date: formatDate(bank.date, locale), count: bank.reportingCount, total: bank.regions.length }),
-    file: '/api/latest.json',
-    note: m.home_note({ link: methodLink }),
-    hasDots: true,
-    hasFoodPages: true,
-  },
-  kemendag: {
-    ...describe(ministry, ministryRegions),
-    lede: m.home_lede_ministry({
-      date: formatDate(ministry.date, locale),
-      count: ministry.reportingCount,
-      total: ministryRegions.length,
-    }),
-    file: '/api/kemendag/latest.json',
-    note: m.home_note_ministry({ link: methodLink }),
-    hasDots: false,
-    hasFoodPages: false,
-  },
-};
+const country = latestInflation(COUNTRY);
+const percent = (value) => formatPercent(value, locale);
+const monthName = formatMonth(month, locale);
+const groupRows = groups
+  .map(({ id, name, nameEn }) => ({ name: locale === 'en' ? nameEn : name, value: country.groups[id] }))
+  .sort((a, b) => b.value - a.value);
+const widest = Math.max(...groupRows.map(({ value }) => Math.abs(value)));
+const foods = foodOptions(locale)
+  .map(({ id, name }) => ({ id, name, ...bank.summarize(bank.foodSeries(id).national) }))
+  .filter(({ changes }) => changes.month !== null)
+  .sort((a, b) => b.changes.month - a.changes.month);
+const movers = [
+  [m.movers_up(), foods.filter(({ changes }) => changes.month > 0).slice(0, MOVERS)],
+  [m.movers_down(), foods.filter(({ changes }) => changes.month < 0).slice(-MOVERS).reverse()],
+].filter(([, rows]) => rows.length);
 ---
 
-<Base title={m.home_title()} section="prices" isWide>
-  <PriceExplorer client:load surveys={surveys} cities={cityOptions(places)} labels={labels} />
+<Base title={m.home_title()}>
+  <script is:inline>
+    // The food map was on this page before, and old links to it have its choices in the address.
+    if (/[?&](survei|pangan|kota|periode|peta)=/.test(location.search)) {
+      location.replace(`${location.pathname}pangan/${location.search}`);
+    }
+  </script>
+  <div class="intro">
+    <div>
+      <h1 class="page-title">{m.home_heading()}</h1>
+      <p class="lede">{m.home_lede()}</p>
+    </div>
+    <CityPicker client:load cities={cityOptions(places)} labels={{ ...pickerLabels(), cityHref: localizeHref('/kota/x/', locale).replace('x/', '') }} />
+  </div>
+
+  <div class="overview">
+    <section class="card">
+      <h2>{m.inflation_title()}</h2>
+      <p class="headline"><strong>{percent(country.yearly)}</strong> {m.in_year_until({ month: monthName })}</p>
+      <p class="muted small">{m.headline_note({ month: percent(country.monthly) })}</p>
+      <h3>{m.groups_title()}</h3>
+      <ul class="bars">
+        {groupRows.map(({ name, value }) => (
+          <li><span>{name}</span><span class="bar" aria-hidden="true"><span class:list={{ 'is-less': value < 0 }} style={`width: ${(Math.abs(value) / widest) * 100}%`}></span></span><b>{percent(value)}</b></li>
+        ))}
+      </ul>
+      <p><a class="btn" href={localizeHref('/inflasi/', locale)}>{m.see_inflation()}</a></p>
+    </section>
+    <section class="card">
+      <h2>{m.food_prices_title()}</h2>
+      <p class="muted small">{m.movers_note({ date: formatDate(bank.date, locale) })}</p>
+      {movers.map(([title, rows]) => (
+        <Fragment>
+          <h3>{title}</h3>
+          <ul class="movers">
+            {rows.map(({ id, name, price, changes }) => (
+              <li><a href={localizeHref(`/harga/${id}/`, locale)}>{name}</a><b>{formatPrice(price, locale)}</b><Change value={changes.month} /></li>
+            ))}
+          </ul>
+        </Fragment>
+      ))}
+      <p><a class="btn" href={localizeHref('/pangan/', locale)}>{m.see_food()}</a></p>
+    </section>
+  </div>
+
+  <h2>{m.calculator_title()}</h2>
+  <MoneyCalculator client:visible cost={costSinceJanuary()} labels={{ ...calculatorLabels(), locale }} />
+  <p class="calculator-note muted small">{m.calculator_note({ month: monthName })}</p>
+
+  <h2 id="grafik">{m.history_inflation_title()}</h2>
+  <PriceChart client:visible isInflation foods={inflationMeasures()} food="yearly" cities={cityOptions(inflationPlaces)} folder="inflasi" labels={inflationChartLabels(locale)} />
 </Base>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: end;
+    gap: var(--s-5);
+    margin-bottom: var(--s-5);
+  }
+
+  .calculator-note {
+    margin-top: var(--s-3);
+  }
+
+  .overview {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+
+  .overview h2 {
+    margin: 0 0 var(--s-3);
+  }
+
+  .overview h3 {
+    margin: var(--s-4) 0 var(--s-2);
+    font-size: var(--fs-sm);
+  }
+
+  .headline {
+    margin: 0;
+  }
+
+  .headline strong {
+    display: block;
+    font-size: var(--fs-2xl);
+    line-height: 1.2;
+  }
+
+  .bars,
+  .movers {
+    margin: 0 0 var(--s-4);
+    padding: 0;
+    font-size: var(--fs-sm);
+    list-style: none;
+  }
+
+  .bars li {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 56px;
+    align-items: center;
+    gap: var(--s-3);
+    padding: 5px 0;
+  }
+
+  .bar > span {
+    display: block;
+    height: 10px;
+    border-radius: 0 3px 3px 0;
+    background: var(--accent);
+  }
+
+  .bar > .is-less {
+    background: var(--muted);
+  }
+
+  .bars b,
+  .movers b {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .movers li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 60px;
+    gap: var(--s-3);
+    padding: 6px 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .movers :global(.change) {
+    text-align: right;
+  }
+
+  @media (max-width: 759px) {
+    .intro,
+    .overview {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

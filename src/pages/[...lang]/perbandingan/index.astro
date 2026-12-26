@@ -13,7 +13,7 @@ const locale = Astro.currentLocale ?? 'id';
 const differences = comparison.map(({ difference }) => difference).filter((difference) => difference !== null);
 ---
 
-<Base title={m.compare_title()} description={m.compare_lede()} section="compare">
+<Base title={m.compare_title()} description={m.compare_lede()} section="prices">
   <h1 class="page-title">{m.compare_title()}</h1>
   <p class="lede">{m.compare_lede()}</p>
   {!SHOP_DATE && <p class="notice">{m.compare_empty()}</p>}
