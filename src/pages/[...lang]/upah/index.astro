@@ -2,7 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import WageExplorer from '../../../components/WageExplorer.vue';
 import '../../../styles/grid.css';
-import { formatRupiah } from '../../../lib/format.js';
+import { formatList, formatRupiah } from '../../../lib/format.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
 import { foodOptions, wageLabels } from '../../../lib/labels.js';
 import { ministry, places } from '../../../lib/ministry.js';
@@ -40,9 +40,12 @@ function citiesOf(code) {
     return [
       !hasAny && m.city_wages_none(facts),
       hasAny && texts.includes('UMP') && m.city_wages_ump(facts),
-      texts.includes('?') && m.city_wages_unknown(facts),
     ].filter(Boolean);
   };
+
+  const unknownYears = decisions
+    .filter((decision) => ofProvince.some((place) => textOf(place, decision) === '?'))
+    .map(({ year }) => String(year));
 
   return decisions.length
     ? {
@@ -54,7 +57,10 @@ function citiesOf(code) {
             href: localizeHref(`/kota/${place.slug}/`, locale),
             wages: decisions.map((decision) => textOf(place, decision)),
           })),
-        notes: decisions.flatMap(notesOf),
+        notes: [
+          ...decisions.flatMap(notesOf),
+          ...(unknownYears.length ? [m.city_wages_unknown({ year: formatList(unknownYears, locale) })] : []),
+        ],
       }
     : null;
 }

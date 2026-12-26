@@ -16,6 +16,15 @@ const bpsLink = anchor('https://www.bps.go.id/id/statistics-table/2/MSMy/inflasi
 const wageLink = anchor('https://satudata.kemnaker.go.id/data', 'Satudata Kemnaker, Kementerian Ketenagakerjaan');
 const targetLink = anchor('https://www.bi.go.id/id/publikasi/ruang-media/news-release/Pages/sp_285326.aspx', m.see_target_link());
 const provinceName = (wanted) => provinces.find(({ code }) => code === wanted).name;
+const ofMinistry = Map.groupBy(
+  decisions.flatMap(({ province, year, files }) =>
+    files.filter(({ isMinistry }) => isMinistry).map((file) => ({ province, year, ...file })),
+  ),
+  ({ url }) => url,
+);
+const ofGovernors = decisions
+  .map((decision) => ({ ...decision, files: decision.files.filter(({ isMinistry }) => !isMinistry) }))
+  .filter(({ files }) => files.length);
 const ministryPlaces = ministry.regions.filter(inMinistry).length;
 ---
 
@@ -36,8 +45,8 @@ const ministryPlaces = ministry.regions.filter(inMinistry).length;
     <p>{m.wage_method()}</p>
     <p>{m.city_wage_method()}</p>
     <ul>
-      {decisions.filter(({ isMinistry }) => !isMinistry).map(({ province, year, number, url, umpUrl }) => <li>UMK {year}: <a href={url}>{m.decision_name({ province: provinceName(province), number })}</a>{umpUrl && <Fragment>{' '}(<a href={umpUrl}>UMP {year}</a>)</Fragment>}</li>)}
-      {[...Map.groupBy(decisions.filter(({ isMinistry }) => isMinistry), ({ url }) => url)].map(([url, [first, ...others]]) => <li>UMK {first.year}: <a href={url}>{m.regulation_name({ number: first.number })}</a> ({formatList([first, ...others].map(({ province }) => provinceName(province)).sort(), locale)})</li>)}
+      {ofGovernors.map(({ province, year, files, umpUrl }) => <li>UMK {year}: <Fragment set:html={m.decision_name({ province: provinceName(province), number: formatList(files.map(({ number, url }) => anchor(url, number)), locale) })} />{umpUrl && <Fragment>{' '}(<a href={umpUrl}>UMP {year}</a>)</Fragment>}</li>)}
+      {[...ofMinistry].map(([url, [first, ...others]]) => <li>UMK {first.year}: <a href={url}>{m.regulation_name({ number: first.number })}</a> ({formatList([first, ...others].map(({ province }) => provinceName(province)).sort(), locale)})</li>)}
     </ul>
 
     <h2>{m.food_sources_title()}</h2>

@@ -2,10 +2,14 @@
   {
     "province": "11",
     "year": 2026,
-    "isMinistry": true,
-    "number": "18 Tahun 2026",
-    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
     "ump": 3932552,
+    "files": [
+      {
+        "number": "18 Tahun 2026",
+        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+        "isMinistry": true
+      }
+    ],
     "without": [
       "11.01",
       "11.02",
@@ -31,24 +35,90 @@
     ]
   },
   {
+    "province": "12",
+    "year": 2026,
+    "ump": 3228949.0,
+    "files": [
+      {
+        "number": "18 Tahun 2026",
+        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+        "isMinistry": true
+      }
+    ],
+    "without": [],
+    "unknown": [
+      "12.02",
+      "12.04",
+      "12.05",
+      "12.08",
+      "12.11",
+      "12.12",
+      "12.13",
+      "12.14",
+      "12.15",
+      "12.16",
+      "12.17",
+      "12.20",
+      "12.21",
+      "12.24",
+      "12.25",
+      "12.72",
+      "12.74",
+      "12.75",
+      "12.76",
+      "12.77",
+      "12.78"
+    ]
+  },
+  {
     "province": "14",
     "year": 2026,
-    "isMinistry": true,
-    "number": "18 Tahun 2026",
-    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
     "ump": 3780495,
+    "files": [
+      {
+        "number": "18 Tahun 2026",
+        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+        "isMinistry": true
+      }
+    ],
     "without": [
       "14.04",
       "14.10"
     ]
   },
   {
+    "province": "15",
+    "year": 2026,
+    "ump": 3471497.0,
+    "files": [
+      {
+        "number": "18 Tahun 2026",
+        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+        "isMinistry": true
+      }
+    ],
+    "without": [],
+    "unknown": [
+      "15.01",
+      "15.02",
+      "15.04",
+      "15.07",
+      "15.08",
+      "15.09",
+      "15.72"
+    ]
+  },
+  {
     "province": "16",
     "year": 2026,
-    "isMinistry": true,
-    "number": "18 Tahun 2026",
-    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
     "ump": 3942963,
+    "files": [
+      {
+        "number": "18 Tahun 2026",
+        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+        "isMinistry": true
+      }
+    ],
     "without": [
       "16.01",
       "16.02",
@@ -62,12 +132,170 @@
     ]
   },
   {
+    "province": "16",
+    "year": 2027,
+    "ump": 4210059,
+    "umpUrl": "https://jdih.sumselprov.go.id/produk-hukum/download/11468",
+    "files": [
+      {
+        "number": "739/KPTS/DISNAKERTRANS/2026",
+        "url": "https://jdih.sumselprov.go.id/produk-hukum/download/11473"
+      },
+      {
+        "number": "740/KPTS/DISNAKERTRANS/2026",
+        "url": "https://jdih.sumselprov.go.id/produk-hukum/download/11474"
+      },
+      {
+        "number": "741/KPTS/DISNAKERTRANS/2026",
+        "url": "https://jdih.sumselprov.go.id/produk-hukum/download/11475"
+      },
+      {
+        "number": "742/KPTS/DISNAKERTRANS/2026",
+        "url": "https://jdih.sumselprov.go.id/produk-hukum/download/11477"
+      },
+      {
+        "number": "743/KPTS/DISNAKERTRANS/2026",
+        "url": "https://jdih.sumselprov.go.id/produk-hukum/download/11478"
+      },
+      {
+        "number": "744/KPTS/DISNAKERTRANS/2026",
+        "url": "https://jdih.sumselprov.go.id/produk-hukum/download/11479"
+      },
+      {
+        "number": "747/KPTS/DISNAKERTRANS/2026",
+        "url": "https://jdih.sumselprov.go.id/produk-hukum/download/11480"
+      },
+      {
+        "number": "748/KPTS/DISNAKERTRANS/2026",
+        "url": "https://jdih.sumselprov.go.id/produk-hukum/download/11481"
+      },
+      {
+        "number": "749/KPTS/DISNAKERTRANS/2026",
+        "url": "https://jdih.sumselprov.go.id/produk-hukum/download/11482"
+      }
+    ],
+    "without": [],
+    "unknown": [
+      "16.01",
+      "16.09",
+      "16.10",
+      "16.11",
+      "16.13",
+      "16.71",
+      "16.72",
+      "16.73"
+    ]
+  },
+  {
+    "province": "17",
+    "year": 2026,
+    "ump": 2827250.0,
+    "files": [
+      {
+        "number": "K.647.DKKTRANS Tahun 2025",
+        "url": "https://api-minio.bengkuluprov.go.id/jdih-public/documents/2025sk0017647.pdf"
+      }
+    ],
+    "without": [
+      "17.01",
+      "17.04",
+      "17.05",
+      "17.07",
+      "17.08"
+    ]
+  },
+  {
+    "province": "18",
+    "year": 2026,
+    "ump": 3047734.0,
+    "files": [
+      {
+        "number": "G/877/V.08/HK/2025",
+        "url": "https://jdih.lampungprov.go.id/product-hukum/provinsi/11563/pdf/x"
+      },
+      {
+        "number": "G/878/V.08/HK/2025",
+        "url": "https://jdih.lampungprov.go.id/product-hukum/provinsi/11564/pdf/x"
+      },
+      {
+        "number": "G/879/V.08/HK/2025",
+        "url": "https://jdih.lampungprov.go.id/product-hukum/provinsi/11565/pdf/x"
+      },
+      {
+        "number": "G/880/V.08/HK/2025",
+        "url": "https://jdih.lampungprov.go.id/product-hukum/provinsi/11566/pdf/x"
+      },
+      {
+        "number": "G/881/V.08/HK/2025",
+        "url": "https://jdih.lampungprov.go.id/product-hukum/provinsi/11562/pdf/x"
+      }
+    ],
+    "without": [],
+    "unknown": [
+      "18.02",
+      "18.03",
+      "18.04",
+      "18.05",
+      "18.06",
+      "18.07",
+      "18.09",
+      "18.10",
+      "18.12",
+      "18.13"
+    ]
+  },
+  {
+    "province": "18",
+    "year": 2027,
+    "ump": 3285152,
+    "umpUrl": "https://jdih.lampungprov.go.id/product-hukum/provinsi/11642/pdf/x",
+    "files": [
+      {
+        "number": "G/673/V.08/HK/2026",
+        "url": "https://jdih.lampungprov.go.id/product-hukum/provinsi/11643/pdf/x"
+      },
+      {
+        "number": "G/674/V.08/HK/2026",
+        "url": "https://jdih.lampungprov.go.id/product-hukum/provinsi/11646/pdf/x"
+      },
+      {
+        "number": "G/675/V.08/HK/2026",
+        "url": "https://jdih.lampungprov.go.id/product-hukum/provinsi/11644/pdf/x"
+      },
+      {
+        "number": "G/676/V.08/HK/2026",
+        "url": "https://jdih.lampungprov.go.id/product-hukum/provinsi/11647/pdf/x"
+      },
+      {
+        "number": "G/677/V.08/HK/2026",
+        "url": "https://jdih.lampungprov.go.id/product-hukum/provinsi/11645/pdf/x"
+      }
+    ],
+    "without": [],
+    "unknown": [
+      "18.02",
+      "18.03",
+      "18.04",
+      "18.05",
+      "18.06",
+      "18.07",
+      "18.09",
+      "18.10",
+      "18.12",
+      "18.13"
+    ]
+  },
+  {
     "province": "19",
     "year": 2026,
-    "isMinistry": true,
-    "number": "18 Tahun 2026",
-    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
     "ump": 4035000,
+    "files": [
+      {
+        "number": "18 Tahun 2026",
+        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+        "isMinistry": true
+      }
+    ],
     "without": [
       "19.01",
       "19.02",
@@ -81,10 +309,14 @@
   {
     "province": "21",
     "year": 2026,
-    "isMinistry": true,
-    "number": "18 Tahun 2026",
-    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
     "ump": 3879520,
+    "files": [
+      {
+        "number": "18 Tahun 2026",
+        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+        "isMinistry": true
+      }
+    ],
     "without": [
       "21.03",
       "21.04",
@@ -94,26 +326,38 @@
   {
     "province": "32",
     "year": 2025,
-    "number": "561.7/Kep.798-Kesra/2024",
-    "url": "https://jdih.jabarprov.go.id/page/eksekusi_download/32/2024kg00320798.pdf",
     "ump": 2191232.18,
+    "files": [
+      {
+        "number": "561.7/Kep.798-Kesra/2024",
+        "url": "https://jdih.jabarprov.go.id/page/eksekusi_download/32/2024kg00320798.pdf"
+      }
+    ],
     "without": []
   },
   {
     "province": "32",
     "year": 2026,
-    "number": "561.7/Kep.862-Kesra/2025",
-    "url": "https://jdih.jabarprov.go.id/page/eksekusi_download/32/2025kg00320862.pdf",
     "ump": 2317601,
+    "files": [
+      {
+        "number": "561.7/Kep.862-Kesra/2025",
+        "url": "https://jdih.jabarprov.go.id/page/eksekusi_download/32/2025kg00320862.pdf"
+      }
+    ],
     "without": []
   },
   {
     "province": "32",
     "year": 2027,
-    "number": "561/Kep.740-Kesra/2026",
-    "url": "https://jdih.jabarprov.go.id/page/eksekusi_download/32/2026kg0320740.pdf",
     "ump": 3000000,
     "umpUrl": "https://jabarprov.go.id/berita/kdm-tetapkan-ump-jawa-barat-2027-sebesar-rp3-juta-26915",
+    "files": [
+      {
+        "number": "561/Kep.740-Kesra/2026",
+        "url": "https://jdih.jabarprov.go.id/page/eksekusi_download/32/2026kg0320740.pdf"
+      }
+    ],
     "without": [
       "32.07",
       "32.79"
@@ -122,18 +366,26 @@
   {
     "province": "33",
     "year": 2026,
-    "number": "100.3.3.1/505 Tahun 2025",
-    "url": "https://jdih.jatengprov.go.id/inventarisasi-hukum/file/kepgub_100-3-3-1-505_th_2025/sk_100.3.3.1-505_th_2025_auten.pdf",
     "ump": 2327386.07,
+    "files": [
+      {
+        "number": "100.3.3.1/505 Tahun 2025",
+        "url": "https://jdih.jatengprov.go.id/inventarisasi-hukum/file/kepgub_100-3-3-1-505_th_2025/sk_100.3.3.1-505_th_2025_auten.pdf"
+      }
+    ],
     "without": []
   },
   {
     "province": "33",
     "year": 2027,
-    "number": "100.3.3.1/452 Tahun 2026",
-    "url": "https://jdih.jatengprov.go.id/inventarisasi-hukum/file/kepgub_100-3-3-1-452_th_2026/sk_100.3.3.1-452_th_2026_auten.pdf",
     "ump": 2655454,
     "umpUrl": "https://jdih.jatengprov.go.id/inventarisasi-hukum/file/kepgub_100-3-3-1-438_th_2026/sk_100.3.3.1-438_th_2026_auten.pdf",
+    "files": [
+      {
+        "number": "100.3.3.1/452 Tahun 2026",
+        "url": "https://jdih.jatengprov.go.id/inventarisasi-hukum/file/kepgub_100-3-3-1-452_th_2026/sk_100.3.3.1-452_th_2026_auten.pdf"
+      }
+    ],
     "without": [
       "33.05",
       "33.15",
@@ -143,70 +395,169 @@
   {
     "province": "34",
     "year": 2026,
-    "number": "443 Tahun 2025",
-    "url": "https://spl.jogjaprov.go.id/jdih-etalase/media/view/produk-hukum/file_peraturan/1775522209175e3c1df59ea.pdf",
     "ump": 2417495,
+    "files": [
+      {
+        "number": "443 Tahun 2025",
+        "url": "https://spl.jogjaprov.go.id/jdih-etalase/media/view/produk-hukum/file_peraturan/1775522209175e3c1df59ea.pdf"
+      }
+    ],
     "without": []
   },
   {
     "province": "34",
     "year": 2027,
-    "number": "397 Tahun 2026",
-    "url": "https://spl.jogjaprov.go.id/jdih-etalase/media/view/produk-hukum/file_peraturan/skgub397-2026.pdf",
     "ump": 2725000,
     "umpUrl": "https://spl.jogjaprov.go.id/jdih-etalase/media/view/produk-hukum/file_peraturan/skgub392-2026.pdf",
+    "files": [
+      {
+        "number": "397 Tahun 2026",
+        "url": "https://spl.jogjaprov.go.id/jdih-etalase/media/view/produk-hukum/file_peraturan/skgub397-2026.pdf"
+      }
+    ],
     "without": []
   },
   {
     "province": "35",
     "year": 2026,
-    "number": "100.3.3.1/937/013/2025",
-    "url": "https://files.jdih.jatimprov.go.id/jdih-prod/uploads/topics/2025kg00350937.pdf",
     "ump": 2446880,
+    "files": [
+      {
+        "number": "100.3.3.1/937/013/2025",
+        "url": "https://files.jdih.jatimprov.go.id/jdih-prod/uploads/topics/2025kg00350937.pdf"
+      }
+    ],
     "without": []
   },
   {
     "province": "35",
     "year": 2027,
-    "number": "100.3.3.1/778/013/2026",
-    "url": "https://files.jdih.jatimprov.go.id/jdih-prod/uploads/topics/2026kg00350778_signed.pdf",
     "ump": 2730000,
     "umpUrl": "https://files.jdih.jatimprov.go.id/jdih-prod/uploads/topics/2026kg00350757.pdf",
+    "files": [
+      {
+        "number": "100.3.3.1/778/013/2026",
+        "url": "https://files.jdih.jatimprov.go.id/jdih-prod/uploads/topics/2026kg00350778_signed.pdf"
+      }
+    ],
     "without": []
   },
   {
     "province": "36",
     "year": 2026,
-    "number": "703 Tahun 2025",
-    "url": "https://ppid.bantenprov.go.id/storage/document/kepgub-banten-upah-minimum-kabupaten-dan-kota-tahun-2026-202512241557.pdf",
     "ump": 3100881.4,
+    "files": [
+      {
+        "number": "703 Tahun 2025",
+        "url": "https://ppid.bantenprov.go.id/storage/document/kepgub-banten-upah-minimum-kabupaten-dan-kota-tahun-2026-202512241557.pdf"
+      }
+    ],
     "without": []
   },
   {
     "province": "36",
     "year": 2027,
-    "number": "714 Tahun 2026",
-    "url": "https://ppid.bantenprov.go.id/storage/document/keputusan-gubernur-banten-nomor-714-tahun-2026-tentang-upah-minimum-kabupatenkota-di-provinsi-banten-tahun-2027-202611251856.pdf",
     "ump": 3372828.7,
     "umpUrl": "https://ppid.bantenprov.go.id/storage/document/kepgub-banten-um-provinsi-2027-202611211200.pdf",
+    "files": [
+      {
+        "number": "714 Tahun 2026",
+        "url": "https://ppid.bantenprov.go.id/storage/document/keputusan-gubernur-banten-nomor-714-tahun-2026-tentang-upah-minimum-kabupatenkota-di-provinsi-banten-tahun-2027-202611251856.pdf"
+      }
+    ],
     "without": []
+  },
+  {
+    "province": "51",
+    "year": 2026,
+    "ump": 3207459.0,
+    "files": [
+      {
+        "number": "1021/03-M/HK/2025",
+        "url": "https://cloud-ng.baliprov.go.id/disnakeresdm/2025/12/PENGUMUMAN-DAN-SK-UMK-UMSK-TAHUN-2026.pdf"
+      }
+    ],
+    "without": [
+      "51.01",
+      "51.05",
+      "51.06",
+      "51.07",
+      "51.08"
+    ]
+  },
+  {
+    "province": "53",
+    "year": 2026,
+    "ump": 2455898.0,
+    "files": [
+      {
+        "number": "535/KEP/HK/2025",
+        "url": "https://jdih.nttprov.go.id/dokumen/view-lampiran?id=4495"
+      }
+    ],
+    "without": [],
+    "unknown": [
+      "53.01",
+      "53.02",
+      "53.03",
+      "53.04",
+      "53.05",
+      "53.06",
+      "53.07",
+      "53.08",
+      "53.09",
+      "53.10",
+      "53.11",
+      "53.12",
+      "53.13",
+      "53.14",
+      "53.15",
+      "53.16",
+      "53.17",
+      "53.18",
+      "53.19",
+      "53.20",
+      "53.21"
+    ]
+  },
+  {
+    "province": "61",
+    "year": 2026,
+    "ump": 3054552.0,
+    "files": [
+      {
+        "number": "1355/NAKERTRAN/2025",
+        "url": "https://jdih.pontianak.go.id/media/peraturan/2025/2025kepgub1355.pdf"
+      }
+    ],
+    "without": [
+      "61.09"
+    ]
   },
   {
     "province": "62",
     "year": 2026,
-    "isMinistry": true,
-    "number": "18 Tahun 2026",
-    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
     "ump": 3686138,
+    "files": [
+      {
+        "number": "18 Tahun 2026",
+        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+        "isMinistry": true
+      }
+    ],
     "without": []
   },
   {
     "province": "63",
     "year": 2026,
-    "isMinistry": true,
-    "number": "18 Tahun 2026",
-    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
     "ump": 3725000,
+    "files": [
+      {
+        "number": "18 Tahun 2026",
+        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+        "isMinistry": true
+      }
+    ],
     "without": [
       "63.01",
       "63.03",
@@ -223,10 +574,14 @@
   {
     "province": "64",
     "year": 2026,
-    "isMinistry": true,
-    "number": "18 Tahun 2026",
-    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
     "ump": 3762431,
+    "files": [
+      {
+        "number": "18 Tahun 2026",
+        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+        "isMinistry": true
+      }
+    ],
     "without": [
       "64.11"
     ]
@@ -234,19 +589,27 @@
   {
     "province": "65",
     "year": 2026,
-    "isMinistry": true,
-    "number": "18 Tahun 2026",
-    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
     "ump": 3775243,
+    "files": [
+      {
+        "number": "18 Tahun 2026",
+        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+        "isMinistry": true
+      }
+    ],
     "without": []
   },
   {
     "province": "71",
     "year": 2026,
-    "isMinistry": true,
-    "number": "18 Tahun 2026",
-    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
     "ump": 4002630,
+    "files": [
+      {
+        "number": "18 Tahun 2026",
+        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+        "isMinistry": true
+      }
+    ],
     "without": [
       "71.01",
       "71.02",
@@ -265,12 +628,55 @@
     ]
   },
   {
+    "province": "72",
+    "year": 2026,
+    "ump": 3179565.0,
+    "files": [
+      {
+        "number": "500.15.14.1/486/Dis.Nakertrans-G.ST/2025",
+        "url": "https://jdih.sultengprov.go.id/produk-hukum/unduh/1175"
+      },
+      {
+        "number": "500.15.14.1/488/Dis.Nakertrans-G.ST/2025",
+        "url": "https://jdih.sultengprov.go.id/produk-hukum/unduh/1176"
+      },
+      {
+        "number": "500.15.14.1/489/Dis.Nakertrans-G.ST/2025",
+        "url": "https://jdih.sultengprov.go.id/produk-hukum/unduh/1177"
+      },
+      {
+        "number": "500.15.14.1/491/Dis.Nakertrans-G.ST/2025",
+        "url": "https://jdih.sultengprov.go.id/produk-hukum/unduh/1178"
+      },
+      {
+        "number": "18 Tahun 2026",
+        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+        "isMinistry": true
+      }
+    ],
+    "without": [],
+    "unknown": [
+      "72.01",
+      "72.03",
+      "72.04",
+      "72.07",
+      "72.08",
+      "72.09",
+      "72.10",
+      "72.11"
+    ]
+  },
+  {
     "province": "73",
     "year": 2026,
-    "isMinistry": true,
-    "number": "18 Tahun 2026",
-    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
     "ump": 3921088,
+    "files": [
+      {
+        "number": "18 Tahun 2026",
+        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+        "isMinistry": true
+      }
+    ],
     "without": [
       "73.01",
       "73.02",
@@ -296,12 +702,142 @@
     ]
   },
   {
+    "province": "73",
+    "year": 2027,
+    "ump": 4233913.25,
+    "umpUrl": "https://drive.usercontent.google.com/download?id=1t2v8l3rtj_2Lc7HTb5zVvkcDOrUAhXbQ&export=download",
+    "files": [
+      {
+        "number": "1991/XI/Tahun 2026",
+        "url": "https://admin.ppid.makassarkota.go.id/uploads/file/1797471987_307d2e5732c398e22aaa.pdf"
+      },
+      {
+        "number": "1992/XI/Tahun 2026",
+        "url": "https://drive.usercontent.google.com/download?id=1XJDvehaSOSz9uzClBRwsi3JNDTALc_pi&export=download"
+      },
+      {
+        "number": "1993/XI/Tahun 2026",
+        "url": "https://drive.usercontent.google.com/download?id=1ymhsRZ86X_jwhloUvuU5RRcknjDUuCfj&export=download"
+      }
+    ],
+    "without": [],
+    "unknown": [
+      "73.01",
+      "73.02",
+      "73.03",
+      "73.04",
+      "73.05",
+      "73.06",
+      "73.07",
+      "73.08",
+      "73.09",
+      "73.11",
+      "73.12",
+      "73.13",
+      "73.14",
+      "73.15",
+      "73.16",
+      "73.17",
+      "73.18",
+      "73.22",
+      "73.26",
+      "73.72",
+      "73.73"
+    ]
+  },
+  {
+    "province": "74",
+    "year": 2026,
+    "ump": 3306496.18,
+    "files": [
+      {
+        "number": "100.3.3.1/582 Tahun 2025",
+        "url": "https://jdih.sultraprov.go.id/common/dokumen/2025kepgub00740582.pdf"
+      },
+      {
+        "number": "100.3.3.1/583 Tahun 2025",
+        "url": "https://jdih.sultraprov.go.id/common/dokumen/2025kepgub00740583.pdf"
+      },
+      {
+        "number": "100.3.3.1/584 Tahun 2025",
+        "url": "https://jdih.sultraprov.go.id/common/dokumen/2025kepgub00740584.pdf"
+      }
+    ],
+    "without": [],
+    "unknown": [
+      "74.02",
+      "74.03",
+      "74.04",
+      "74.05",
+      "74.06",
+      "74.07",
+      "74.08",
+      "74.10",
+      "74.11",
+      "74.12",
+      "74.13",
+      "74.14",
+      "74.15",
+      "74.72"
+    ]
+  },
+  {
+    "province": "76",
+    "year": 2026,
+    "ump": 3315934.0,
+    "files": [
+      {
+        "number": "18 Tahun 2026",
+        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+        "isMinistry": true
+      }
+    ],
+    "without": [],
+    "unknown": [
+      "76.02",
+      "76.03",
+      "76.04",
+      "76.05",
+      "76.06"
+    ]
+  },
+  {
+    "province": "76",
+    "year": 2027,
+    "ump": 3502290.36,
+    "umpUrl": "https://jdih.sulbarprov.go.id/common/dokumen/SALINAN%20SK%20NOMOR%20814%20TAHUN%202026.pdf",
+    "files": [
+      {
+        "number": "820 Tahun 2026",
+        "url": "https://jdih.sulbarprov.go.id/common/dokumen/SALINAN%20SK%20NOMOR%20820%20TAHUN%202026.pdf"
+      },
+      {
+        "number": "824 Tahun 2026",
+        "url": "https://jdih.sulbarprov.go.id/common/dokumen/SALINAN%20SK%20NOMOR%20824%20TAHUN%202026.pdf"
+      },
+      {
+        "number": "829 Tahun 2026",
+        "url": "https://jdih.sulbarprov.go.id/common/dokumen/SALINAN%20SK%20NOMOR%20829%20TAHUN%202026.pdf"
+      }
+    ],
+    "without": [],
+    "unknown": [
+      "76.03",
+      "76.05",
+      "76.06"
+    ]
+  },
+  {
     "province": "82",
     "year": 2026,
-    "isMinistry": true,
-    "number": "18 Tahun 2026",
-    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
     "ump": 3510240,
+    "files": [
+      {
+        "number": "18 Tahun 2026",
+        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+        "isMinistry": true
+      }
+    ],
     "without": [
       "82.01",
       "82.02",
@@ -317,10 +853,14 @@
   {
     "province": "91",
     "year": 2026,
-    "isMinistry": true,
-    "number": "18 Tahun 2026",
-    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
     "ump": 4436283,
+    "files": [
+      {
+        "number": "18 Tahun 2026",
+        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+        "isMinistry": true
+      }
+    ],
     "without": [
       "91.03",
       "91.05",
@@ -336,10 +876,14 @@
   {
     "province": "92",
     "year": 2026,
-    "isMinistry": true,
-    "number": "18 Tahun 2026",
-    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
     "ump": 3841000,
+    "files": [
+      {
+        "number": "18 Tahun 2026",
+        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+        "isMinistry": true
+      }
+    ],
     "without": [
       "92.02",
       "92.03",
@@ -353,10 +897,14 @@
   {
     "province": "93",
     "year": 2026,
-    "isMinistry": true,
-    "number": "18 Tahun 2026",
-    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
     "ump": 4508100,
+    "files": [
+      {
+        "number": "18 Tahun 2026",
+        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+        "isMinistry": true
+      }
+    ],
     "without": [
       "93.01",
       "93.02",
@@ -367,10 +915,14 @@
   {
     "province": "94",
     "year": 2026,
-    "isMinistry": true,
-    "number": "18 Tahun 2026",
-    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
     "ump": 4285848,
+    "files": [
+      {
+        "number": "18 Tahun 2026",
+        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+        "isMinistry": true
+      }
+    ],
     "without": [
       "94.01",
       "94.02",
@@ -384,10 +936,14 @@
   {
     "province": "95",
     "year": 2026,
-    "isMinistry": true,
-    "number": "18 Tahun 2026",
-    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
     "ump": 4508714,
+    "files": [
+      {
+        "number": "18 Tahun 2026",
+        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+        "isMinistry": true
+      }
+    ],
     "without": [
       "95.01",
       "95.02",
@@ -402,10 +958,14 @@
   {
     "province": "96",
     "year": 2026,
-    "isMinistry": true,
-    "number": "18 Tahun 2026",
-    "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
     "ump": 3766000,
+    "files": [
+      {
+        "number": "18 Tahun 2026",
+        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
+        "isMinistry": true
+      }
+    ],
     "without": [
       "96.01",
       "96.02",

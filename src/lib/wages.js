@@ -56,8 +56,16 @@ export function checkDecisions(decisions, cityRows) {
 
   if (unread) {
     throw new Error(
-      `Run "node scrapers/decisions.js": cities.csv does not have the wages of decision ${unread.number}`,
+      `Run "node scrapers/decisions.js": cities.csv does not have the wages of ${unread.province} in ${unread.year}`,
     );
+  }
+
+  const unsure = decisions.find(
+    ({ files, without }) => without.length && files.length > 1 && !files.some(({ isMinistry }) => isMinistry),
+  );
+
+  if (unsure) {
+    throw new Error(`No file says that a place in ${unsure.province} has no wage of its own in ${unsure.year}`);
   }
 
   if (new Set(decisions.map(({ province, year }) => `${province} ${year}`)).size !== decisions.length) {
@@ -71,7 +79,7 @@ export const decisions = JSON.parse(readFileSync(path.join(DATA_DIR, 'wages/deci
 export const cityRows = load('wages/cities');
 checkDecisions(decisions, cityRows);
 
-const wageByCity = new Map(cityRows.map(({ year, code, wage }) => [`${year} ${code}`, Number(wage)]));
+const rowByCity = new Map(cityRows.map((row) => [`${row.year} ${row.code}`, row]));
 
 // The newest decision of a province that counts in a year, and the one about the next year. Each can be missing.
 export function decisionsOf(province, year = thisYear) {
@@ -85,7 +93,17 @@ export function decisionsOf(province, year = thisYear) {
 
 // The wage of a city or regency in the year of a decision. Null: it has none of its own, and the one of the province
 // counts, or `isUnknown`.
-export const cityWage = (code, { year }) => wageByCity.get(`${year} ${code}`) ?? null;
+export function cityWage(code, { year }) {
+  const row = rowByCity.get(`${year} ${code}`);
+
+  return row ? Number(row.wage) : null;
+}
+
+// The file with the wage of a city or regency, or the one that says that it has none: only the regulation of the ministry
+// can say that when there are more files.
+export const fileOf = (code, { year, files }) =>
+  files.find(({ number }) => number === rowByCity.get(`${year} ${code}`)?.decision) ??
+  files.find(({ isMinistry }) => isMinistry || files.length === 1);
 
 export const isUnknown = (code, { unknown = [] }) => unknown.includes(code);
 
