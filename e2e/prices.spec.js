@@ -55,7 +55,8 @@ async function useEarly(page, path, script, use) {
 test('words typed before the scripts start are searched', async ({ page }) => {
   await useEarly(page, '/', /\/_astro\/PriceExplorer[^/]*\.js$/, async () => {
     await page.locator('#place').click();
-    await page.locator('#place').press('End');
+    await page.locator('#place').press('Home');
+    await page.locator('#place').press('ArrowRight');
     await page.locator('#place').pressSequentially('nabire');
   });
   await expect(page.locator('#place')).toHaveValue('nabire');
@@ -78,6 +79,26 @@ test('choices made before the scripts start stay in the chart', async ({ page })
   await useEarly(page, '/harga/bawang-merah/', chart, () => page.locator('#chart-city').selectOption('bandung'));
   await expect(page.locator('#chart-city')).toHaveValue('bandung');
   await expect(page.locator('.chart-legend')).toContainText('Bandung');
+});
+
+test('a chart downloads each file once, and an error goes away with the next choice', async ({ page }) => {
+  const asked = [];
+
+  page.on('request', (request) => asked.push(new URL(request.url()).pathname));
+  await page.route('**/api/cities/medan.json', (route) => route.abort());
+  await useEarly(page, '/harga/bawang-merah/', /\/_astro\/PriceChart[^/]*\.js$/, () =>
+    page.locator('#chart-city').selectOption('bandung'),
+  );
+  await expect(page.locator('.chart-box canvas')).toBeVisible();
+  expect(asked.filter((path) => path.startsWith('/api/cities/')).sort()).toEqual([
+    '/api/cities/bandung.json',
+    '/api/cities/indonesia.json',
+  ]);
+  await page.locator('#chart-city').selectOption('medan');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await page.locator('#chart-city').selectOption('bandung');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(page.locator('.chart-box canvas')).toBeVisible();
 });
 
 test('a click on a dot of the map chooses that city', async ({ page }) => {

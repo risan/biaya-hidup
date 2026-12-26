@@ -27,7 +27,9 @@ const range = ref('1y');
 const box = ref(null);
 const tip = ref(null);
 const files = shallowRef({});
-const hasFailed = ref(false);
+// The names of the files that did not load, and of those on their way.
+const failed = ref([]);
+const loading = new Set();
 const rangeOptions = Object.keys(RANGES).map((value) => ({ value, label: props.labels.ranges[value] }));
 const provinces = [...Map.groupBy(props.cities, ({ province }) => province)];
 const cityName = computed(() => props.cities.find(({ slug }) => slug === city.value)?.name);
@@ -40,10 +42,10 @@ function pricesOn(days, file) {
   return days.map((day) => byDay.get(day) ?? null);
 }
 
+const names = computed(() => ['indonesia', city.value].filter(Boolean));
+const hasFailed = computed(() => names.value.some((name) => failed.value.includes(name)));
 const lines = computed(() => {
-  const names = ['indonesia', city.value].filter(Boolean);
-
-  if (names.some((name) => !files.value[name])) {
+  if (names.value.some((name) => !files.value[name])) {
     return null;
   }
 
@@ -55,39 +57,41 @@ const lines = computed(() => {
     times.findIndex((time) => time >= from),
   );
 
-  return [times.slice(first), ...names.map((name) => pricesOn(dates, files.value[name]).slice(first))];
+  return [times.slice(first), ...names.value.map((name) => pricesOn(dates, files.value[name]).slice(first))];
 });
 let chart = null;
 let Plot = null;
 let observer = null;
 let tipTimer = null;
 
-async function load() {
-  const wanted = city.value;
-  const missing = ['indonesia', wanted].filter((name) => name && !files.value[name]);
+async function loadFile(name) {
+  if (files.value[name] || loading.has(name)) {
+    return;
+  }
 
-  hasFailed.value = false;
+  loading.add(name);
+  failed.value = failed.value.filter((other) => other !== name);
 
   try {
-    const loaded = await Promise.all(
-      missing.map(async (name) => {
-        const response = await fetch(`/api/cities/${name}.json`);
+    const response = await fetch(`/api/cities/${name}.json`);
 
-        if (!response.ok) {
-          throw new Error(`${name}: ${response.status}`);
-        }
+    if (!response.ok) {
+      throw new Error(`${name}: ${response.status}`);
+    }
 
-        return [name, await response.json()];
-      }),
-    );
+    // First the file: another one can arrive during the wait.
+    const file = await response.json();
 
-    files.value = { ...files.value, ...Object.fromEntries(loaded) };
+    files.value = { ...files.value, [name]: file };
   } catch (error) {
     console.warn(error);
-    // The reader can have chosen another city in the meantime.
-    hasFailed.value = wanted === city.value;
+    failed.value = [...failed.value, name];
+  } finally {
+    loading.delete(name);
   }
 }
+
+const load = () => Promise.all(names.value.map(loadFile));
 
 // "2024", "Mar 24" or "5 Mar", by the distance between two labels.
 function dayLabel(time, step) {

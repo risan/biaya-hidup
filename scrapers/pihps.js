@@ -183,7 +183,13 @@ async function main() {
 
   let newest = '';
 
-  for (const [start, end] of splitRange(from, to)) {
+  const ranges = splitRange(from, to);
+
+  if (!ranges.length) {
+    throw new Error(`No days between ${from} and ${to}`);
+  }
+
+  for (const [start, end] of ranges) {
     let count = 0;
 
     for (const food of foods) {

@@ -12,6 +12,7 @@ import {
   ComboboxTrigger,
 } from 'reka-ui';
 import { icon } from '../lib/icons.js';
+import { typedWords } from '../lib/typed-words.js';
 
 const { cities, labels } = defineProps({
   cities: { type: Array, required: true },
@@ -49,7 +50,7 @@ onMounted(async () => {
   // The city of the address is there after the page has started. A browser can restore its name after a reload.
   await nextTick();
 
-  const words = typed.replace(labels.allCities, '').trim();
+  const words = typedWords(typed, labels.allCities);
 
   if (words && words !== selected.value) {
     open.value = true;
