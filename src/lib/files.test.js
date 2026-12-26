@@ -3,22 +3,23 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { parseCsv } from './csv.js';
-import { cities, DATA_DATE, dates, foods, foodSeries } from './data.js';
+import { bank, cities, DATA_DATE, dates, foods, foodSeries } from './data.js';
 import { foodCsv } from './downloads.js';
 import { history, latestPrices } from './latest.js';
+import { ministry } from './ministry.js';
 
 test('a typing error of the source stays in the CSV, and is not in the JSON', () => {
   const { code } = cities.find(({ slug }) => slug === 'watampone');
   const day = '2024-03-29';
 
-  assert.equal(parseCsv(foodCsv('daging-sapi-2')).find(({ date }) => date === day)[code], '660000');
-  assert.equal(history(code).foods['daging-sapi-2'][dates.indexOf(day)], null);
+  assert.equal(parseCsv(foodCsv(bank, 'daging-sapi-2')).find(({ date }) => date === day)[code], '660000');
+  assert.equal(history(bank, code).foods['daging-sapi-2'][dates.indexOf(day)], null);
 });
 
 test('a CSV has the numbers of the source, and our average beside the official one', () => {
   const { id } = foods[0];
   const source = parseCsv(readFileSync(`data/retail/${id}/${DATA_DATE.slice(0, 4)}.csv`, 'utf8')).at(-1);
-  const { average, ...row } = parseCsv(foodCsv(id)).at(-1);
+  const { average, ...row } = parseCsv(foodCsv(bank, id)).at(-1);
   const known = (values) => Object.fromEntries(Object.entries(values).filter(([, value]) => value));
 
   assert.deepEqual(known(row), known(source));
@@ -26,10 +27,19 @@ test('a CSV has the numbers of the source, and our average beside the official o
 });
 
 test('the newest average is the same number in both JSON files', () => {
-  const latest = latestPrices();
-  const { foods: averages } = history('');
+  for (const survey of [bank, ministry]) {
+    const latest = latestPrices(survey);
+    const { foods: averages } = history(survey, null);
 
-  for (const { id } of foods) {
-    assert.equal(latest.foods[id].average.price, averages[id].at(-1), id);
+    for (const { id } of survey.foods) {
+      assert.equal(latest.foods[id].average.price, averages[id].at(-1), id);
+    }
   }
+});
+
+test('only the survey of Bank Indonesia has an official average', () => {
+  const header = (survey) => foodCsv(survey, 'telur-ayam').split('\n')[0].split(',').slice(0, 4);
+
+  assert.deepEqual(header(bank), ['date', 'average', 'official', '11.05']);
+  assert.deepEqual(header(ministry), ['date', 'average', '11.01', '11.02']);
 });

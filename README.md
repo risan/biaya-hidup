@@ -2,9 +2,14 @@
 
 Food prices in Indonesia, by city and by day: [pangan.risanb.com](https://pangan.risanb.com).
 
-- **21 foods**: rice, chicken, beef, eggs, shallots, garlic, chili, cooking oil and sugar.
-- **110 cities and regencies** in all provinces. Other regions have no prices.
-- **Weekdays since 2017**, without some public holidays, retail prices in traditional markets, for 1 kg.
+The prices come from two official surveys, which are never mixed:
+
+| | Bank Indonesia (PIHPS) | Ministry of Trade (SP2KP) |
+|---|---|---|
+| Places | 110 cities and regencies | all 514 cities and regencies |
+| Foods | 21: rice, chicken, beef, eggs, shallots, garlic, chili, cooking oil, sugar | 16 of the same kinds, with Minyakita |
+| Days | Weekdays since 2017, without some public holidays | Weekdays since February 2024, without most public holidays |
+| Unit | 1 kg | 1 kg, and 1 litre for cooking oil |
 
 This is an independent project. It is not a project of the government or Bank Indonesia.
 
@@ -17,23 +22,42 @@ This is an independent project. It is not a project of the government or Bank In
 | One city, all foods, all days | `/api/cities/<city>.json`, such as [`/api/cities/bandung.json`](https://pangan.risanb.com/api/cities/bandung.json) |
 | The newest prices and changes | [`/api/latest.json`](https://pangan.risanb.com/api/latest.json) |
 
+These files have the survey of Bank Indonesia. The same files of the Ministry of Trade:
+[`/download/pangan-kemendag.zip`](https://pangan.risanb.com/download/pangan-kemendag.zip), `/csv/kemendag/<food>.csv`,
+`/api/kemendag/<city>.json` and [`/api/kemendag/latest.json`](https://pangan.risanb.com/api/kemendag/latest.json).
+
 The columns of a CSV:
 
 | Column | Meaning |
 |---|---|
 | `date` | The survey day |
 | `average` | Our average of all cities, see below |
-| `official` | The average that Bank Indonesia shows |
-| `11.71`, `12.71`, … | The price in one city, exactly as the source has it. The name is the Kemendagri region code, as in [Wilayah ID](https://github.com/risan/wilayah-id). `cities.csv` has the names. |
+| `official` | The average that Bank Indonesia shows. The files of the Ministry of Trade do not have this column |
+| `11.71`, `12.71`, … | The price in one city, exactly as the source has it. The name is the Kemendagri region code, as in [Wilayah ID](https://github.com/risan/wilayah-id). `cities.csv` has the names, and `regencies.csv` in the zip of the Ministry of Trade. |
 
 An empty cell means that the city did not report.
 
 ## Source
 
-All prices of the map, the charts and the downloads come from [PIHPS](https://www.bi.go.id/hargapangan), the food price survey of Bank Indonesia. The rights to
-the prices stay with Bank Indonesia. Name it as the source when you use them.
+- [PIHPS](https://www.bi.go.id/hargapangan), the food price survey of Bank Indonesia.
+- [SP2KP](https://sp2kp.kemendag.go.id), the price survey of the Ministry of Trade.
 
-The price data of the WFP and the World Bank for Indonesia uses the same survey, so it is not a separate check.
+The rights to the prices stay with these institutions. Name them as the source when you use the prices.
+
+The price data of the WFP and the World Bank for Indonesia uses the survey of Bank Indonesia,
+so it is not a separate check.
+
+## The Survey of the Ministry of Trade
+
+- `scrapers/sp2kp.js` asks the public price tables of SP2KP for one food in one province at a time, with a pause of a
+  second. These tables need no login. The download button of SP2KP first asks who you are; the collector does not use it.
+- `data/sp2kp/foods.csv` has the foods. `bank_food` is the similar food at Bank Indonesia, for the column "Against BI" on
+  the page of a city. Rice has none, because "medium" is not the same quality in both surveys. Cooking oil has none,
+  because its unit at Bank Indonesia is not clear.
+- Some regions send the same price for months. The map and the pages show since when a price is the same.
+- The national number of the ministry is different from our average: since 2026 it weighs the provinces by consumption.
+- The collector stops when a food or a region has another name than in `foods.csv` and `regencies.csv` (`source_name`),
+  and at a day that it did not ask for. It can ask for at most a year at once.
 
 ## Comparison With an Online Shop
 
@@ -59,8 +83,11 @@ This project does not work with Sayurbox. The rights to its prices stay with Say
 
 ## How We Calculate
 
+The same way for both surveys:
+
 - **Average:** first the cities of each province, then all provinces, as Bank Indonesia does. A province with ten cities
-  counts as much as one with two. The source still has the 34 provinces from before 2022.
+  counts as much as one with two. Bank Indonesia still has the 34 provinces from before 2022, and the Ministry of Trade
+  the 38 of today.
 - **Missing cities:** a city that did not report keeps its last price, for at most 14 days. Without this, a day with few
   reports looks like a change of the price. On the evening of 24 December 2026, only 26 of 100 cities had reported green
   bird's eye chili. The official average was 25% lower, but the price in those 26 cities fell by only 0.8%.
@@ -77,12 +104,13 @@ This project does not work with Sayurbox. The rights to its prices stay with Say
 ```bash
 npm run scrape                                          # the last 14 days
 npm run scrape -- --from 2020-01-01 --to 2020-12-31     # another range
+node scrapers/sp2kp.js                                  # the Ministry of Trade, the last 14 days
 node scrapers/sayurbox.js                               # the online shop, today
 ```
 
-GitHub Actions collects the survey twice a day and the shop once a day, and commits the changes. Cloudflare then builds the site.
+GitHub Actions collects the survey of Bank Indonesia twice a day, and the Ministry of Trade and the shop once a day. It commits the changes. Cloudflare then builds the site.
 
-The collector stops at an unknown city, a price it cannot read, or when there is no price for 14 days. For a new city, add a
+The collector of Bank Indonesia stops at an unknown city, a price it cannot read, or when there is no price for 14 days. For a new city, add a
 line to `data/cities.csv`.
 
 ## Visits
@@ -112,7 +140,9 @@ npm run test:e2e
 | Path | Contents |
 |---|---|
 | `data/retail/<food>/<year>.csv` | The prices as collected |
-| `data/{foods,cities,provinces}.csv` | The names and codes |
+| `data/sp2kp/<food>/<month>.csv` | The prices of the Ministry of Trade as collected |
+| `data/{foods,cities,provinces}.csv` | The names and codes. `regencies.csv` has all 514 cities and regencies |
+| `data/borders/` | The borders for the map, from [Wilayah ID](https://github.com/risan/wilayah-id) |
 | `data/shop/` | The products and prices of the online shop |
 | `scrapers/` | The collectors |
 | `src/lib/prices.js` | The calculations |

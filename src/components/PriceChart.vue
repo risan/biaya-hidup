@@ -11,6 +11,8 @@ const props = defineProps({
   cities: { type: Array, required: true },
   food: { type: String, required: true },
   city: { type: String, default: '' },
+  // The folder of the files under /api/. A page can have a chart for each of two surveys.
+  folder: { type: String, default: 'cities' },
   labels: { type: Object, required: true },
 });
 
@@ -22,7 +24,7 @@ const food = ref(props.food);
 const city = ref(props.city);
 // On a slow phone, a reader can choose before Vue starts, which then puts the menus back.
 const chosen = (id) => (import.meta.env.SSR ? undefined : document.querySelector(id)?.value);
-const early = { food: chosen('#chart-food'), city: chosen('#chart-city') };
+const early = { food: chosen(`#${props.folder}-food`), city: chosen(`#${props.folder}-city`) };
 const range = ref('1y');
 const box = ref(null);
 const tip = ref(null);
@@ -73,7 +75,7 @@ async function loadFile(name) {
   failed.value = failed.value.filter((other) => other !== name);
 
   try {
-    const response = await fetch(`/api/cities/${name}.json`);
+    const response = await fetch(`/api/${props.folder}/${name}.json`);
 
     if (!response.ok) {
       throw new Error(`${name}: ${response.status}`);
@@ -209,13 +211,13 @@ onUnmounted(() => {
     <div class="chart-controls">
       <label v-if="foods.length > 1">
         {{ labels.food }}
-        <select id="chart-food" v-model="food">
+        <select :id="`${folder}-food`" v-model="food">
           <option v-for="item in foods" :key="item.id" :value="item.id">{{ item.name }}</option>
         </select>
       </label>
       <label v-if="cities.length > 1">
         {{ labels.compareWith }}
-        <select id="chart-city" v-model="city">
+        <select :id="`${folder}-city`" v-model="city">
           <option value="">{{ labels.noCity }}</option>
           <optgroup v-for="[province, members] in provinces" :key="province" :label="province">
             <option v-for="item in members" :key="item.slug" :value="item.slug">{{ item.name }}</option>

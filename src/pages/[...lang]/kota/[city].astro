@@ -1,87 +1,55 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import Change from '../../../components/Change.astro';
-import PriceChart from '../../../components/PriceChart.vue';
-import Sparkline from '../../../components/Sparkline.vue';
-import { cities, DATA_DATE, foodSeries, lastDate, summarize } from '../../../lib/data.js';
-import { formatDate, formatPrice } from '../../../lib/format.js';
+import RegionPrices from '../../../components/RegionPrices.astro';
+import { bank } from '../../../lib/data.js';
+import { formatDate } from '../../../lib/format.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
 import { icon } from '../../../lib/icons.js';
-import { chartLabels, cityOptions, foodOptions } from '../../../lib/labels.js';
-import { changeOf } from '../../../lib/prices.js';
+import { differenceFromBank, inBank, inMinistry, ministry, places } from '../../../lib/ministry.js';
 import * as m from '../../../paraglide/messages.js';
 
-export const getStaticPaths = () => localePaths(cities.map(({ slug }) => ({ params: { city: slug } })));
+export const getStaticPaths = () => localePaths(places.map(({ slug }) => ({ params: { city: slug } })));
 
-// Five survey days a week for 90 days.
-const TREND_DAYS = 64;
 const locale = Astro.currentLocale ?? 'id';
-const city = cities.find(({ slug }) => slug === Astro.params.city);
-const { name, province, region, code, slug } = city;
-const date = formatDate(DATA_DATE, locale);
-const rows = foodOptions(locale)
-  .map((food) => {
-    const { raw, filled, national } = foodSeries(food.id);
-    const prices = filled.get(code);
-
-    return { food, ...summarize(prices), average: national.at(-1), trend: prices.slice(-TREND_DAYS), date: lastDate(raw.get(code)) };
-  })
-  .filter((row) => row.price !== null);
-// The chart also has the foods that the survey here stopped. A new city has none yet.
-const chartFoods = foodOptions(locale).filter(({ id }) => foodSeries(id).raw.get(code).some((price) => price !== null));
+const region = places.find(({ slug }) => slug === Astro.params.city);
+const { name, province, code, slug } = region;
+const hasBank = inBank(region);
+const hasMinistry = inMinistry(region);
+const newest = hasBank ? bank : ministry;
+const files = [hasBank && [`/api/cities/${slug}.json`, m.survey_bank()], hasMinistry && [`/api/kemendag/${slug}.json`, m.survey_ministry()]].filter(Boolean);
 ---
 
-<Base title={m.city_title({ name })} description={m.city_description({ name, province, date })} section="cities">
+<Base
+  title={m.city_title({ name })}
+  description={m.city_description({ count: newest.foods.length, name, province, date: formatDate(newest.date, locale), year: newest.dates[0].slice(0, 4) })}
+  section="cities"
+>
   <h1 class="page-title">{m.city_title({ name })}</h1>
-  <p class="lede" set:html={m.city_lede({ region: anchor(`https://wilayah.risanb.com/kode/${code}/`, region), province })} />
+  <p class="lede" set:html={m.city_lede({ region: anchor(`https://wilayah.risanb.com/kode/${code}/`, region.region), province })} />
   <p class="actions">
-    <a class="btn" href={localizeHref(`/?kota=${code}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
-    <a class="btn" href={`/api/cities/${slug}.json`} data-pagepulse-click="Download data"><Fragment set:html={icon('download', { size: 15 })} />{m.download_json()}</a>
+    <a class="btn" href={localizeHref(hasBank ? `/?kota=${code}` : `/?survei=kemendag&kota=${code}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
+    {files.map(([href, survey]) => (
+      <a class="btn" href={href} data-pagepulse-click="Download data"><Fragment set:html={icon('download', { size: 15 })} />JSON {survey}</a>
+    ))}
   </p>
-  <div class="table-scroll">
-    <table class="tbl">
-      <thead>
-        <tr>
-          <th scope="col">{m.col_food()}</th>
-          <th scope="col" class="num">{m.col_price()}</th>
-          <th scope="col" class="num">{m.col_versus()}</th>
-          <th scope="col" class="num">{m.fact_week()}</th>
-          <th scope="col" class="num">{m.fact_month()}</th>
-          <th scope="col" class="num">{m.fact_year()}</th>
-          <th scope="col">{m.col_trend()}</th>
-          <th scope="col" class="num">{m.col_date()}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr>
-            <td><a href={localizeHref(`/harga/${row.food.id}/`, locale)}>{row.food.name}</a></td>
-            <td class="num"><strong>{formatPrice(row.price, locale)}</strong></td>
-            <td class="num"><Change value={changeOf(row.price, row.average)} /></td>
-            <td class="num"><Change value={row.changes.week} /></td>
-            <td class="num"><Change value={row.changes.month} /></td>
-            <td class="num"><Change value={row.changes.year} /></td>
-            <td><Sparkline series={row.trend} label={m.trend_label()} /></td>
-            <td class="num muted">{formatDate(row.date, locale)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-
-  {!rows.length && <p class="notice">{m.no_prices()}</p>}
-
-  {chartFoods.length > 0 && (
+  {hasBank && (
     <Fragment>
-      <h2>{m.history_title()}</h2>
-      <PriceChart
-        client:load
-        foods={chartFoods}
-        food={chartFoods[0].id}
-        cities={cityOptions().filter((option) => option.slug === slug)}
-        city={slug}
-        labels={chartLabels(locale)}
-      />
+      <h2>{m.survey_title_bank()}</h2>
+      <RegionPrices survey={bank} region={region} folder="cities" hasFoodPages />
+    </Fragment>
+  )}
+  {hasMinistry && (
+    <Fragment>
+      <h2>{m.survey_title_ministry()}</h2>
+      <p class="survey-note muted small">{m.same_since_note({ start: formatDate(ministry.dates[0], locale) })} {hasBank && m.versus_bank_note()}</p>
+      <RegionPrices survey={ministry} region={region} folder="kemendag" showsSameSince differenceOf={hasBank ? differenceFromBank : undefined} />
     </Fragment>
   )}
 </Base>
+
+<style>
+  .survey-note {
+    max-width: 90ch;
+    margin-bottom: var(--s-3);
+  }
+</style>

@@ -2,44 +2,56 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { strToU8, zipSync } from 'fflate';
 import { toCsv } from './csv.js';
-import { cities, DATA_DIR, dates, foods, foodSeries } from './data.js';
+import { bank } from './data.js';
+import { ministry } from './ministry.js';
+import { DATA_DIR } from './survey.js';
 
 const csvs = new Map();
 
 // One row for each day, one column for each city, with the prices as the source has them.
-export function foodCsv(id) {
-  if (!csvs.has(id)) {
-    const { original, official, national } = foodSeries(id);
-    const known = cities.filter(({ code }) => original.get(code).some((price) => price !== null));
-    const rows = dates
-      .map((date, index) => [
+export function foodCsv(survey, id) {
+  const key = `${survey === bank ? 'bank' : 'ministry'}/${id}`;
+
+  if (!csvs.has(key)) {
+    const { original, official, national } = survey.foodSeries(id);
+    const known = survey.regions.filter(({ code }) => original.get(code).some((price) => price !== null));
+    // Only Bank Indonesia sends its average with the prices.
+    const officialOf = (values) => (survey === bank ? values : []);
+    const rows = survey.dates
+      .map((date, index) => ({ date, index, prices: known.map(({ code }) => original.get(code)[index]) }))
+      .filter(({ prices }) => prices.some((price) => price !== null))
+      .map(({ date, index, prices }) => [
         date,
         national[index] === null ? null : Math.round(national[index]),
-        official[index],
-        ...known.map(({ code }) => original.get(code)[index]),
-      ])
-      .filter((row) => row.slice(3).some((price) => price !== null));
+        ...officialOf([official[index]]),
+        ...prices,
+      ]);
 
-    csvs.set(id, toCsv(['date', 'average', 'official', ...known.map(({ code }) => code)], rows));
+    csvs.set(key, toCsv(['date', 'average', ...officialOf(['official']), ...known.map(({ code }) => code)], rows));
   }
 
-  return csvs.get(id);
+  return csvs.get(key);
 }
 
-let zip = null;
+const zips = new Map();
 
-export function buildZip() {
-  const file = (name) => readFileSync(path.join(DATA_DIR, name));
+function buildZip(name, survey, files) {
+  if (!zips.has(name)) {
+    const entries = [
+      ...survey.foods.map(({ id }) => [`${id}.csv`, strToU8(foodCsv(survey, id))]),
+      ...Object.entries(files).map(([file, source]) => [file, readFileSync(path.join(DATA_DIR, source))]),
+      ['README.md', readFileSync('README.md')],
+    ];
 
-  zip ??= zipSync(
-    {
-      ...Object.fromEntries(foods.map(({ id }) => [`pangan/${id}.csv`, strToU8(foodCsv(id))])),
-      'pangan/cities.csv': file('cities.csv'),
-      'pangan/foods.csv': file('foods.csv'),
-      'pangan/README.md': readFileSync('README.md'),
-    },
-    { level: 6 },
-  );
+    zips.set(
+      name,
+      zipSync(Object.fromEntries(entries.map(([file, content]) => [`${name}/${file}`, content])), { level: 6 }),
+    );
+  }
 
-  return zip;
+  return zips.get(name);
 }
+
+export const bankZip = () => buildZip('pangan', bank, { 'cities.csv': 'cities.csv', 'foods.csv': 'foods.csv' });
+export const ministryZip = () =>
+  buildZip('pangan-kemendag', ministry, { 'regencies.csv': 'regencies.csv', 'foods.csv': 'sp2kp/foods.csv' });

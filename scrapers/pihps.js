@@ -16,9 +16,9 @@ const TRADITIONAL_MARKETS = 1;
 // A province and a city of the end of 2021.
 const TEST_ROW = 'Dum';
 
-const isoDay = (time) => new Date(time).toISOString().slice(0, 10);
+export const isoDay = (time) => new Date(time).toISOString().slice(0, 10);
 const cityKey = (province, name) => `${province}|${name}`;
-const wait = (time) => new Promise((resolve) => setTimeout(resolve, time));
+export const wait = (time) => new Promise((resolve) => setTimeout(resolve, time));
 
 export function splitRange(from, to) {
   const ranges = [];
@@ -111,7 +111,7 @@ export function mergeDays(saved, found) {
   return days;
 }
 
-async function readDays(path) {
+export async function readDays(path) {
   const text = await readFile(path, 'utf8').catch((error) => {
     if (error.code === 'ENOENT') {
       return '';

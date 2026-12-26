@@ -1,8 +1,6 @@
-import { cities, dates, DATA_DATE, foods, foodSeries, lastDate, reportingCount, summarize } from './data.js';
-
-// The newest prices: of all cities together, and of each city.
-export const latestPrices = () => ({
-  date: DATA_DATE,
+// The newest prices of a survey: of all cities together, and of each city.
+export const latestPrices = ({ foods, regions, date, reportingCount, foodSeries, summarize, lastDate, sameSince }) => ({
+  date,
   reporting_cities: reportingCount,
   foods: Object.fromEntries(
     foods.map(({ id }) => {
@@ -13,9 +11,16 @@ export const latestPrices = () => ({
         {
           average: summarize(national),
           cities: Object.fromEntries(
-            cities
+            regions
               .filter(({ code }) => filled.get(code).at(-1) !== null)
-              .map(({ code }) => [code, { ...summarize(filled.get(code)), date: lastDate(raw.get(code)) }]),
+              .map(({ code }) => [
+                code,
+                {
+                  ...summarize(filled.get(code)),
+                  date: lastDate(raw.get(code)),
+                  same_since: sameSince(raw.get(code)),
+                },
+              ]),
           ),
         },
       ];
@@ -24,7 +29,7 @@ export const latestPrices = () => ({
 });
 
 // Every day of one city, or of the average of all cities.
-export const history = (code) => ({
+export const history = ({ foods, dates, foodSeries }, code) => ({
   dates,
   foods: Object.fromEntries(
     foods.map(({ id }) => {

@@ -14,8 +14,8 @@
   color: var(--muted);
 }
 
-/* The menu has five links here, one more than in the sister sites. */
-@media (max-width: 979px) {
+/* The menu has five links here, one more than in the sister sites, and there are two dates. */
+@media (max-width: 1239px) {
   .site-freshness {
     display: none;
   }

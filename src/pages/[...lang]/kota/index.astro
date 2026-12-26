@@ -1,24 +1,28 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import { cities } from '../../../lib/data.js';
+import { bank } from '../../../lib/data.js';
 import { localePaths, localizeHref } from '../../../lib/i18n.js';
+import { inBank, inMinistry, places } from '../../../lib/ministry.js';
 import * as m from '../../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths();
 
 const locale = Astro.currentLocale ?? 'id';
-const provinces = [...Map.groupBy(cities, ({ province }) => province)];
+const lede = m.cities_lede({ count: places.filter(inMinistry).length, bank: bank.regions.length });
+const provinces = [...Map.groupBy(places, ({ province }) => province)];
 ---
 
-<Base title={m.cities_title()} description={m.cities_lede({ count: cities.length })} section="cities">
+<Base title={m.cities_title()} description={lede} section="cities">
   <h1 class="page-title">{m.cities_title()}</h1>
-  <p class="lede">{m.cities_lede({ count: cities.length })}</p>
+  <p class="lede">{lede}</p>
   <div class="provinces">
     {provinces.map(([province, members]) => (
       <section>
         <h2>{province}</h2>
         <ul>
-          {members.map(({ slug, name }) => <li><a href={localizeHref(`/kota/${slug}/`, locale)}>{name}</a></li>)}
+          {members.map((place) => (
+            <li><a href={localizeHref(`/kota/${place.slug}/`, locale)} class:list={{ 'is-bank': inBank(place) }}>{place.name}</a></li>
+          ))}
         </ul>
       </section>
     ))}
@@ -34,7 +38,6 @@ const provinces = [...Map.groupBy(cities, ({ province }) => province)];
 
   .provinces section {
     margin-bottom: var(--s-5);
-    break-inside: avoid;
   }
 
   .provinces h2 {
@@ -51,5 +54,9 @@ const provinces = [...Map.groupBy(cities, ({ province }) => province)];
   .provinces a {
     display: block;
     padding: 5px 0;
+  }
+
+  .provinces .is-bank {
+    font-weight: var(--fw-strong);
   }
 </style>

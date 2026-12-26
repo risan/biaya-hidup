@@ -1,4 +1,5 @@
-import { dates, foods, foodSeries, load } from './data.js';
+import { dates, foods, foodSeries } from './data.js';
+import { load } from './survey.js';
 
 // Jakarta Pusat, the only city that the survey has in Jakarta.
 const JAKARTA = '31.71';

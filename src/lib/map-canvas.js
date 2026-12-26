@@ -85,7 +85,7 @@ async function loadStyle(theme, locale) {
   }
 }
 
-export async function createMap(container, { theme, labels, provinces, onHover, onPick }) {
+export async function createMap(container, { theme, labels, onHover, onPick }) {
   const map = new Map({
     container,
     style: await loadStyle(theme, labels.locale),
@@ -102,8 +102,9 @@ export async function createMap(container, { theme, labels, provinces, onHover, 
       'Map.Title': labels.mapLabel,
     },
   });
-  // `cities` and `colors` have what the reader chose; `provinces` are the borders, which never change.
-  let scene = { cities: [], colors: {}, selected: '' };
+  // `shapes` are the borders, and `colors` has the colour of each. With `hasDots` the reader points at the dots of the
+  // cities, and without it at the shapes.
+  let scene = { shapes: [], cities: [], colors: {}, hasDots: true, selected: '' };
   let hovered = '';
 
   map.touchZoomRotate.disableRotation();
@@ -112,7 +113,7 @@ export async function createMap(container, { theme, labels, provinces, onHover, 
 
   function draw() {
     const shapes = collection(
-      provinces.map((shape) => ({
+      scene.shapes.map((shape) => ({
         ...shape,
         properties: { ...shape.properties, color: scene.colors[shape.properties.code] },
       })),
@@ -125,14 +126,24 @@ export async function createMap(container, { theme, labels, provinces, onHover, 
       })),
     );
 
-    if (map.getSource('provinces')) {
-      map.getSource('provinces').setData(shapes);
+    if (map.getSource('shapes')) {
+      map.getSource('shapes').setData(shapes);
       map.getSource('cities').setData(points);
     } else {
       addLayers(shapes, points, INK[theme]);
     }
 
-    map.setFilter('selected', ['==', ['get', 'code'], scene.selected]);
+    for (const id of ['cities', 'targets']) {
+      map.setLayoutProperty(id, 'visibility', scene.hasDots ? 'visible' : 'none');
+    }
+
+    map.setPaintProperty('fill', 'fill-opacity', scene.hasDots ? 0.55 : 0.8);
+    outline('selected', scene.selected);
+  }
+
+  function outline(id, code) {
+    map.setFilter(id, ['==', ['get', 'code'], scene.hasDots ? code : '']);
+    map.setFilter(`${id}-shape`, ['==', ['get', 'code'], scene.hasDots ? '' : code]);
   }
 
   function addLayers(shapes, points, ink) {
@@ -152,14 +163,22 @@ export async function createMap(container, { theme, labels, provinces, onHover, 
       },
     });
 
-    map.addSource('provinces', { type: 'geojson', data: shapes, tolerance: 0.2, attribution: labels.attribution });
+    const shapeRing = (id, color) => ({
+      id: `${id}-shape`,
+      type: 'line',
+      source: 'shapes',
+      filter: ['==', ['get', 'code'], ''],
+      paint: { 'line-color': color, 'line-width': 2.5 },
+    });
+
+    map.addSource('shapes', { type: 'geojson', data: shapes, tolerance: 0.2, attribution: labels.attribution });
     map.addSource('cities', { type: 'geojson', data: points });
     map.addLayer(
       {
         id: 'fill',
         type: 'fill',
-        source: 'provinces',
-        paint: { 'fill-color': ['coalesce', ['get', 'color'], UNKNOWN[theme]], 'fill-opacity': 0.55 },
+        source: 'shapes',
+        paint: { 'fill-color': ['coalesce', ['get', 'color'], UNKNOWN[theme]] },
       },
       above,
     );
@@ -167,7 +186,7 @@ export async function createMap(container, { theme, labels, provinces, onHover, 
       {
         id: 'line',
         type: 'line',
-        source: 'provinces',
+        source: 'shapes',
         paint: { 'line-color': ink.line, 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.6, 10, 1.5] },
       },
       above,
@@ -190,8 +209,13 @@ export async function createMap(container, { theme, labels, provinces, onHover, 
       source: 'cities',
       paint: { 'circle-radius': radius(6), 'circle-opacity': 0 },
     });
-    map.addLayer(ring('hovered', ink.outline));
-    map.addLayer(ring('selected', ink.select));
+    for (const [id, color] of [
+      ['hovered', ink.outline],
+      ['selected', ink.select],
+    ]) {
+      map.addLayer(ring(id, color));
+      map.addLayer(shapeRing(id, color));
+    }
 
     // The letters come with the base map.
     if (map.getStyle().glyphs) {
@@ -219,7 +243,7 @@ export async function createMap(container, { theme, labels, provinces, onHover, 
       map.getCanvas().style.cursor = code ? 'pointer' : '';
 
       if (map.getLayer('hovered')) {
-        map.setFilter('hovered', ['==', ['get', 'code'], code]);
+        outline('hovered', code);
       }
     }
   }
@@ -236,26 +260,33 @@ export async function createMap(container, { theme, labels, provinces, onHover, 
     return features.toSorted((a, b) => distance(a) - distance(b))[0].properties.code;
   }
 
-  map.on('mousemove', 'targets', (event) => {
-    hover(nearest(event));
-    onHover(hovered, event.point);
+  function codeAt(point) {
+    const layer = scene.hasDots ? 'targets' : 'fill';
+    const features = map.getLayer(layer) ? map.queryRenderedFeatures(point, { layers: [layer] }) : [];
+
+    if (!features.length) {
+      return '';
+    }
+
+    return scene.hasDots ? nearest({ features, point }) : features[0].properties.code;
+  }
+
+  map.on('mousemove', ({ point }) => {
+    hover(codeAt(point));
+    onHover(hovered, point);
   });
-  map.on('mouseleave', 'targets', () => {
+  map.on('mouseout', () => {
     hover('');
     onHover('', null);
   });
-  map.on('click', (event) => {
-    const features = map.getLayer('targets') ? map.queryRenderedFeatures(event.point, { layers: ['targets'] }) : [];
-
-    onPick(features.length ? nearest({ features, point: event.point }) : '');
-  });
+  map.on('click', ({ point }) => onPick(codeAt(point)));
 
   return {
     show(next) {
       scene = next;
 
       // Before the style is there, `style.load` draws the newest scene.
-      if (map.isStyleLoaded() || map.getSource('provinces')) {
+      if (map.isStyleLoaded() || map.getSource('shapes')) {
         draw();
       }
     },

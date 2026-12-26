@@ -1,0 +1,17 @@
+id,name,name_en,group,unit,source_id,source_name,bank_food
+beras-medium,Beras medium,Medium rice,rice,kg,52,Beras Medium,
+beras-premium,Beras premium,Premium rice,rice,kg,51,Beras Premium,
+daging-ayam,Daging ayam ras,Chicken,meat,kg,27,Daging Ayam Ras,daging-ayam
+daging-sapi,Daging sapi paha belakang,"Beef, hind leg",meat,kg,19,Daging Sapi Paha Belakang,daging-sapi-1
+telur-ayam,Telur ayam ras,Chicken eggs,meat,kg,25,Telur Ayam Ras,telur-ayam
+bawang-merah,Bawang merah,Shallots,onion,kg,13,Bawang Merah,bawang-merah
+bawang-putih,Bawang putih honan,Honan garlic,onion,kg,38,Bawang Putih Honan,bawang-putih
+cabai-merah-besar,Cabai merah besar,Large red chili,chili,kg,9,Cabai Merah Besar,cabai-merah-besar
+cabai-merah-keriting,Cabai merah keriting,Curly red chili,chili,kg,2,Cabai Merah Keriting,cabai-merah-keriting
+cabai-rawit-hijau,Cabai rawit hijau,Green bird's eye chili,chili,kg,11,Cabai Rawit Hijau,cabai-rawit-hijau
+cabai-rawit-merah,Cabai rawit merah,Red bird's eye chili,chili,kg,10,Cabai Rawit Merah,cabai-rawit-merah
+minyak-curah,Minyak goreng curah,"Cooking oil, bulk",oil,lt,16,Minyak Goreng Sawit Curah,
+minyak-kemasan,Minyak goreng kemasan premium,"Cooking oil, premium brand",oil,lt,17,Minyak Goreng Sawit Kemasan Premium,
+minyakita,Minyakita,Minyakita cooking oil,oil,lt,18,Minyakita,
+gula-curah,Gula pasir curah,"Sugar, bulk",oil,kg,14,Gula Pasir Curah,gula-lokal
+gula-kemasan,Gula pasir kemasan,"Sugar, packed",oil,kg,15,Gula Pasir Kemasan,gula-premium

@@ -1,12 +1,16 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import { cities } from '../../../lib/data.js';
+import { inMinistry, ministry } from '../../../lib/ministry.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
 import * as m from '../../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths();
 
-const survey = anchor('https://www.bi.go.id/hargapangan', 'PIHPS, Bank Indonesia');
+const locale = Astro.currentLocale ?? 'id';
+const bankLink = anchor('https://www.bi.go.id/hargapangan', 'PIHPS, Bank Indonesia');
+const ministryLink = anchor('https://sp2kp.kemendag.go.id', 'SP2KP, Kementerian Perdagangan');
+const ministryPlaces = ministry.regions.filter(inMinistry).length;
 ---
 
 <Base title={m.sources_title()} description={m.sources_lede()} section="sources">
@@ -14,22 +18,26 @@ const survey = anchor('https://www.bi.go.id/hargapangan', 'PIHPS, Bank Indonesia
   <p class="lede">{m.sources_lede()}</p>
   <div class="method">
     <h2>{m.source_title()}</h2>
-    <p set:html={m.source_text({ link: survey })} />
+    <p set:html={m.source_text({ link: bankLink, count: cities.length })} />
+    <p set:html={m.source_text_ministry({ link: ministryLink, count: ministryPlaces, foods: ministry.foods.length })} />
 
     <h2>{m.method_title()}</h2>
     <p>{m.method_average()}</p>
     <p>{m.method_missing()} {m.method_example()}</p>
     <p>{m.method_mistakes()}</p>
     <p>{m.method_history()}</p>
+    <p>{m.method_ministry()}</p>
 
     <h2>{m.trust_title()}</h2>
     <p>{m.trust_change()}</p>
-    <p>{m.trust_single()} {m.trust_others()}</p>
-    <p set:html={m.trust_shop({ link: anchor(localizeHref('/perbandingan/', Astro.currentLocale), m.trust_shop_link()) })} />
+    <p>{m.trust_two({ count: cities.filter(inMinistry).length })}</p>
+    <p>{m.trust_others()}</p>
+    <p set:html={m.trust_shop({ link: anchor(localizeHref('/perbandingan/', locale), m.trust_shop_link()) })} />
 
     <h2>{m.limits_title()}</h2>
     <ul>
       <li>{m.limit_cities({ count: cities.length })}</li>
+      <li>{m.limit_repeated()}</li>
       <li>{m.limit_market()}</li>
       <li>{m.limit_oil()}</li>
       <li>{m.limit_holiday()}</li>
