@@ -282,7 +282,7 @@ test('the survey of the ministry has prices in more regions, and the address kee
   // Bank Indonesia has no prices there.
   await page.getByRole('button', { name: 'Bank Indonesia', exact: true }).click();
   await expect(page.locator('#place')).toHaveValue('Semua kota (rata-rata)');
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).not.toHaveURL(/survei=|kota=/);
 });
 
 test('a click on a regency of the map chooses it, and its tip says since when the price is the same', async ({
@@ -334,4 +334,45 @@ test('the page of a city has a table and a chart for each survey', async ({ page
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Survey of the Ministry of Trade']);
   await page.locator('#kemendag-food').scrollIntoViewIfNeeded();
   await expect(page.locator('.chart-box canvas')).toHaveCount(1);
+});
+
+test('a change of the survey keeps the food, or takes one of the same kind', async ({ page }) => {
+  await page.goto('/?pangan=minyak-curah');
+  await page.getByRole('button', { name: 'Kemendag', exact: true }).click();
+  await expect(page.locator('.map-card')).toContainText('Minyak goreng curah');
+  await foodRow(page, 'Minyakita').getByRole('button').click();
+  await page.getByRole('button', { name: 'Bank Indonesia', exact: true }).click();
+  await expect(page.locator('.map-card')).toContainText('Minyak goreng curah');
+});
+
+test('borders that do not load can be tried again', async ({ page }) => {
+  const borders = /\/_astro\/regencies[^/]*\.json$/;
+
+  await page.route(borders, (route) => route.abort());
+  await page.goto('/?survei=kemendag');
+  await expect(page.getByRole('alert')).toContainText('Data tidak dapat dimuat.');
+  await page.unroute(borders);
+
+  const answer = page.waitForResponse(borders);
+
+  await page.getByRole('button', { name: 'Coba lagi' }).click();
+  expect((await answer).ok()).toBe(true);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(page.locator('.map-message')).toHaveCount(0);
+});
+
+test('the prices of the ministry have their own dates', async ({ page, request }) => {
+  const [bank, ministry] = await Promise.all(
+    ['/api/latest.json', '/api/kemendag/latest.json'].map(async (path) => (await request.get(path)).json()),
+  );
+  const show = (date) =>
+    new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(date));
+  const { date, same_since: since } = ministry.foods['beras-medium'].cities['93.04'];
+
+  await page.goto('/kota/kab-asmat/');
+  await expect(page.locator('.site-freshness')).toHaveText(
+    `Data: Bank Indonesia ${show(bank.date)}, Kemendag ${show(ministry.date)}`,
+  );
+  await expect(page.locator('.tbl tbody tr').first().locator('td').last()).toHaveText(show(date));
+  await expect(page.locator('.tbl tbody tr').first().locator('td').nth(-2)).toHaveText(show(since));
 });

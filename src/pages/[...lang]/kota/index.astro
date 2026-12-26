@@ -2,13 +2,13 @@
 import Base from '../../../layouts/Base.astro';
 import { bank } from '../../../lib/data.js';
 import { localePaths, localizeHref } from '../../../lib/i18n.js';
-import { inBank, places } from '../../../lib/ministry.js';
+import { inBank, inMinistry, places } from '../../../lib/ministry.js';
 import * as m from '../../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths();
 
 const locale = Astro.currentLocale ?? 'id';
-const lede = m.cities_lede({ count: places.length, bank: bank.regions.length });
+const lede = m.cities_lede({ count: places.filter(inMinistry).length, bank: bank.regions.length });
 const provinces = [...Map.groupBy(places, ({ province }) => province)];
 ---
 

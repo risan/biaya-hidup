@@ -2,30 +2,52 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { checkFoods, readAnswer } from './sp2kp.js';
 
-const codes = new Set(['32.04', '32.73']);
-const region = (kode, ...prices) => ({
+const names = new Map([
+  ['32.04', 'Kab. Bandung'],
+  ['32.73', 'Kota Bandung'],
+]);
+const asked = { province: '32', from: '2026-12-21', to: '2027-01-02' };
+const region = (kode, wilayah, prices) => ({
   kode,
-  wilayah: 'Kota Bandung',
-  daftarHarga: prices.map((harga, index) => ({ date: `2026-12-2${index + 1}`, harga })),
+  wilayah,
+  daftarHarga: Object.entries(prices).map(([date, harga]) => ({ date, harga })),
 });
+const read = (kode, wilayah, prices, range = asked) => readAnswer([region(kode, wilayah, prices)], names, range);
 
-test('an answer becomes prices by day and region code', () => {
-  const days = readAnswer([region('3273', 13_938, 0, null), region('3204', 13_500, 13_600)], '32', codes);
+test('an answer becomes prices by day and region code, also over New Year', () => {
+  const days = readAnswer(
+    [
+      region('3273', 'Kota Bandung', { '2026-12-21': 13_938, '2026-12-22': 0, '2027-01-02': null }),
+      region('3204', 'Kab. Bandung', { '2026-12-21': 13_500, '2027-01-02': 13_600 }),
+    ],
+    names,
+    asked,
+  );
 
   assert.deepEqual(
     [...days],
     [
       ['2026-12-21', { 32.73: 13_938, 32.04: 13_500 }],
-      ['2026-12-22', { 32.04: 13_600 }],
+      ['2027-01-02', { 32.04: 13_600 }],
     ],
   );
 });
 
-test('an unknown region, a region of another province and a strange price stop the reading', () => {
-  assert.throws(() => readAnswer([region('3299', 1000)], '32', codes), /Unknown region 3299/);
-  assert.throws(() => readAnswer([region('3273', 1000)], '33', codes), /Unknown region 3273/);
-  assert.throws(() => readAnswer([region('3273', '13.938')], '32', codes), /Unexpected price/);
-  assert.throws(() => readAnswer([region('3273', -5)], '32', codes), /Unexpected price/);
+test('a region with another name or number stops the reading', () => {
+  const prices = { '2026-12-21': 1000 };
+
+  assert.throws(() => read('3204', 'Kota Bandung', prices), /"Kota Bandung", not "Kab. Bandung"/);
+  assert.throws(() => read('3299', 'Kota Baru', prices), /3299/);
+  assert.throws(() => read('3273', 'Kota Bandung', prices, { ...asked, province: '33' }), /in 33/);
+});
+
+test('a day that nobody asked for and a strange price stop the reading', () => {
+  for (const day of ['2026-12-20', '2027-01-03', '2026-12-32', '21/12/2026']) {
+    assert.throws(() => read('3273', 'Kota Bandung', { [day]: 1000 }), /Unexpected day/, day);
+  }
+
+  assert.throws(() => read('3273', 'Kota Bandung', { '2026-12-21': '13.938' }), /Unexpected price/);
+  assert.throws(() => read('3273', 'Kota Bandung', { '2026-12-21': -5 }), /Unexpected price/);
 });
 
 test('a food with another name or unit is an error', () => {
@@ -35,5 +57,6 @@ test('a food with another name or unit is an error', () => {
   checkFoods(foods, [row]);
   assert.throws(() => checkFoods(foods, [{ ...row, variant: 'Telur Ayam Kampung' }]), /is not "Telur Ayam Ras"/);
   assert.throws(() => checkFoods(foods, [{ ...row, satuan: 'butir' }]), /per butir/);
-  assert.throws(() => checkFoods(foods, []), /is not/);
+  assert.throws(() => checkFoods(foods, [{ ...row, variant_id: 26 }]), /is not/);
+  assert.throws(() => checkFoods(foods, []), /No prices/);
 });

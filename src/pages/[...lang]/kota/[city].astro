@@ -41,7 +41,7 @@ const files = [hasBank && [`/api/cities/${slug}.json`, m.survey_bank()], hasMini
   {hasMinistry && (
     <Fragment>
       <h2>{m.survey_title_ministry()}</h2>
-      <p class="survey-note muted small">{m.same_since_note()} {hasBank && m.versus_bank_note()}</p>
+      <p class="survey-note muted small">{m.same_since_note({ start: formatDate(ministry.dates[0], locale) })} {hasBank && m.versus_bank_note()}</p>
       <RegionPrices survey={ministry} region={region} folder="kemendag" showsSameSince differenceOf={hasBank ? differenceFromBank : undefined} />
     </Fragment>
   )}

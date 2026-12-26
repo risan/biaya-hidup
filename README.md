@@ -6,9 +6,9 @@ The prices come from two official surveys, which are never mixed:
 
 | | Bank Indonesia (PIHPS) | Ministry of Trade (SP2KP) |
 |---|---|---|
-| Places | 110 cities and regencies | almost all of the 514 cities and regencies |
+| Places | 110 cities and regencies | all 514 cities and regencies |
 | Foods | 21: rice, chicken, beef, eggs, shallots, garlic, chili, cooking oil, sugar | 16 of the same kinds, with Minyakita |
-| Days | Weekdays since 2017, without some public holidays | Weekdays since February 2024 |
+| Days | Weekdays since 2017, without some public holidays | Weekdays since February 2024, without most public holidays |
 | Unit | 1 kg | 1 kg, and 1 litre for cooking oil |
 
 This is an independent project. It is not a project of the government or Bank Indonesia.
@@ -33,7 +33,7 @@ The columns of a CSV:
 | `date` | The survey day |
 | `average` | Our average of all cities, see below |
 | `official` | The average that Bank Indonesia shows. The files of the Ministry of Trade do not have this column |
-| `11.71`, `12.71`, … | The price in one city, exactly as the source has it. The name is the Kemendagri region code, as in [Wilayah ID](https://github.com/risan/wilayah-id). `cities.csv` has the names. |
+| `11.71`, `12.71`, … | The price in one city, exactly as the source has it. The name is the Kemendagri region code, as in [Wilayah ID](https://github.com/risan/wilayah-id). `cities.csv` has the names, and `regencies.csv` in the zip of the Ministry of Trade. |
 
 An empty cell means that the city did not report.
 
@@ -56,7 +56,8 @@ so it is not a separate check.
   because its unit at Bank Indonesia is not clear.
 - Some regions send the same price for months. The map and the pages show since when a price is the same.
 - The national number of the ministry is different from our average: since 2026 it weighs the provinces by consumption.
-- The collector stops when a food has another name or unit, and at an unknown region.
+- The collector stops when a food or a region has another name than in `foods.csv` and `regencies.csv` (`source_name`),
+  and at a day that it did not ask for. It can ask for at most a year at once.
 
 ## Comparison With an Online Shop
 
@@ -85,7 +86,8 @@ This project does not work with Sayurbox. The rights to its prices stay with Say
 The same way for both surveys:
 
 - **Average:** first the cities of each province, then all provinces, as Bank Indonesia does. A province with ten cities
-  counts as much as one with two. The source still has the 34 provinces from before 2022.
+  counts as much as one with two. Bank Indonesia still has the 34 provinces from before 2022, and the Ministry of Trade
+  the 38 of today.
 - **Missing cities:** a city that did not report keeps its last price, for at most 14 days. Without this, a day with few
   reports looks like a change of the price. On the evening of 24 December 2026, only 26 of 100 cities had reported green
   bird's eye chili. The official average was 25% lower, but the price in those 26 cities fell by only 0.8%.

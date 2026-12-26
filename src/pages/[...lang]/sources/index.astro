@@ -30,7 +30,7 @@ const ministryPlaces = ministry.regions.filter(inMinistry).length;
 
     <h2>{m.trust_title()}</h2>
     <p>{m.trust_change()}</p>
-    <p>{m.trust_two()}</p>
+    <p>{m.trust_two({ count: cities.filter(inMinistry).length })}</p>
     <p>{m.trust_others()}</p>
     <p set:html={m.trust_shop({ link: anchor(localizeHref('/perbandingan/', locale), m.trust_shop_link()) })} />
 

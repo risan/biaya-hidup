@@ -107,7 +107,7 @@ const scene = computed(() => {
 
   return {
     hasDots,
-    shapes: borders.value[hasDots ? 'provinces' : 'regencies'] ?? [],
+    shapes: borders.value[shapesOf(survey.value)] ?? [],
     colors: hasDots ? provinceColors.value : Object.fromEntries(dots.value.map(({ code, color }) => [code, color])),
     cities: dots.value,
     selected: city.value,
@@ -131,16 +131,8 @@ const legend = computed(() => {
   }));
 });
 
-async function loadLatest() {
-  const name = survey.value;
-
-  hasFailed.value = false;
-
-  if (files.value[name]) {
-    return;
-  }
-
-  try {
+async function loadPrices(name) {
+  if (!files.value[name]) {
     const response = await fetch(surveys[name].file);
 
     if (!response.ok) {
@@ -150,20 +142,34 @@ async function loadLatest() {
     const file = await response.json();
 
     files.value = { ...files.value, [name]: file };
-  } catch (error) {
-    console.warn(error);
-    hasFailed.value = name === survey.value;
   }
 }
 
-async function loadShapes() {
-  const name = surveys[survey.value].hasDots ? 'provinces' : 'regencies';
-
+async function loadShapes(name) {
   if (!borders.value[name]) {
     const { loadBorders } = await import('../lib/borders.js');
     const shapes = await loadBorders(name);
 
     borders.value = { ...borders.value, [name]: shapes };
+  }
+}
+
+const shapesOf = (name) => (surveys[name].hasDots ? 'provinces' : 'regencies');
+
+async function load() {
+  const name = survey.value;
+
+  hasFailed.value = false;
+
+  try {
+    await Promise.all([loadPrices(name), loadShapes(shapesOf(name))]);
+  } catch (error) {
+    console.warn(error);
+
+    // The reader can have chosen the other survey in the meantime.
+    if (name === survey.value) {
+      hasFailed.value = true;
+    }
   }
 }
 
@@ -203,15 +209,17 @@ function saveUrl() {
 
 const show = () => map?.show(scene.value);
 
-// The two surveys have other names for the same food.
+// The two surveys have other names for the same food. Without the same one, the first of its kind is the nearest.
 function chooseSurvey(name) {
-  const { bankFood, id } = selectedFood.value;
+  const { bankFood, id, group } = selectedFood.value;
 
   survey.value = name;
 
-  const same = foods.value.find((item) => item.id === bankFood || item.bankFood === id);
-
-  food.value = (same ?? foods.value[0]).id;
+  food.value = (
+    foods.value.find((item) => item.id === bankFood || item.bankFood === id) ??
+    foods.value.find((item) => item.id === id) ??
+    foods.value.find((item) => item.group === group)
+  ).id;
   city.value = surveys[name].codes.includes(city.value) ? city.value : '';
 }
 
@@ -243,11 +251,7 @@ function syncTheme() {
 watch(scene, show);
 watch(survey, () => {
   hovered.value = null;
-  loadLatest();
-  // Without the map, nothing needs the borders.
-  if (map) {
-    loadShapes().catch(reportError);
-  }
+  load();
 });
 watch(city, () => {
   if (selectedCity.value) {
@@ -263,10 +267,10 @@ onMounted(async () => {
   window.addEventListener('popstate', restoreUrl);
   restoreUrl();
   watch(Object.values(state), saveUrl);
-  loadLatest();
+  load();
 
   try {
-    const [{ createMap }] = await Promise.all([import('../lib/map-canvas.js'), loadShapes()]);
+    const { createMap } = await import('../lib/map-canvas.js');
     const firstTheme = theme.value;
 
     map = await createMap(canvas.value, {
@@ -276,8 +280,6 @@ onMounted(async () => {
       onPick: pick,
     });
     show();
-    // The reader can choose the other survey before the map is there.
-    await loadShapes();
 
     if (theme.value !== firstTheme) {
       map.setTheme(theme.value);
@@ -357,7 +359,7 @@ onUnmounted(() => {
         <SegFilter v-model="period" :options="periodOptions" :label="labels.changeLabel" />
       </div>
       <p v-if="hasFailed" role="alert">
-        {{ labels.failed }} <button class="btn" type="button" @click="loadLatest">{{ labels.retry }}</button>
+        {{ labels.failed }} <button class="btn" type="button" @click="load">{{ labels.retry }}</button>
       </p>
       <div v-for="[group, members] in groups" :key="group">
         <h2 class="group-title">{{ labels.groups[group] }}</h2>

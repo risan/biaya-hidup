@@ -4,14 +4,15 @@ import '@fontsource/fragment-mono/400.css';
 import '../styles/global.css';
 import '../styles/prices.css';
 import mainFont from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
-import { DATA_DATE } from '../lib/data.js';
+import { bank } from '../lib/data.js';
 import { formatDate } from '../lib/format.js';
 import { LOCALES, localizeHref, unlocalizedPath } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
+import { ministry, places } from '../lib/ministry.js';
 import { buildRelease } from '../vendor/ooops/upload-maps.mjs';
 import * as m from '../paraglide/messages.js';
 
-const { title, description = m.site_description(), section, indexable = true, isWide = false, missing = false, alternatePath } = Astro.props;
+const { title, description = m.site_description({ count: places.length }), section, indexable = true, isWide = false, missing = false, alternatePath } = Astro.props;
 
 const locale = Astro.currentLocale ?? 'id';
 const pagePath = unlocalizedPath(Astro.url.pathname);
@@ -96,7 +97,7 @@ const themeLabel = (mode) => m.theme_label({ mode });
           ))}
         </nav>
         <div class="header-actions">
-          <span class="site-freshness">{m.freshness({ date: formatDate(DATA_DATE, locale) })}</span>
+          <span class="site-freshness">{m.freshness({ bank: formatDate(bank.date, locale), ministry: formatDate(ministry.date, locale) })}</span>
           <button
             class="icon-btn theme-toggle"
             type="button"

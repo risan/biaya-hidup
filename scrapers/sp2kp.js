@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';
 import { parseCsv } from '../src/lib/csv.js';
-import { isoDay, mergeDays, readDays, splitRange, toCsv, wait } from './pihps.js';
+import { isoDay, mergeDays, readDays, toCsv, wait } from './pihps.js';
 
 const API = 'https://api-sp2kp.kemendag.go.id/report/api/average-price';
 const DATA = new URL('../data/', import.meta.url).pathname;
@@ -14,19 +14,26 @@ const MAX_DAYS = 366;
 const STAPLE_FOODS = 1;
 const LEVELS = { country: 0, cities: 2 };
 
-// Returns day -> region code -> price. The answer has the region codes without the dot: 3273 is 32.73.
-export function readAnswer(rows, province, codes) {
+const isDay = (text) => /^\d{4}-\d\d-\d\d$/.test(text) && isoDay(Date.parse(text) || 0) === text;
+
+// Returns day -> region code -> price. The answer has the region codes without the dot: 3273 is 32.73. `names` has the
+// name that the source gives to each code, because a changed number would mix the prices of two regions.
+export function readAnswer(rows, names, { province, from, to }) {
   const days = new Map();
 
   for (const { kode, wilayah, daftarHarga } of rows) {
     const code = `${kode.slice(0, 2)}.${kode.slice(2)}`;
 
-    if (!codes.has(code) || !code.startsWith(province)) {
-      throw new Error(`Unknown region ${kode} ${wilayah} in ${province}`);
+    if (names.get(code) !== wilayah || !code.startsWith(province)) {
+      throw new Error(`Region ${kode} in ${province} is "${wilayah}", not "${names.get(code)}"`);
     }
 
     for (const { date, harga } of daftarHarga) {
-      if (!/^\d{4}-\d\d-\d\d$/.test(date) || (harga !== null && !(Number.isFinite(harga) && harga >= 0))) {
+      if (!isDay(date) || date < from || date > to) {
+        throw new Error(`Unexpected day ${date} for ${wilayah}`);
+      }
+
+      if (harga !== null && !(Number.isFinite(harga) && harga >= 0)) {
         throw new Error(`Unexpected price ${harga} for ${wilayah} on ${date}`);
       }
 
@@ -42,6 +49,10 @@ export function readAnswer(rows, province, codes) {
 
 // The answer with prices has no name of the food, so a changed number would mix two foods.
 export function checkFoods(foods, rows) {
+  if (!rows.length) {
+    throw new Error('No prices on these days');
+  }
+
   for (const { source_id: id, source_name: name, unit } of foods) {
     const row = rows.find((item) => item.variant_id === Number(id));
 
@@ -101,47 +112,52 @@ async function main() {
   const from = values.from ?? isoDay(Date.parse(to) - 14 * DAY);
   const foods = parseCsv(await readFile(`${DATA}sp2kp/foods.csv`, 'utf8'));
   const regencies = parseCsv(await readFile(`${DATA}regencies.csv`, 'utf8'));
-  const codes = new Set(regencies.map(({ code }) => code));
+  const names = new Map(regencies.map((row) => [row.code, row.source_name]));
   const provinces = [...new Set(regencies.map(({ code }) => code.slice(0, 2)))];
+  const range = { start_date: from, end_date: to };
   let newest = '';
 
-  for (const [start, end] of splitRange(from, to, MAX_DAYS)) {
-    const range = { start_date: start, end_date: end };
+  if (Date.parse(to) - Date.parse(from) >= MAX_DAYS * DAY) {
+    throw new Error(`Ask for at most ${MAX_DAYS} days`);
+  }
 
-    checkFoods(
-      foods,
-      await download('export-area-daily-json', {
+  checkFoods(
+    foods,
+    await download('export-area-daily-json', {
+      ...range,
+      level: LEVELS.country,
+      variant_ids: '',
+      kode_provinsi: '',
+      kode_kab_kota: '',
+      pasar_id: '',
+    }),
+  );
+
+  for (const food of foods) {
+    let found = new Map();
+
+    for (const province of provinces) {
+      const rows = await download('export-variant-daily-json', {
         ...range,
-        level: LEVELS.country,
-        variant_ids: '',
-        kode_provinsi: '',
+        level: LEVELS.cities,
+        variant_id: food.source_id,
+        kode_provinsi: province,
         kode_kab_kota: '',
-        pasar_id: '',
-      }),
-    );
+      });
 
-    for (const food of foods) {
-      let found = new Map();
-
-      for (const province of provinces) {
-        const fields = { ...range, level: LEVELS.cities, variant_id: food.source_id, kode_kab_kota: '' };
-        const rows = await download('export-variant-daily-json', { ...fields, kode_provinsi: province });
-
-        found = mergeDays(found, readAnswer(rows, province, codes));
-      }
-
-      await save(food.id, found);
-      newest = [newest, ...found.keys()].sort().at(-1);
-      console.log(`${start} to ${end}, ${food.id}: ${found.size} days`);
+      found = mergeDays(found, readAnswer(rows, names, { province, from, to }));
     }
+
+    await save(food.id, found);
+    newest = [newest, ...found.keys()].sort().at(-1);
+    console.log(`${food.id}: ${found.size} days`);
   }
 
-  // The longest holiday is shorter, so the source has changed or stopped.
-  if (!values.from && !newest) {
-    throw new Error(`No prices since ${from}`);
+  if (!newest) {
+    throw new Error(`No city has a price from ${from} to ${to}`);
   }
 
-  console.log(`Newest prices: ${newest || 'none'}`);
+  console.log(`Newest prices: ${newest}`);
 }
 
 if (import.meta.main) {

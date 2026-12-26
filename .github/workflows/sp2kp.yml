@@ -29,7 +29,9 @@ jobs:
 
       # The collector has no dependencies.
       - run: node --test scrapers/sp2kp.test.js
+      # Shorter than the limit of the job, which would also cancel the commit.
       - run: node scrapers/sp2kp.js
+        timeout-minutes: 80
 
       - name: Commit data
         # Also when a later food failed: each food is saved as a whole.
