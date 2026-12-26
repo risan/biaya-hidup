@@ -79,6 +79,9 @@ export const INFLATION_FILES = [
 export const inflationCsv = (id) =>
   dataFile(`inflation/${INFLATION_FILES.find((file) => file.id === id).source}.csv`).toString();
 
+// One row for each year and one column for each province, exactly as the ministry has the numbers.
+export const wageCsv = () => dataFile('wages/provinces.csv').toString();
+
 export const inflationZip = () =>
   buildZip('inflasi', () => ({
     ...Object.fromEntries(INFLATION_FILES.map(({ id }) => [`${id}.csv`, inflationCsv(id)])),

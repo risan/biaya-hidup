@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { parseCsv } from './csv.js';
 import { bank, cities, DATA_DATE, dates, foods, foodSeries } from './data.js';
-import { foodCsv } from './downloads.js';
+import { foodCsv, wageCsv } from './downloads.js';
 import { history, latestPrices } from './latest.js';
 import { ministry } from './ministry.js';
 
@@ -35,6 +35,16 @@ test('the newest average is the same number in both JSON files', () => {
       assert.equal(latest.foods[id].average.price, averages[id].at(-1), id);
     }
   }
+});
+
+test('the wages have a column for each province and a row for each year', () => {
+  const rows = parseCsv(wageCsv());
+
+  assert.equal(Object.keys(rows[0]).length, 39);
+  assert.deepEqual(
+    rows.map(({ year }) => Number(year)),
+    rows.map((_, index) => 2016 + index),
+  );
 });
 
 test('only the survey of Bank Indonesia has an official average', () => {

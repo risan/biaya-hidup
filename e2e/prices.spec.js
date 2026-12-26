@@ -240,6 +240,7 @@ test('no page is wider than a small phone', async ({ page }) => {
     '/',
     '/pangan/',
     '/inflasi/',
+    '/upah/?provinsi=35',
     '/harga/minyak-kemasan-1/',
     '/kota/',
     '/kota/kab-polewali-mandar/',
@@ -257,7 +258,7 @@ test('the menu fits next to the other controls at every width', async ({ page })
   for (const path of ['/kota/', '/en/kota/']) {
     await page.goto(path);
 
-    for (const width of [720, 800, 900, 912, 980, 1000]) {
+    for (const width of [720, 800, 900, 860, 912, 980, 1000, 1349, 1350]) {
       await page.setViewportSize({ width, height: 800 });
       expect(await overflow(page), `${path} ${width}`).toBe(0);
     }

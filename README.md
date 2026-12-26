@@ -1,11 +1,14 @@
 # Biaya Hidup
 
 The cost of living in Indonesia, by city: [biayahidup.risanb.com](https://biayahidup.risanb.com). It has inflation by
-month and food prices by day.
+month, minimum wages by year, and food prices by day.
 
 Inflation comes from Statistics Indonesia (BPS), for 150 cities and regencies and all 38 provinces: by month since 1979,
 in a year for each December since 1979 and each month since 2024, and in a year for 11 groups of goods and services
 since 2024.
+
+The minimum wage of each province (UMP) comes from the Ministry of Manpower, by year since 2016. Cities and regencies can
+have a higher one of their own (UMK), which is not here yet.
 
 The food prices come from two official surveys, which are never mixed:
 
@@ -55,11 +58,16 @@ Inflation is in percent, with one row for each month: 3.01 is 3.01%.
 Column `00` is Indonesia, and other columns with two digits are provinces. BPS has one number for all of Jakarta, in
 column `31` and in `/api/inflasi/jakarta.json`. `places.csv` in the zip has the names. An empty cell means that BPS did not measure that place then.
 
+The minimum wages are in rupiah per month, with one row for each year and one column for each province:
+[`/csv/upah/provinsi.csv`](https://biayahidup.risanb.com/csv/upah/provinsi.csv), and with names in
+[`/api/upah/provinsi.json`](https://biayahidup.risanb.com/api/upah/provinsi.json).
+
 ## Source
 
 - [BPS](https://www.bps.go.id), Statistics Indonesia, for inflation. Its [terms](https://www.bps.go.id/id/term-of-use)
   allow reuse when you name BPS and link to the original table.
 
+- [Satudata Kemnaker](https://satudata.kemnaker.go.id), the data site of the Ministry of Manpower, for the minimum wages.
 - [PIHPS](https://www.bi.go.id/hargapangan), the food price survey of Bank Indonesia.
 - [SP2KP](https://sp2kp.kemendag.go.id), the price survey of the Ministry of Trade.
 
@@ -86,6 +94,16 @@ so it is not a separate check.
   can jump: Bandung goes from 0.63% in December 2023 to 1.90% in January 2024.
 - Some old numbers do not fit each other: the months of 2010 give 6.55% for Indonesia, and the official year is 6.96%.
   The files keep the numbers of BPS.
+
+## The Minimum Wages
+
+- `scrapers/kemnaker.js` reads every Excel file with the UMP on the data site of the Ministry of Manpower, and writes
+  `data/wages/provinces.csv` again. The four provinces of 2022 start in 2024. The ministry has no UMP for Central Java,
+  Yogyakarta and East Java in 2016.
+- Each file also has the average of all provinces. The collector saves nothing when that is not the average of the
+  numbers it read, or when a province has no wage in the newest year.
+- From February, it fails while the ministry has no wages of that year yet.
+- What a wage buys is the UMP divided by the average price today in the province, from the survey of the Ministry of Trade.
 
 ## The Survey of the Ministry of Trade
 
@@ -148,9 +166,10 @@ node scrapers/sp2kp.js                                  # the Ministry of Trade,
 node scrapers/sayurbox.js                               # the online shop, today
 node scrapers/bps.js                                    # inflation, this year and the last one
 node scrapers/bps.js --from 1979                        # inflation, everything
+node scrapers/kemnaker.js                               # minimum wages, everything
 ```
 
-GitHub Actions collects the survey of Bank Indonesia twice a day, the Ministry of Trade and the shop once a day, and inflation on the first ten days of each month. It commits the changes. Cloudflare then builds the site.
+GitHub Actions collects the survey of Bank Indonesia twice a day, the Ministry of Trade and the shop once a day, inflation on the first ten days of each month, and minimum wages daily in January and monthly after that. It commits the changes. Cloudflare then builds the site.
 
 The collector of Bank Indonesia stops at an unknown city, a price it cannot read, or when there is no price for 14 days. For a new city, add a
 line to `data/cities.csv`.

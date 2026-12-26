@@ -11,6 +11,7 @@ const locale = Astro.currentLocale ?? 'id';
 const bankLink = anchor('https://www.bi.go.id/hargapangan', 'PIHPS, Bank Indonesia');
 const ministryLink = anchor('https://sp2kp.kemendag.go.id', 'SP2KP, Kementerian Perdagangan');
 const bpsLink = anchor('https://www.bps.go.id/id/statistics-table/2/MSMy/inflasi--umum-.html', 'BPS, Badan Pusat Statistik');
+const wageLink = anchor('https://satudata.kemnaker.go.id/data', 'Satudata Kemnaker, Kementerian Ketenagakerjaan');
 const targetLink = anchor('https://www.bi.go.id/id/publikasi/ruang-media/news-release/Pages/sp_285326.aspx', m.see_target_link());
 const ministryPlaces = ministry.regions.filter(inMinistry).length;
 ---
@@ -25,6 +26,11 @@ const ministryPlaces = ministry.regions.filter(inMinistry).length;
     <p>{m.inflation_base()}</p>
     <p>{m.inflation_limit()}</p>
     <p set:html={m.see_target({ link: targetLink })} />
+
+    <h2 id="upah">{m.wage_title()}</h2>
+    <p set:html={m.wage_source({ link: wageLink })} />
+    <p>{m.wage_meaning()}</p>
+    <p>{m.wage_method()}</p>
 
     <h2>{m.food_sources_title()}</h2>
     <h3>{m.source_title()}</h3>

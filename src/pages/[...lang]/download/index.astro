@@ -1,7 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import { bank } from '../../../lib/data.js';
-import { bankZip, foodCsv, inflationCsv, INFLATION_FILES, inflationZip, ministryZip } from '../../../lib/downloads.js';
+import { bankZip, foodCsv, inflationCsv, INFLATION_FILES, inflationZip, ministryZip, wageCsv } from '../../../lib/downloads.js';
 import { formatBytes, formatNumber } from '../../../lib/format.js';
 import { localePaths } from '../../../lib/i18n.js';
 import { months } from '../../../lib/inflation.js';
@@ -32,14 +32,18 @@ const inflationFiles = [
     return { name: `${id}.csv`, href: `/csv/inflasi/${id}.csv`, contents: INFLATION_NAMES[id] ?? (locale === 'en' ? nameEn : name), rows: rowsOf(csv), bytes: csv.length };
   }),
 ];
+const wages = wageCsv();
+const wageFiles = [{ name: 'provinsi.csv', href: '/csv/upah/provinsi.csv', contents: m.csv_wage(), rows: rowsOf(wages), bytes: wages.length }];
 const groups = [
   { title: m.inflation_title(), files: inflationFiles },
+  { title: m.wage_title(), files: wageFiles },
   { title: `${m.food_prices_title()}: ${m.survey_title_bank()}`, files: filesOf(bank, 'pangan.zip', bankZip().length, '/csv/') },
   { title: `${m.food_prices_title()}: ${m.survey_title_ministry()}`, files: filesOf(ministry, 'pangan-kemendag.zip', ministryZip().length, '/csv/kemendag/') },
 ];
 const JSON_FILES = [
   ['/api/inflasi/latest.json', m.json_latest_inflation()],
   ['/api/inflasi/bandung.json', m.json_city_inflation()],
+  ['/api/upah/provinsi.json', m.json_wage()],
   ['/api/latest.json', m.json_latest()],
   ['/api/cities/bandung.json', m.json_city()],
   ['/api/kemendag/latest.json', m.json_latest_ministry()],
