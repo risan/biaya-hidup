@@ -15,11 +15,19 @@ const HIGHEST = 20_000_000;
 const ROW =
   /\b(Kabupaten|Kab\.|Kota)\s+([a-z][a-z\s.-]*?)\s*(?:Rp\.?\s*)?(\d{1,2}\.\d{3}\.\d{3})(?:[.,](\d{2}))?(?!\d|[.,]\d)/gi;
 
-const lettersOf = (text) => text.toLowerCase().replace(/[^a-z]/g, '');
+// A row of the regulation, with or without a wage, and what can follow it: the next row, an amount, words of the cell for
+// places without a wage, the signature, or the address at the end of a page.
+const NAMED = /\d\s+((?:Kabupaten|Kota)\s+[a-z][a-z\s.-]*?)(?=\s+(?:\d|Rp|Tidak|sehingga|UMP|MENTERI)|\s*jdih)/gi;
+
+const lettersOf = (text) =>
+  text
+    .toLowerCase()
+    .replace('kep. ', 'kepulauan ')
+    .replace(/[^a-z]/g, '');
 const withoutSpaces = (text) => text.toLowerCase().replace(/\s/g, '');
 
 // Returns code -> wage. `regencies` has all of the province, and `ump` is the wage of the province in that year.
-export function readDecision(text, { year, number, ump, without, isMinistry }, regencies) {
+export function readDecision(text, { year, number, ump, without, unknown = [], isMinistry }, regencies) {
   // The text can also name older decisions, so only the heading counts: "NOMOR 703 TAHUN 2025 TENTANG UPAH MINIMUM ...
   // TAHUN 2026 GUBERNUR BANTEN, Menimbang".
   const [, ourNumber, title] = withoutSpaces(text).match(/nomor:?(.*?)tentang(.*?)menimbang/) ?? [];
@@ -36,7 +44,12 @@ export function readDecision(text, { year, number, ump, without, isMinistry }, r
   const codes = new Map(regencies.map(({ code, region }) => [lettersOf(region), code]));
   const wages = new Map();
 
-  for (const { index, 1: kind, 2: name, 3: rupiah, 4: cents = '0' } of text.matchAll(ROW)) {
+  for (const { index, 0: row, 1: kind, 2: name, 3: rupiah, 4: cents = '0' } of text.matchAll(ROW)) {
+    // In the regulation, a wage has a second, rounded amount. An amount alone is the UMP, from a cell for many places.
+    if (isMinistry && !/^\s*Rp/.test(text.slice(index + row.length))) {
+      continue;
+    }
+
     const code = codes.get(lettersOf(`${/^kota$/i.test(kind) ? 'kota' : 'kabupaten'}${name}`));
 
     // The table of Banten has the wages of two years. Only the first amount of a row is read.
@@ -58,10 +71,16 @@ export function readDecision(text, { year, number, ump, without, isMinistry }, r
     }
   }
 
-  const wrong = regencies.filter(({ code }) => wages.has(code) === without.includes(code));
+  const named = new Set([...text.matchAll(NAMED)].map(([, name]) => codes.get(lettersOf(name))));
+  const isWrong = ({ code }) =>
+    wages.has(code) === [...without, ...unknown].includes(code) ||
+    (isMinistry && named.has(code) === unknown.includes(code));
+  const wrong = regencies.filter(isWrong);
 
   if (wrong.length) {
-    throw new Error(`In the table or not, against "without": ${wrong.map(({ name }) => name).join(', ')}`);
+    throw new Error(
+      `In the table or not, against "without" and "unknown": ${wrong.map(({ name }) => name).join(', ')}`,
+    );
   }
 
   for (const [code, wage] of wages) {

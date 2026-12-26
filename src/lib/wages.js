@@ -84,8 +84,10 @@ export function decisionsOf(province, year = thisYear) {
 }
 
 // The wage of a city or regency in the year of a decision. Null: it has none of its own, and the one of the province
-// counts.
+// counts, or `isUnknown`.
 export const cityWage = (code, { year }) => wageByCity.get(`${year} ${code}`) ?? null;
+
+export const isUnknown = (code, { unknown = [] }) => unknown.includes(code);
 
 export const cityWageChange = (code, decision) =>
   changeOf(cityWage(code, decision), cityWage(code, { year: decision.year - 1 }));

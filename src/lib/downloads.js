@@ -6,7 +6,7 @@ import { bank, provinces, regencies } from './data.js';
 import { COUNTRY, groups, inflationPlaces } from './inflation.js';
 import { ministry } from './ministry.js';
 import { DATA_DIR } from './survey.js';
-import { cityRows, decisions } from './wages.js';
+import { cityWage, decisions, isUnknown } from './wages.js';
 
 const csvs = new Map();
 
@@ -83,19 +83,26 @@ export const inflationCsv = (id) =>
 // One row for each year and one column for each province, exactly as the ministry has the numbers.
 export const wageCsv = () => dataFile('wages/provinces.csv').toString();
 
-// One row for each year and place, with the decision that has the number.
+// One row for each year and place, with the decision that has the number. No wage: the place has none of its own. A place
+// that the decision does not name has no row.
 export function cityWageCsv() {
-  const places = new Map(regencies.map((regency) => [regency.code, regency]));
+  const rows = decisions.flatMap((decision) =>
+    regencies
+      .filter(({ code, provinceCode }) => provinceCode === decision.province && !isUnknown(code, decision))
+      .map(({ code, region, province }) => [
+        decision.year,
+        code,
+        region,
+        province,
+        cityWage(code, decision),
+        decision.number,
+        decision.url,
+      ]),
+  );
 
   return toCsv(
     ['year', 'code', 'name', 'province', 'wage', 'decision', 'url'],
-    cityRows.map(({ year, code, wage, decision }) => {
-      const { region, province, provinceCode } = places.get(code);
-      // Two governors can use the same number.
-      const { url } = decisions.find((item) => item.number === decision && item.province === provinceCode);
-
-      return [year, code, region, province, wage, decision, url];
-    }),
+    rows.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1])),
   );
 }
 

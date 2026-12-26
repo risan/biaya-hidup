@@ -58,7 +58,7 @@ test('each city wage has the decision that it comes from', () => {
   const rows = parseCsv(cityWageCsv());
 
   assert.ok(
-    rows.every(({ name, province, wage, decision, url }) => name && province && Number(wage) && decision && url),
+    rows.every(({ name, province, wage, decision, url }) => name && province && wage !== '0' && decision && url),
   );
   assert.deepEqual(
     rows
@@ -66,4 +66,9 @@ test('each city wage has the decision that it comes from', () => {
       .map(({ name, wage, decision }) => [name, wage, decision]),
     [['Kota Surabaya', '5288796', '100.3.3.1/937/013/2025']],
   );
+
+  const wageIn2026 = (wanted) => rows.find(({ year, code }) => year === '2026' && code === wanted)?.wage;
+
+  // Ogan Ilir and Takalar have no wage of their own, and nobody says whether Hulu Sungai Utara has one.
+  assert.deepEqual(['16.10', '73.05', '63.08'].map(wageIn2026), ['', '', undefined]);
 });

@@ -9,7 +9,7 @@ import '../styles/explorer.css';
 
 const { provinces, labels } = defineProps({
   // From the highest wage to the lowest: { code, name, wage, change, history, buys: [{ name, amount }], cities }, where
-  // cities is null, or { years, places: [{ name, href, wages }], notes }, with a wage for each year.
+  // cities is null, or { years, places: [{ name, href, wages }], notes }, with a text for each year.
   provinces: { type: Array, required: true },
   labels: { type: Object, required: true },
 });
@@ -156,7 +156,7 @@ onMounted(load);
                       <a :href="city.href">{{ city.name }}</a>
                     </th>
                     <td v-for="(wage, index) in city.wages" :key="index">
-                      {{ wage === null ? 'UMP' : formatRupiah(wage, locale) }}
+                      {{ wage }}
                     </td>
                   </tr>
                 </tbody>

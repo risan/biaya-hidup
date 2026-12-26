@@ -4,7 +4,7 @@ import { formatChange, formatList, formatRupiah } from '../lib/format.js';
 import { anchor, localizeHref } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
 import { decisionName } from '../lib/labels.js';
-import { cityWage, cityWageChange, decisionsOf, provinceWageIn } from '../lib/wages.js';
+import { cityWage, cityWageChange, decisionsOf, isUnknown, provinceWageIn } from '../lib/wages.js';
 import * as m from '../paraglide/messages.js';
 
 const { region } = Astro.props;
@@ -14,22 +14,36 @@ const percent = (change, year) => (change === null ? '' : ` (${formatChange(chan
 
 const factsOf = ({ year }) => ({ region: region.region, year });
 const wageOfCity = (decision) => cityWage(region.code, decision);
-const sentences = [
-  current && [current, wageOfCity(current) === null ? m.city_wage_none(factsOf(current)) : m.city_wage(factsOf(current))],
-  next && [next, wageOfCity(next) === null ? m.city_wage_next_none(factsOf(next)) : m.city_wage_next(factsOf(next))],
-]
-  .filter(Boolean)
-  .map(([decision, text]) => ({
-    text,
-    // The wage of the province this year is in the next sentence.
-    wage: decision === current ? wageOfCity(decision) : (wageOfCity(decision) ?? decision.ump),
-    change: percent(cityWageChange(region.code, decision), decision.year),
-  }));
+const province = provinceWageIn(region.provinceCode);
+
+function sentenceOf(decision) {
+  const wage = wageOfCity(decision);
+  const facts = factsOf(decision);
+  const isNext = decision === next;
+
+  if (wage !== null) {
+    return {
+      text: isNext ? m.city_wage_next(facts) : m.city_wage(facts),
+      wage,
+      change: percent(cityWageChange(region.code, decision), decision.year),
+    };
+  }
+
+  if (isUnknown(region.code, decision)) {
+    return { text: m.city_wage_unknown(facts) };
+  }
+
+  // The next line has the wage of the province, when it is about the same year.
+  return isNext || decision.year !== province.year
+    ? { text: isNext ? m.city_wage_next_none(facts) : m.city_wage_none_then(facts), wage: decision.ump, change: '' }
+    : { text: m.city_wage_none(facts) };
+}
+
+const sentences = [current, next].filter(Boolean).map(sentenceOf);
 const links = [current, next].filter(Boolean).flatMap((decision) => [
   anchor(decision.url, decisionName(decision, region.province)),
   ...(decision.umpUrl ? [anchor(decision.umpUrl, `UMP ${decision.year}`)] : []),
 ]);
-const province = provinceWageIn(region.provinceCode);
 // The cities of Jakarta may not have a minimum wage of their own.
 const JAKARTA = '31';
 ---

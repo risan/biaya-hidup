@@ -81,8 +81,9 @@ test('the regulation of the ministry is read from the part about the province', 
   const annex = `NOMOR 18 TAHUN 2026 TENTANG PEDOMAN BANTUAN SUBSIDI GAJI/UPAH Menimbang : a. bahwa
 KABUPATEN/KOTA UPAH MINIMUM KABUPATEN/KOTA 2026 (Dalam Rupiah)
 7 Kepulauan Riau 1 Kabupaten Lingga Tidak ditetapkan UMK, sehingga menggunakan UMP Kepulauan Riau sebesar Rp3.879.520,00
-2 Kota Tanjungpinang 9 Banten 1 Kabupaten Tangerang Rp5.210.377,00 Rp5.300.000,00 2 Kota Tangerang
-3 Kota Tangerang Selatan Rp5.247.870,00 Rp5.300.000,00`;
+2 Kota Tanjungpinang 9 Banten 1 Kabupaten Tangerang Rp5.210.377,00 Rp5.300.000,00 2 Kota Cilegon Tidak ditetapkan UMK,
+sehingga menggunakan UMP Banten sebagai acuan sebesar jdih.kemnaker.go.id - 9 - KABUPATEN/KOTA 1 2 3 4 5
+3 Kota Tangerang Rp5.300.000,00 4 Kota Tangerang Selatan Rp5.247.870,00 Rp5.300.000,00 5 Kota Serangjdih.kemnaker.go.id`;
   const decision = { ...DECISION, number: '18 Tahun 2026', isMinistry: true, without: ['36.71'] };
 
   assert.deepEqual(
@@ -92,6 +93,14 @@ KABUPATEN/KOTA UPAH MINIMUM KABUPATEN/KOTA 2026 (Dalam Rupiah)
       ['36.74', 5247870],
     ],
   );
+  // A place that is not in the annex is unknown. That is not the same as a place without a wage.
+  const serang = { code: '36.73', name: 'Kota Serang', region: 'Kota Serang' };
+  const lebak = { code: '36.02', name: 'Kab. Lebak', region: 'Kabupaten Lebak' };
+  const readAll = (changes) => readDecision(annex, { ...decision, ...changes }, [...REGENCIES, serang, lebak]).size;
+
+  assert.equal(readAll({ without: ['36.71', '36.73'], unknown: ['36.02'] }), 2);
+  assert.throws(() => readAll({ without: ['36.71', '36.73', '36.02'] }), /Kab. Lebak$/);
+  assert.throws(() => readAll({ without: ['36.71'], unknown: ['36.73', '36.02'] }), /Kota Serang$/);
   assert.throws(() => readDecision(annex, { ...decision, year: 2027 }, REGENCIES), /not of 2027/);
   assert.throws(() => readDecision(annex.replace('KOTA 2026', 'KOTA'), decision, REGENCIES), /not of 2026/);
   assert.throws(() => readDecision(annex, { ...decision, isMinistry: false }, REGENCIES), /not decision/);
