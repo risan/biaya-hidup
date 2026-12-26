@@ -104,8 +104,10 @@ test('no city wage is lower than the one of the province, and each rises a littl
       (row) => row.code.startsWith(`${province}.`) && Number(row.year) === year,
     )) {
       const before = cityWage(code, { year: year - 1 });
-      // This also finds typing mistakes. The largest rise so far is 32%, in Pangandaran in 2027.
-      const [lowest, highest] = before ? [before, before * 1.35] : [0, ump * 3];
+      // This also finds typing mistakes. The largest rise so far is 32%, in Pangandaran in 2027, except in Bali, where the
+      // governor raised the UMP by 42%.
+      const limit = province === '51' && year === 2027 ? 1.45 : 1.35;
+      const [lowest, highest] = before ? [before, before * limit] : [0, ump * 3];
 
       assert.ok(wage >= ump && wage > lowest && wage < highest, `${code} ${year}`);
     }
@@ -163,6 +165,21 @@ test('the wages that were typed from scans are right', () => {
     [2026, ['52.04', 2747478], ['52.07', 3136468], ['52.05', 2751290], ['52.06', 2767580], ['52.72', 2831163]],
     [2027, ['52.71', 3243569], ['52.01', 2922454], ['52.08', 2942360], ['52.02', 2936229], ['52.03', 2940540]],
     [2027, ['52.04', 2921256], ['52.07', 3201487], ['52.05', 2944706], ['52.06', 2945646], ['52.72', 3061337]],
+    // Bengkulu: Mukomuko, Bengkulu, Bengkulu Tengah, Bengkulu Utara, Rejang Lebong, Kepahiang.
+    [2027, ['17.06', 3484747.56], ['17.71', 3296690.585], ['17.09', 3129449.2], ['17.03', 3075587.99]],
+    [2027, ['17.02', 3073636.36], ['17.08', 3069085.47]],
+    // Bali: Badung, Denpasar, Gianyar, Tabanan.
+    [2027, ['51.03', 4900000], ['51.71', 4787251], ['51.04', 4651719.23], ['51.02', 4589011.78]],
+    // Riau, from Kuantan Singingi to Siak, as in the news.
+    [2027, ['14.09', 4227430], ['14.06', 4107446], ['14.10', 4031142], ['14.07', 4031142], ['14.04', 4031142]],
+    [2027, ['14.01', 4153738], ['14.05', 4138119], ['14.72', 4677769], ['14.03', 4356476], ['14.71', 4286288]],
+    [2027, ['14.02', 4235647], ['14.08', 4300866]],
+    // Riau Islands: Batam, Tanjungpinang, Bintan, Karimun, Lingga, Natuna, Anambas.
+    [2027, ['21.71', 5816625], ['21.72', 4229356], ['21.01', 4964201], ['21.02', 4574588], ['21.04', 4229356]],
+    [2027, ['21.03', 4259092], ['21.05', 4795017]],
+    // East Kalimantan, from the highest to the lowest.
+    [2027, ['64.03', 4620565], ['64.07', 4552526], ['64.09', 4552000], ['64.72', 4353159], ['64.71', 4316400]],
+    [2027, ['64.02', 4287589], ['64.08', 4272028], ['64.01', 4082597], ['64.74', 4072934]],
     // Ambon.
     [2026, ['81.71', 3381225]],
   ];

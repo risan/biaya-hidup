@@ -53,6 +53,11 @@ test('the page of a city has its own wage with the decision, and the one of its 
   // In Lampung each place has its own decision.
   await page.goto('/kota/bandar-lampung/');
   await expect(page.getByRole('link', { name: /Keputusan Gubernur Lampung Nomor G\// }).first()).toBeVisible();
+  await page.goto('/kota/pekanbaru/');
+  await expect(page.getByRole('link', { name: 'Berita resmi Pemerintah Provinsi Riau' })).toBeVisible();
+  await page.goto('/en/sources/');
+  await expect(page.getByRole('link', { name: 'Official news of the government of Riau', exact: true })).toBeVisible();
+  await expect(page.locator('main')).not.toContainText('844/11/2026');
   await page.goto('/kota/kab-pringsewu/');
   await expect(page.locator('main')).toContainText('Kami belum menemukan sumber resmi');
   await page.goto('/kota/padang/');

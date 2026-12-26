@@ -60,6 +60,20 @@
     "without": ["14.04", "14.10"]
   },
   {
+    "province": "14",
+    "year": 2027,
+    "ump": 4031142,
+    "umpUrl": "https://mediacenter.riau.go.id/read/plt-gubernur-riau-teken-sk-ump-2027-naik-663-persen-jadi-rp4031142",
+    "files": [
+      {
+        "number": "844/11/2026",
+        "url": "https://mediacenter.riau.go.id/read/plt-gubernur-riau-teken-sk-umkumsk-2027-berikut-rincian-lengkap-tiap-daerah",
+        "isNews": true
+      }
+    ],
+    "without": []
+  },
+  {
     "province": "15",
     "year": 2026,
     "ump": 3471497.0,
@@ -145,6 +159,19 @@
     "without": ["17.01", "17.04", "17.05", "17.07", "17.08"]
   },
   {
+    "province": "17",
+    "year": 2027,
+    "ump": 3059085.47,
+    "umpUrl": "https://drive.usercontent.google.com/download?id=11B2P3lCJ4zQYulvNLQ0jchfHD7JpPMxx&export=download",
+    "files": [
+      {
+        "number": "C.483.DKKTRANS Tahun 2026",
+        "url": "https://drive.usercontent.google.com/download?id=164BV2RKwKFcQyAy7UgC-4MHDkhEoq0kQ&export=download"
+      }
+    ],
+    "without": ["17.01", "17.04", "17.05", "17.07"]
+  },
+  {
     "province": "18",
     "year": 2026,
     "ump": 3047734.0,
@@ -228,6 +255,20 @@
       }
     ],
     "without": ["21.03", "21.04", "21.72"]
+  },
+  {
+    "province": "21",
+    "year": 2027,
+    "ump": 4229356,
+    "umpUrl": "https://kepriprov.go.id/siaran-pers/680-rilis-diskominfo-xi-2026",
+    "files": [
+      {
+        "number": "1244 Tahun 2026",
+        "url": "https://kepriprov.go.id/siaran-pers/694-rilis-diskominfo-xi-2026",
+        "isNews": true
+      }
+    ],
+    "without": []
   },
   {
     "province": "32",
@@ -374,6 +415,19 @@
       {
         "number": "1021/03-M/HK/2025",
         "url": "https://cloud-ng.baliprov.go.id/disnakeresdm/2025/12/PENGUMUMAN-DAN-SK-UMK-UMSK-TAHUN-2026.pdf"
+      }
+    ],
+    "without": ["51.01", "51.05", "51.06", "51.07", "51.08"]
+  },
+  {
+    "province": "51",
+    "year": 2027,
+    "ump": 4559287,
+    "umpUrl": "https://www.baliprov.go.id/web/fspm-bali-apresiasi-kebijakan-gubernur-koster-naikkan-upah-minimum-2027",
+    "files": [
+      {
+        "number": "1005/03-M/HK/2026",
+        "url": "https://drive.usercontent.google.com/download?id=1mrcIxHZTXv9ModG--z5G7rRoMsDzmeUO&export=download"
       }
     ],
     "without": ["51.01", "51.05", "51.06", "51.07", "51.08"]
@@ -558,6 +612,20 @@
         "number": "18 Tahun 2026",
         "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
         "isMinistry": true
+      }
+    ],
+    "without": ["64.11"]
+  },
+  {
+    "province": "64",
+    "year": 2027,
+    "ump": 4046360,
+    "umpUrl": "https://kaltimprov.go.id/detailberita/gubernur-rudy-masud-tetapkan-ump-kaltim-2027-sebesar-rp404-juta",
+    "files": [
+      {
+        "number": "500.15.14.1/6815/DTKT.Srk-IV",
+        "url": "https://kaltimprov.go.id/detailberita/ini-rincian-umk-2027-se-kalimantan-timur-berau-tertinggi-rp462-juta",
+        "isNews": true
       }
     ],
     "without": ["64.11"]

@@ -57,8 +57,11 @@ test('only the survey of Bank Indonesia has an official average', () => {
 test('each city wage has the decision that it comes from', () => {
   const rows = parseCsv(cityWageCsv());
 
-  assert.ok(
-    rows.every(({ name, province, wage, decision, url }) => name && province && wage !== '0' && decision && url),
+  assert.ok(rows.every(({ name, province, wage, url }) => name && province && wage !== '0' && url));
+  // The news of these governments does not have the number of a decision.
+  assert.deepEqual(
+    [...new Set(rows.filter(({ decision }) => !decision).map(({ year, province }) => `${province} ${year}`))],
+    ['Riau 2027', 'Kepulauan Riau 2027', 'Kalimantan Timur 2027'],
   );
   assert.deepEqual(
     rows
