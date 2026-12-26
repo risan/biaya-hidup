@@ -20,6 +20,9 @@ const { locale } = props.labels;
 const food = ref(props.food);
 // The slug of a city, or an empty text for the average alone.
 const city = ref(props.city);
+// On a slow phone, a reader can choose before Vue starts, which then puts the menus back.
+const chosen = (id) => (import.meta.env.SSR ? undefined : document.querySelector(id)?.value);
+const early = { food: chosen('#chart-food'), city: chosen('#chart-city') };
 const range = ref('1y');
 const box = ref(null);
 const tip = ref(null);
@@ -175,6 +178,8 @@ let darkMode = null;
 watch(city, load);
 watch(lines, draw);
 onMounted(async () => {
+  food.value = early.food ?? food.value;
+  city.value = early.city ?? city.value;
   darkMode = matchMedia('(prefers-color-scheme: dark)');
   darkMode.addEventListener('change', draw);
   window.addEventListener('themechange', draw);
@@ -200,13 +205,13 @@ onUnmounted(() => {
     <div class="chart-controls">
       <label v-if="foods.length > 1">
         {{ labels.food }}
-        <select v-model="food">
+        <select id="chart-food" v-model="food">
           <option v-for="item in foods" :key="item.id" :value="item.id">{{ item.name }}</option>
         </select>
       </label>
       <label v-if="cities.length > 1">
         {{ labels.compareWith }}
-        <select v-model="city">
+        <select id="chart-city" v-model="city">
           <option value="">{{ labels.noCity }}</option>
           <optgroup v-for="[province, members] in provinces" :key="province" :label="province">
             <option v-for="item in members" :key="item.slug" :value="item.slug">{{ item.name }}</option>

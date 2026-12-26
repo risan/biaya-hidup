@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import {
   ComboboxAnchor,
   ComboboxContent,
@@ -23,6 +23,8 @@ const city = defineModel({ type: String, required: true });
 const ALL = 'all';
 const open = ref(false);
 const term = ref('');
+// On a slow phone, a reader can type before Vue starts, which then empties the box.
+const typed = import.meta.env.SSR ? '' : (document.querySelector('#place')?.value ?? '');
 const selected = computed(() => cities.find(({ code }) => code === city.value)?.name ?? labels.allCities);
 const groups = computed(() => {
   const words = term.value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -42,6 +44,18 @@ function setOpen(value) {
     term.value = '';
   }
 }
+
+onMounted(async () => {
+  // The city of the address is there after the page has started. A browser can restore its name after a reload.
+  await nextTick();
+
+  const words = typed.replace(labels.allCities, '').trim();
+
+  if (words && words !== selected.value) {
+    open.value = true;
+    term.value = words;
+  }
+});
 
 function clear() {
   city.value = '';

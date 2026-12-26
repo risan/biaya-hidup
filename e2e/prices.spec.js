@@ -34,6 +34,52 @@ test('a reader chooses a city and a food, and the address keeps the choice', asy
   await expect(page).not.toHaveURL(/kota=/);
 });
 
+// Opens a page, and uses it before its scripts start, as on a slow phone.
+async function useEarly(page, path, script, use) {
+  let start;
+  const held = new Promise((resolve) => {
+    start = resolve;
+  });
+
+  await page.route(script, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto(path, { waitUntil: 'commit' });
+  await use();
+  await expect(page.locator('astro-island[ssr]')).not.toHaveCount(0);
+  start();
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
+}
+
+test('words typed before the scripts start are searched', async ({ page }) => {
+  await useEarly(page, '/', /\/_astro\/PriceExplorer[^/]*\.js$/, async () => {
+    await page.locator('#place').click();
+    await page.locator('#place').press('End');
+    await page.locator('#place').pressSequentially('nabire');
+  });
+  await expect(page.locator('#place')).toHaveValue('nabire');
+  await page.getByRole('option', { name: 'Kab. Nabire' }).click();
+  await expect(page).toHaveURL(/kota=94\.\d\d/);
+});
+
+test('a city that the browser restores with the address stays chosen', async ({ page }) => {
+  await useEarly(page, '/?kota=32.73', /\/_astro\/PriceExplorer[^/]*\.js$/, () =>
+    page.locator('#place').fill('Bandung'),
+  );
+  await expect(page.locator('.map-legend')).toBeVisible();
+  await expect(page.locator('#place')).toHaveValue('Bandung');
+  await expect(page.getByRole('option')).toHaveCount(0);
+});
+
+test('choices made before the scripts start stay in the chart', async ({ page }) => {
+  const chart = /\/_astro\/PriceChart[^/]*\.js$/;
+
+  await useEarly(page, '/harga/bawang-merah/', chart, () => page.locator('#chart-city').selectOption('bandung'));
+  await expect(page.locator('#chart-city')).toHaveValue('bandung');
+  await expect(page.locator('.chart-legend')).toContainText('Bandung');
+});
+
 test('a click on a dot of the map chooses that city', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.map-legend')).toBeVisible();
