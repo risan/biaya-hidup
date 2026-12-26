@@ -4,7 +4,7 @@ import FuelExplorer from '../../../components/FuelExplorer.vue';
 import '../../../styles/grid.css';
 import { fuelCsv } from '../../../lib/downloads.js';
 import { formatDate, formatList } from '../../../lib/format.js';
-import { fuelDate, fuelRegions, fuels, priceGroups } from '../../../lib/fuel.js';
+import { fuelDate, fuelRegions, fuels, fuelSeen, isFuelOld, priceGroups } from '../../../lib/fuel.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
 import { fuelLabels } from '../../../lib/labels.js';
 import * as m from '../../../paraglide/messages.js';
@@ -15,6 +15,7 @@ const locale = Astro.currentLocale ?? 'id';
 const lede = m.fuel_lede({ date: formatDate(fuelDate, locale) });
 const labels = {
   ...fuelLabels(),
+  ...(isFuelOld && { now: formatDate(fuelSeen, locale) }),
   locale,
   title: m.fuel_page_title(),
   lede,

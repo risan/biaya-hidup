@@ -164,7 +164,8 @@ so it is not a separate check.
   is older than the last one, or when a price is gone, doubled or halved. When a fuel is really no longer sold in a
   region, add the row by hand. It fails when the last date is older than 15 days.
 - `data/fuel/list.json` has the date of the last list, and the last day when it was seen. When a new list starts more
-  than 35 days after that day, the old row ends there, because a change between them can be missing.
+  than 15 days after that day, the old row ends there, also when the prices are the same, because a change between them
+  can be missing. When that day is older than 15 days, the page shows it instead of "now".
 - The history until February 2025 was read once from about 70 copies of the old price page
   (`https://mypertamina.id/fuels-harga`) at the Internet Archive:
   - Until March 2023 most of these pages had no date. Then a row starts on the day of the first copy with that price.

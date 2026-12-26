@@ -2,20 +2,13 @@
 // first. Each file has a row for each time that a price changed.
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseCsv, toCsv } from '../src/lib/csv.js';
+import { addDays, isUnseen } from '../src/lib/fuel-prices.js';
 
-const DAY = 86_400_000;
 // Pertashop is a small shop in a village, where Pertamax is a little cheaper. The other one is sold in one province.
 const NOT_USED = ['PERTAMAX PERTASHOP', 'PERTAMINA BIOSOLAR NON SUBSIDI'];
 // In rupiah per litre.
 const [LOWEST, HIGHEST] = [5000, 60_000];
 const LARGEST_JUMP = 2;
-// The container at home saves the date once a week.
-const MAX_AGE = 15;
-// Prices can change every month. After more days than this, a change between two lists can be missing.
-const MAX_GAP = 35;
-
-const daysBetween = (from, to) => (Date.parse(to) - Date.parse(from)) / DAY;
-const dayBefore = (date) => new Date(Date.parse(date) - DAY).toISOString().slice(0, 10);
 
 // The source writes 24200, "Rp 10.000", and 0 for a fuel that is not sold there.
 export function readPrice(text) {
@@ -77,14 +70,15 @@ export function readList(answer, { fuels, regions }) {
   };
 }
 
-// Adds a row when a price changed. `until` is empty in the last row, whose prices still count. `seen` is the last day
-// when somebody saw the prices of that row.
-export function addPrices(rows, prices, { start, seen }) {
+// Adds a row when a price changed, or when a newer list comes after a time in which nobody saw the prices. `until` is
+// empty in the last row, whose prices still count. `seen` is the last day when somebody saw the prices of that row.
+export function addPrices(rows, prices, { start, seen, isNewer }) {
   const last = rows.at(-1);
   const codes = Object.keys(prices);
   const priceBefore = (code) => Number(last[code]) || null;
+  const hasGap = isUnseen(seen, start);
 
-  if (codes.every((code) => priceBefore(code) === prices[code])) {
+  if (codes.every((code) => priceBefore(code) === prices[code]) && !(isNewer && hasGap)) {
     return rows;
   }
 
@@ -111,7 +105,7 @@ export function addPrices(rows, prices, { start, seen }) {
     return [...rows.slice(0, -1), { ...last, ...prices }];
   }
 
-  const until = daysBetween(seen, start) > MAX_GAP ? seen : dayBefore(start);
+  const until = hasGap ? seen : addDays(start, -1);
 
   return [...rows.slice(0, -1), { ...last, until }, { from: start, until: '', ...prices }];
 }
@@ -130,7 +124,8 @@ export async function update(directory, today) {
   }
 
   // The source can also correct a price without a new date.
-  const start = list.date > saved.date ? list.date : today;
+  const isNewer = list.date > saved.date;
+  const start = isNewer ? list.date : today;
   const checked = (await readFile(`${directory}source/checked.txt`, 'utf8')).trim();
   const header = ['from', 'until', ...regions.map(({ code }) => code)];
   const files = [];
@@ -140,7 +135,7 @@ export async function update(directory, today) {
     const before = await load(`prices/${id}`);
 
     try {
-      const rows = addPrices(before, list.prices[id], { start, seen: saved.seen });
+      const rows = addPrices(before, list.prices[id], { start, seen: saved.seen, isNewer });
 
       if (rows !== before) {
         files.push([
@@ -161,13 +156,13 @@ export async function update(directory, today) {
   }
 
   // A new answer arrives on the day when the container saw it. An old one was last seen on the day in the file.
-  const isNew = files.length > 0 || list.date > saved.date;
+  const isNew = files.length > 0 || isNewer;
   const seen = [saved.seen, isNew ? today : checked].sort().at(-1);
 
   await writeFile(`${directory}list.json`, `${JSON.stringify({ date: list.date, seen })}\n`);
   console.log(files.length ? `New prices: ${files.map(([id]) => id).join(', ')}` : 'No new prices');
 
-  if (!(daysBetween(checked, today) <= MAX_AGE)) {
+  if (isUnseen(checked, today)) {
     throw new Error(`The container at home last checked the prices on ${checked}. See home-fetcher/README.md.`);
   }
 }

@@ -155,12 +155,12 @@ onMounted(load);
           {{ labels.history.replace('{name}', selected.name).replace('{region}', regionName) }}
         </h2>
         <ol class="periods">
-          <li v-for="{ from, until, price } in history" :key="from" :class="{ muted: price === null }">
+          <li v-for="{ from, until, price, isNotSold } in history" :key="from" :class="{ muted: price === null }">
             <span>{{ daysText(from, until) }}</span>
             <span v-if="price !== null" class="bar" aria-hidden="true"
               ><span :style="{ width: `${(price / highest) * 100}%` }"></span
             ></span>
-            <span>{{ price === null ? labels.noData : formatRupiah(price, locale) }}</span>
+            <span>{{ price === null && !isNotSold ? labels.noData : priceText(price) }}</span>
           </li>
         </ol>
       </div>

@@ -15,8 +15,12 @@ test('a reader chooses a fuel and a province, and the address keeps them', async
   await page.reload();
   await expect(page.locator('.map-card')).toContainText('Pertamax');
   await expect(page.getByRole('heading', { name: 'Riwayat Pertamax: Kota Batam' })).toBeVisible();
-  await expect(page.locator('.periods > li').first()).toContainText('sekarang');
+  await expect(page.locator('.periods > li').first()).toContainText(/– (sekarang|\d+ \w+ \d{4})/);
   await expect(page.locator('.periods > li').last()).toContainText('3 Mar 2022');
+  // Bali had this fuel before.
+  await page.goto('/bbm/?bbm=pertamax-green-95&wilayah=51');
+  await expect(page.locator('.periods > li').first()).toContainText('Tidak dijual');
+  await expect(page.locator('.periods > li').nth(1)).toContainText('tidak ada data');
 });
 
 test('a click on the map chooses the province, without WebGL the list still works', async ({ page }) => {

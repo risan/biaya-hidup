@@ -80,8 +80,18 @@ test('a new row starts only when a price changed, and a price that is gone or ju
     { ...rows[0], until: '2026-09-01' },
     { from: '2026-09-02', until: '', 11: 25_000, 11.72: 23_000 },
   ]);
-  // Nobody saw the prices for some months.
-  assert.equal(add({ 11: 25_000 }, { start: '2026-12-01' })[0].until, '2026-08-31');
+  // Nobody saw the prices for some months, or one monthly list is missing. Then they can have changed and come back.
+  for (const start of ['2026-12-01', '2026-10-01']) {
+    assert.equal(add({ 11: 25_000 }, { start })[0].until, '2026-08-31');
+    assert.deepEqual(add({}, { start, isNewer: true }), [
+      { ...rows[0], until: '2026-08-31' },
+      { from: start, until: '', 11: 24_200, 11.72: null },
+    ]);
+  }
+
+  // The same list has no gap, and neither has a newer one with the same prices that comes in time.
+  assert.equal(add({}, { start: '2026-12-01' }), rows);
+  assert.equal(add({}, { isNewer: true }), rows);
   // A second correction on the same day.
   assert.deepEqual(add({ 11: 25_000 }, { start: '2026-08-01' }), [{ ...rows[0], 11: 25_000, 11.72: null }]);
   assert.throws(() => add({ 11: null, 11.72: 23_000 }), /in 11 is gone/);
@@ -132,11 +142,16 @@ test('the files change only for a good and newer list', async () => {
 
   // A correction without a new date starts today, and a new list on its own date.
   await arrive(withPrices('11000', '24200'), '2026-09-02', '2026-10-08', '2026-10-05');
+  await arrive(withPrices('11000', '24200'), '2026-09-02', '2026-10-26');
   await arrive(withPrices('11000', '25000'), '2026-11-01', '2026-11-02', '2026-10-26');
   assert.deepEqual(await files(), [
     'from,until,11,11.72\n2024-01-01,2026-10-07,10000,10000\n2026-10-08,,11000,10000\n',
     'from,until,11,11.72\n2026-09-02,2026-10-31,24200,\n2026-11-01,,25000,\n',
     '{"date":"2026-11-01","seen":"2026-11-02"}\n',
   ]);
+
+  // The list of December never arrived.
+  await arrive(withPrices('11000', '25000'), '2027-01-01', '2027-01-02');
+  assert.match(await read('prices/dexlite.csv'), /2026-11-01,2026-11-02,25000,\n2027-01-01,,25000,\n$/);
   await rm(directory, { recursive: true });
 });

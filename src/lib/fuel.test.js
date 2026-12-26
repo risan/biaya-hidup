@@ -21,8 +21,13 @@ test('the history joins equal prices, and shows the time without data', () => {
   assert.deepEqual(fuelHistory(rows, '31')[1], { from: '2024-03-01', until: '2024-06-30', price: null });
   assert.equal(fuelPrice(rows.slice(0, 3), '31'), null);
   assert.deepEqual(fuelHistory([rows[0], { from: '2024-02-01', until: '', 11: '' }], '11'), [
-    { from: '2024-02-01', until: '', price: null },
+    { from: '2024-02-01', until: '', price: null, isNotSold: true },
     { from: '2024-01-01', until: '2024-01-31', price: 13_000 },
+  ]);
+  // Nobody saw a list in February.
+  assert.deepEqual(fuelHistory([rows[0], { from: '2024-03-01', until: '', 11: '' }], '11').slice(0, 2), [
+    { from: '2024-03-01', until: '', price: null, isNotSold: true },
+    { from: '2024-02-01', until: '2024-02-29', price: null },
   ]);
 });
 
