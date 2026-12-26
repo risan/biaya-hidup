@@ -266,7 +266,7 @@ test('the menu fits next to the other controls at every width', async ({ page })
   for (const path of ['/kota/', '/en/kota/']) {
     await page.goto(path);
 
-    for (const width of [720, 800, 900, 959, 960, 1000, 1349, 1350]) {
+    for (const width of [720, 800, 900, 959, 960, 1000, 1399, 1400]) {
       await page.setViewportSize({ width, height: 800 });
       expect(await overflow(page), `${path} ${width}`).toBe(0);
     }

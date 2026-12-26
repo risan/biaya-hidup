@@ -37,14 +37,15 @@ const selected = computed(() => fuels.find(({ id }) => id === fuel.value));
 const regionName = computed(() => regions.find(({ code }) => code === region.value).name);
 const priceOf = (code, id = fuel.value) => fuelPrice(rowsOf[id], code);
 const priceText = (price) => (price === null ? labels.notSold : formatRupiah(price, locale));
-// Few prices are different, so each one has its own colour. A city has no shape on this map.
+// Few prices are different, so each one has its own colour, up to the six colours of the map. Then the next prices share
+// one. A city has no shape on this map.
 const legend = computed(() => {
   const prices = [...new Set(regions.filter(({ code }) => !code.includes('.')).map(({ code }) => priceOf(code)))];
   const known = prices.filter((price) => price !== null).sort((a, b) => a - b);
-  const colors = priceColors(known.slice(1), theme.value);
+  const colors = priceColors(known.slice(1, 6), theme.value);
 
   return [
-    ...known.map((price, index) => ({ price, color: colors[index] })),
+    ...known.map((price, index) => ({ price, color: colors[Math.floor((index * colors.length) / known.length)] })),
     ...(prices.includes(null) ? [{ price: null, color: UNKNOWN[theme.value] }] : []),
   ];
 });
@@ -119,7 +120,7 @@ onMounted(load);
       <div class="map-legend">
         <p>{{ labels.legend }}</p>
         <ul class="exact">
-          <li v-for="{ price, color } in legend" :key="color">
+          <li v-for="{ price, color } in legend" :key="price">
             <span class="swatch" :style="{ background: color }"></span>{{ priceText(price) }}
           </li>
         </ul>
@@ -156,7 +157,9 @@ onMounted(load);
         <ol class="periods">
           <li v-for="{ from, until, price } in history" :key="from" :class="{ muted: price === null }">
             <span>{{ daysText(from, until) }}</span>
-            <span class="bar" aria-hidden="true"><span :style="{ width: `${(price / highest) * 100}%` }"></span></span>
+            <span v-if="price !== null" class="bar" aria-hidden="true"
+              ><span :style="{ width: `${(price / highest) * 100}%` }"></span
+            ></span>
             <span>{{ price === null ? labels.noData : formatRupiah(price, locale) }}</span>
           </li>
         </ol>
@@ -176,6 +179,9 @@ onMounted(load);
 </template>
 
 <style scoped>
+.periods .muted {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
 .region span {
   display: block;
   margin-bottom: var(--s-2);

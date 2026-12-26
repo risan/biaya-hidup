@@ -69,7 +69,8 @@ expect() {
 change src/page.js 1
 change README.md 1
 git clone --quiet --depth 1 --filter=blob:none --sparse "file://$work/remote.git" repo
-git -C repo sparse-checkout set data/wages/files data/fuel/source
+# As in a container from before the fuel prices.
+git -C repo sparse-checkout set data/wages/files
 
 echo one > new
 expect 'the first files are pushed' 0 one 3
@@ -113,3 +114,10 @@ echo five > new
 echo 2026-01-19 > today
 expect 'the wages arrive while Pertamina is down' 1 five 12
 [ "$(fuel)" = '16000 2026-01-12' ]
+
+rm fuel-down
+touch down
+echo 17000 > new-fuel
+echo 2026-01-26 > today
+expect 'the fuel prices arrive while the ministry is down' 1 five 13
+[ "$(fuel)" = '17000 2026-01-26' ]

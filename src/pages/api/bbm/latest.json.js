@@ -3,7 +3,7 @@ import { fuelDate, fuelRegions, fuels } from '../../../lib/fuel.js';
 
 export const GET = () =>
   Response.json({
-    from: fuelDate,
+    date: fuelDate,
     fuels: Object.fromEntries(fuels.map(({ id, name }) => [id, name])),
     regions: Object.fromEntries(
       fuelRegions.map(({ code, name }) => [

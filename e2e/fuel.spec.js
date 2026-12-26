@@ -34,7 +34,9 @@ test('a click on the map chooses the province, without WebGL the list still work
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;
   });
-  await page.goto('/en/bbm/?bbm=pertamax-turbo&wilayah=81');
+  await page.goto('/bbm/?bbm=pertamax-turbo&wilayah=81');
+  await page.locator('.lang-switch').getByRole('link', { name: 'EN' }).click();
+  await expect(page).toHaveURL('/en/bbm/?bbm=pertamax-turbo&wilayah=81');
   await expect(page.locator('.map-message')).toBeVisible();
   await expect(page.locator('.fuel-list .is-selected')).toContainText('Not sold');
 });

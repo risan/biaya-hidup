@@ -151,15 +151,21 @@ so it is not a separate check.
   runners, so the container at home saves the answer in `data/fuel/source` when it changed: see
   [`home-fetcher`](home-fetcher/README.md). Every Monday it also saves the date in `checked.txt`.
 - `scrapers/pertamina.js` reads that answer, and adds a row to the files in `data/fuel/prices` when a price changed. It
-  saves nothing when a region or a fuel has another name than in `data/fuel/regions.csv` and `fuels.csv`, or when a price
-  is not between Rp5,000 and Rp60,000 or changed by more than half. It fails when the last date is older than 15 days.
+  saves nothing when a region or a fuel has another name than in `data/fuel/regions.csv` and `fuels.csv`, when the list
+  is older than the last one, or when a price is gone, doubled or halved. When a fuel is really no longer sold in a
+  region, add the row by hand. It fails when the last date is older than 15 days.
+- `data/fuel/list.json` has the date of the last list, and the last day when it was seen. When a new list starts more
+  than 35 days after that day, the old row ends there, because a change between them can be missing.
 - The history until February 2025 was read once from about 70 copies of the old price page
   (`https://mypertamina.id/fuels-harga`) at the Internet Archive:
   - Until March 2023 most of these pages had no date. Then a row starts on the day of the first copy with that price.
-  - A row ends on the day before the next one. But when the last copy is more than a month older than the next price, it
-    ends on the day of that copy, because Pertamina changes its prices about once a month.
+  - A row ends on the day before the next one, or after a gap of more than 35 days on the day of the last copy. This
+    also counts for Pertalite and Biosolar, whose prices were the same before and after each gap since September 2022.
   - From June 2023, the page had the cities around Jakarta on their own, up to Rp100 cheaper than their province. The
     files do not have these. Column `31` then has the price of the five cities of Jakarta.
+  - The numbers are those of the page, also when they look wrong: in September 2023, Pertamax Turbo in Papua kept its
+    price while it rose everywhere else, and from April to August 2023, Pertamina Dex in Bangka Belitung had the price
+    of Java. A region that is missing for some months, such as Aceh for Biosolar in 2025, was missing there too.
 - Not in the files: Pertamax at a Pertashop, and Biosolar without subsidy, which is sold in one province.
 
 ## The Survey of the Ministry of Trade

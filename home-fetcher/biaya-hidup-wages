@@ -27,8 +27,9 @@ if [ -z "$(git status --porcelain -- "$wages" "$fuel")" ] && [ "$(git rev-parse 
 fi
 
 for attempt in 1 2 3; do
-  # The files here always win, so this starts again from the newest main and has no conflicts to solve.
-  if git fetch --quiet origin main && git reset --quiet origin/main && git add "$wages" "$fuel" &&
+  # The files here always win, so this starts again from the newest main and has no conflicts to solve. Git only adds
+  # files in the folders that it knows.
+  if git sparse-checkout set "$wages" "$fuel" && git fetch --quiet origin main && git reset --quiet origin/main && git add "$wages" "$fuel" &&
     { git diff --cached --quiet || git commit --quiet -m "Save the files from home $(date +%F)"; } &&
     git push --quiet origin HEAD:main; then
     echo "Pushed"

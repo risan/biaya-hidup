@@ -1,7 +1,9 @@
 // The fuel prices of Pertamina: one for each province, and other ones in Batam and Sabang, which have a free trade zone.
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { provinces, regencies } from './data.js';
 import { fuelPrice } from './fuel-prices.js';
-import { load } from './survey.js';
+import { DATA_DIR, load } from './survey.js';
 
 const nameOf = (code) =>
   provinces.find((province) => province.code === code)?.name ??
@@ -11,11 +13,8 @@ export const fuelRegions = load('fuel/regions').map(({ code }) => ({ code, name:
 
 export const fuels = load('fuel/fuels').map(({ id, name }) => ({ id, name, rows: load(`fuel/prices/${id}`) }));
 
-// The start of the newest price list.
-export const fuelDate = fuels
-  .map(({ rows }) => rows.at(-1).from)
-  .sort()
-  .at(-1);
+// The date of the newest price list, which can be later than the last change of a price.
+export const fuelDate = JSON.parse(readFileSync(path.join(DATA_DIR, 'fuel/list.json'), 'utf8')).date;
 
 // The code of the region whose prices count in a city or regency.
 export const fuelRegionOf = ({ code, provinceCode }) =>

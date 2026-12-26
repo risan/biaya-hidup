@@ -58,3 +58,13 @@ Last, as root, start it every day at 12:10 and keep the log small:
 echo '10 12 * * * /usr/local/bin/biaya-hidup-wages >> /var/log/biaya-hidup/wages.log 2>&1' | crontab -u biaya-hidup -
 printf '/var/log/biaya-hidup/*.log {\n\tmonthly\n\trotate 3\n\tcompress\n\tmissingok\n\tnotifempty\n}\n' > /etc/logrotate.d/biaya-hidup
 ```
+
+## Update
+
+Install both files again, together: the script and the program must fit. The schedule and the clone stay as they are.
+Then run the script once as that user, and check that it says `Pushed` or nothing after the two lines of the program.
+
+```sh
+install -m 755 biaya-hidup-fetch biaya-hidup-wages /usr/local/bin/
+su -s /bin/sh biaya-hidup -c /usr/local/bin/biaya-hidup-wages
+```

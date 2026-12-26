@@ -89,6 +89,11 @@ const ministryPlaces = ministry.regions.filter(inMinistry).length;
     max-width: 68ch;
   }
 
+  /* The header covers the top of the screen. */
+  .method h2[id] {
+    scroll-margin-top: calc(var(--header-h) + var(--s-3));
+  }
+
   .method h3 {
     margin: var(--s-5) 0 var(--s-2);
   }

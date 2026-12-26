@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { localizeHref, unlocalizedPath } from './i18n.js';
 
@@ -11,4 +12,14 @@ test('page links get the locale prefix and file links do not', () => {
   assert.equal(localizeHref('/api/cities/bandung.json', 'en'), '/api/cities/bandung.json');
   assert.equal(localizeHref('/kota/bandung/', 'id'), '/kota/bandung/');
   assert.equal(unlocalizedPath('/en/kota/'), '/kota/');
+});
+
+test('each page has an address in the other language', () => {
+  const pages = readdirSync('src/pages/[...lang]', { withFileTypes: true }).filter((entry) => entry.isDirectory());
+
+  for (const { name } of pages) {
+    const href = name === 'harga' ? '/harga/telur-ayam/' : `/${name}/`;
+
+    assert.equal(localizeHref(href, 'en'), `/en${href}`);
+  }
 });
