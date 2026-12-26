@@ -111,6 +111,13 @@ async function main() {
     }
 
     const { text } = await extractText(new Uint8Array(await response.arrayBuffer()), { mergePages: true });
+
+    if (!text.trim()) {
+      console.error(`${title}: a scan without text. Type its rows into data/wages/cities.csv by hand.`);
+      process.exitCode = 1;
+      continue;
+    }
+
     const wages = readDecision(
       text,
       decision,
