@@ -1,6 +1,6 @@
 import { captureException, init } from '../vendor/ooops/index.js';
 
-export const ORIGIN = 'https://pangan.risanb.com';
+export const ORIGIN = 'https://biayahidup.risanb.com';
 const ENDPOINT = 'https://errors.risanb.com/api/ingest';
 // Public: it can only send errors.
 const KEY = 'ee881db9242e56fb1aa432809876b6cd';

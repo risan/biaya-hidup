@@ -1,6 +1,6 @@
-# Pangan ID
+# Biaya Hidup
 
-Food prices in Indonesia, by city and by day: [pangan.risanb.com](https://pangan.risanb.com).
+Food prices in Indonesia, by city and by day: [biayahidup.risanb.com](https://biayahidup.risanb.com).
 
 The prices come from two official surveys, which are never mixed:
 
@@ -17,14 +17,14 @@ This is an independent project. It is not a project of the government or Bank In
 
 | What | Where |
 |---|---|
-| Everything | [`/download/pangan.zip`](https://pangan.risanb.com/download/pangan.zip) |
-| One food, all cities, all days | `/csv/<food>.csv`, such as [`/csv/telur-ayam.csv`](https://pangan.risanb.com/csv/telur-ayam.csv) |
-| One city, all foods, all days | `/api/cities/<city>.json`, such as [`/api/cities/bandung.json`](https://pangan.risanb.com/api/cities/bandung.json) |
-| The newest prices and changes | [`/api/latest.json`](https://pangan.risanb.com/api/latest.json) |
+| Everything | [`/download/pangan.zip`](https://biayahidup.risanb.com/download/pangan.zip) |
+| One food, all cities, all days | `/csv/<food>.csv`, such as [`/csv/telur-ayam.csv`](https://biayahidup.risanb.com/csv/telur-ayam.csv) |
+| One city, all foods, all days | `/api/cities/<city>.json`, such as [`/api/cities/bandung.json`](https://biayahidup.risanb.com/api/cities/bandung.json) |
+| The newest prices and changes | [`/api/latest.json`](https://biayahidup.risanb.com/api/latest.json) |
 
 These files have the survey of Bank Indonesia. The same files of the Ministry of Trade:
-[`/download/pangan-kemendag.zip`](https://pangan.risanb.com/download/pangan-kemendag.zip), `/csv/kemendag/<food>.csv`,
-`/api/kemendag/<city>.json` and [`/api/kemendag/latest.json`](https://pangan.risanb.com/api/kemendag/latest.json).
+[`/download/pangan-kemendag.zip`](https://biayahidup.risanb.com/download/pangan-kemendag.zip), `/csv/kemendag/<food>.csv`,
+`/api/kemendag/<city>.json` and [`/api/kemendag/latest.json`](https://biayahidup.risanb.com/api/kemendag/latest.json).
 
 The columns of a CSV:
 
@@ -61,7 +61,7 @@ so it is not a separate check.
 
 ## Comparison With an Online Shop
 
-[The comparison page](https://pangan.risanb.com/perbandingan/) shows the survey in Jakarta beside the prices of
+[The comparison page](https://biayahidup.risanb.com/perbandingan/) shows the survey in Jakarta beside the prices of
 [Sayurbox](https://www.sayurbox.com), an online shop that delivers there. The shop's prices are used only on that page,
 never in the averages, the map or the downloads.
 
@@ -115,11 +115,11 @@ line to `data/cities.csv`.
 
 ## Visits
 
-[Pagepulse](https://github.com/risan/pagepulse), the site owner's own analytics at `stats.risanb.com`, counts the visits without cookies, and clicks on the buttons with a name in `data-pagepulse-click`. The script tag is in [`src/layouts/Base.astro`](src/layouts/Base.astro). Pagepulse accepts visits only from `pangan.risanb.com`, and the script does nothing on localhost.
+[Pagepulse](https://github.com/risan/pagepulse), the site owner's own analytics at `stats.risanb.com`, counts the visits without cookies, and clicks on the buttons with a name in `data-pagepulse-click`. The script tag is in [`src/layouts/Base.astro`](src/layouts/Base.astro). Pagepulse accepts visits only from `biayahidup.risanb.com`, and the script does nothing on localhost.
 
 ## Error Reports
 
-Errors in the browser go to [Ooops!](https://github.com/risan/ooops), the site owner's own error tracker at `errors.risanb.com`. This happens only on `pangan.risanb.com`, never on localhost or a preview. [`src/lib/errors.js`](src/lib/errors.js) starts it.
+Errors in the browser go to [Ooops!](https://github.com/risan/ooops), the site owner's own error tracker at `errors.risanb.com`. This happens only on `biayahidup.risanb.com`, never on localhost or a preview. [`src/lib/errors.js`](src/lib/errors.js) starts it.
 
 A report holds the error and its stack, the page address without the part after `?` or `#`, the browser, the screen and window size, and up to 15 recent steps: pages opened, the kind of control clicked, and failed requests. Quoted text, links, email addresses and numbers are removed from error messages, because they can hold what a visitor typed.
 

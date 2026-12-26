@@ -1,6 +1,6 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-  "site_name": "Pangan ID",
+  "site_name": "Biaya Hidup",
   "site_description": "Prices of rice, eggs, meat, shallots, chili, cooking oil and sugar in {count} cities and regencies of Indonesia, from two official surveys.",
   "home_title": "Food prices in Indonesia today",
   "home_heading": "Food prices",

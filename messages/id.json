@@ -1,6 +1,6 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-  "site_name": "Pangan ID",
+  "site_name": "Biaya Hidup",
   "site_description": "Harga beras, telur, daging, bawang, cabai, minyak goreng, dan gula di {count} kota dan kabupaten di Indonesia, dari dua survei resmi.",
   "home_title": "Harga pangan hari ini",
   "home_heading": "Harga pangan",
