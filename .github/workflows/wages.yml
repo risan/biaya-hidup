@@ -1,0 +1,55 @@
+name: Update minimum wages
+
+on:
+  schedule:
+    # 13:40 WIB. The ministry publishes one file a year: mostly in the first half of January, once in March.
+    - cron: "40 6 * 1-3 *"
+    - cron: "40 6 1 4-12 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-wages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # A repeated run must start from the numbers that the first one saved.
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+
+      # The collector opens Excel files with a library.
+      - run: npm ci --ignore-scripts
+      - run: node --test scrapers/kemnaker.test.js
+      - run: node scrapers/kemnaker.js
+
+      # The collector writes only good numbers. It can still fail after that, when the ministry is late.
+      - name: Commit data
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/wages
+          if git diff --cached --quiet; then
+            echo "No data changes."
+            exit 0
+          fi
+          git commit -m "Update minimum wages $(TZ=Asia/Jakarta date +%Y-%m-%d)"
+          # Another workflow can push at the same moment.
+          for attempt in 1 2 3; do
+            if git pull --rebase && git push; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1

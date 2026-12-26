@@ -119,6 +119,13 @@ export function indexBefore(dates, period) {
 export const changeOf = (now, before) => (now && before ? now / before - 1 : null);
 
 // The limits between the colours of the map, so that each colour has about the same number of cities.
+// A limit on the map is a round number: for a wage, for an expensive food, and for a cheap one.
+const ROUND_TO = [
+  [1_000_000, 100_000],
+  [20_000, 1000],
+  [0, 500],
+];
+
 export function priceSteps(prices, count = 6) {
   const known = prices.filter((price) => price !== null).sort((a, b) => a - b);
 
@@ -126,7 +133,7 @@ export function priceSteps(prices, count = 6) {
     return [];
   }
 
-  const size = known.at(-1) >= 20_000 ? 1000 : 500;
+  const [, size] = ROUND_TO.find(([from]) => known.at(-1) >= from);
   const limits = Array.from({ length: count - 1 }, (_, index) => {
     const limit = known[Math.floor((known.length * (index + 1)) / count)];
 

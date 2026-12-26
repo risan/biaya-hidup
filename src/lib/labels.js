@@ -45,6 +45,17 @@ export const inflationLabels = () => ({
   noteGroup: m.inflation_note_group(),
 });
 
+export const wageLabels = (year) => ({
+  ...loadLabels(),
+  ...mapLabels(),
+  mapLabel: m.wage_map_label(),
+  legend: m.wage_legend({ year }),
+  sinceYear: m.wage_since({ year: year - 1 }),
+  higher: m.wage_higher(),
+  buys: m.wage_buys(),
+  history: m.wage_history(),
+});
+
 export const calculatorLabels = () => ({
   amount: m.calculator_amount(),
   since: m.calculator_since(),

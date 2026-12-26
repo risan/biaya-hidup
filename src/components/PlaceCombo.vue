@@ -46,6 +46,11 @@ function setOpen(value) {
   }
 }
 
+// A click before Vue starts does not open the list. Then the first letters come with the name that is in the box.
+function search(value) {
+  term.value = open.value ? value : typedWords(value, selected.value);
+}
+
 onMounted(async () => {
   // The city of the address is there after the page has started. A browser can restore its name after a reload.
   await nextTick();
@@ -86,7 +91,7 @@ function clear() {
           :placeholder="labels.searchPlace"
           autocomplete="off"
           spellcheck="false"
-          @update:model-value="term = $event"
+          @update:model-value="search"
         />
         <button
           v-if="city"

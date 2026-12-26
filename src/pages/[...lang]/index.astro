@@ -6,11 +6,12 @@ import MoneyCalculator from '../../components/MoneyCalculator.vue';
 import PriceChart from '../../components/PriceChart.vue';
 import '../../styles/grid.css';
 import { bank } from '../../lib/data.js';
-import { formatDate, formatMonth, formatPercent, formatPrice } from '../../lib/format.js';
+import { formatChange, formatDate, formatMonth, formatPercent, formatPrice, formatRupiah } from '../../lib/format.js';
 import { anchor, localePaths, localizeHref } from '../../lib/i18n.js';
 import { costSinceJanuary, COUNTRY, groups, inflationPlaces, latestInflation, month } from '../../lib/inflation.js';
 import { calculatorLabels, cityOptions, foodOptions, inflationChartLabels, inflationMeasures, pickerLabels } from '../../lib/labels.js';
 import { places } from '../../lib/ministry.js';
+import { provinceWages, wageYear } from '../../lib/wages.js';
 import * as m from '../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths();
@@ -32,6 +33,10 @@ const movers = [
   [m.movers_up(), foods.filter(({ changes }) => changes.month > 0).slice(0, MOVERS)],
   [m.movers_down(), foods.filter(({ changes }) => changes.month < 0).slice(-MOVERS).reverse()],
 ].filter(([, rows]) => rows.length);
+const wages = [
+  [m.wage_highest(), provinceWages.slice(0, MOVERS)],
+  [m.wage_lowest(), provinceWages.slice(-MOVERS).reverse()],
+];
 ---
 
 <Base title={m.home_title()}>
@@ -77,6 +82,23 @@ const movers = [
       ))}
       <p><a class="btn" href={localizeHref('/pangan/', locale)}>{m.see_food()}</a></p>
     </section>
+    <section class="card wages">
+      <h2>{m.wage_title()}</h2>
+      <p class="muted small">{m.wage_home_note({ year: wageYear, before: wageYear - 1 })}</p>
+      <div class="wage-columns">
+        {wages.map(([title, rows]) => (
+          <div>
+            <h3>{title}</h3>
+            <ul class="movers">
+              {rows.map(({ code, name, wage, change }) => (
+                <li><a href={localizeHref(`/upah/?provinsi=${code}`, locale)}>{name}</a><b>{formatRupiah(wage, locale)}</b><span class="wage-change">{formatChange(change, locale)}</span></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <p><a class="btn" href={localizeHref('/upah/', locale)}>{m.see_wage()}</a></p>
+    </section>
   </div>
 
   <h2>{m.calculator_title()}</h2>
@@ -106,6 +128,21 @@ const movers = [
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--s-4);
+  }
+
+  .wages {
+    grid-column: 1 / -1;
+  }
+
+  .wage-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 0 var(--s-6);
+  }
+
+  .wage-change {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 
   .overview h2 {

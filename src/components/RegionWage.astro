@@ -1,0 +1,23 @@
+---
+// The minimum wage on the page of a city or regency: the one of its province.
+import { formatChange, formatRupiah } from '../lib/format.js';
+import { localizeHref } from '../lib/i18n.js';
+import { icon } from '../lib/icons.js';
+import { wageOf, wageYear } from '../lib/wages.js';
+import * as m from '../paraglide/messages.js';
+
+const { region } = Astro.props;
+const locale = Astro.currentLocale ?? 'id';
+const { code, wage, change } = wageOf(region);
+// The cities of Jakarta may not have a minimum wage of their own.
+const JAKARTA = '31';
+---
+
+<h2>{m.wage_title()}</h2>
+<p>
+  {m.wage_province({ province: region.province, year: wageYear })} <strong>{formatRupiah(wage, locale)}</strong> {m.wage_month()} ({formatChange(change, locale)} {m.wage_since({ year: wageYear - 1 })}).{' '}
+  {code === JAKARTA ? m.wage_jakarta() : m.wage_higher()}
+</p>
+<p class="actions">
+  <a class="btn" href={localizeHref(`/upah/?provinsi=${code}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
+</p>

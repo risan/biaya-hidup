@@ -1,0 +1,41 @@
+---
+import Base from '../../../layouts/Base.astro';
+import WageExplorer from '../../../components/WageExplorer.vue';
+import '../../../styles/grid.css';
+import { formatRupiah } from '../../../lib/format.js';
+import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
+import { foodOptions, wageLabels } from '../../../lib/labels.js';
+import { ministry } from '../../../lib/ministry.js';
+import { provinceWages, wageYear } from '../../../lib/wages.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'id';
+const foods = new Map(foodOptions(locale, ministry.foods).map((food) => [food.id, food]));
+const highest = provinceWages[0];
+const lowest = provinceWages.at(-1);
+const lede = m.wage_lede({
+  year: wageYear,
+  highest: `${highest.name} (${formatRupiah(highest.wage, locale)})`,
+  lowest: `${lowest.name} (${formatRupiah(lowest.wage, locale)})`,
+});
+const labels = {
+  ...wageLabels(wageYear),
+  locale,
+  title: m.wage_page_title({ year: wageYear }),
+  lede,
+  note: m.wage_note({ link: anchor(localizeHref('/sources/#upah', locale), m.home_note_link()) }),
+};
+---
+
+<Base title={labels.title} description={lede} section="wage" isWide>
+  <WageExplorer
+    client:load
+    provinces={provinceWages.map((province) => ({
+      ...province,
+      buys: province.buys.map(({ id, amount }) => ({ id, amount, name: foods.get(id).name, unit: foods.get(id).unit === 'lt' ? m.liter() : 'kg' })),
+    }))}
+    labels={labels}
+  />
+</Base>

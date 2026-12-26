@@ -66,6 +66,10 @@ test('the colour limits are round and rise', () => {
   const steps = priceSteps(Array.from({ length: 60 }, (_, index) => 30_000 + index * 500));
 
   assert.deepEqual(steps, [35_000, 40_000, 45_000, 50_000, 55_000]);
+  assert.deepEqual(
+    priceSteps([2_310_000, 2_440_000, 3_180_000, 3_940_000, 5_730_000, 5_800_000]),
+    [2_400_000, 3_200_000, 3_900_000, 5_700_000, 5_800_000],
+  );
   assert.deepEqual(priceSteps([null]), []);
   assert.deepEqual(priceSteps([15_000, 15_000]), []);
 });
