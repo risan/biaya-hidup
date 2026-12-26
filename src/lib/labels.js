@@ -53,8 +53,7 @@ export const wageLabels = (year) => ({
   sinceYear: m.wage_since({ year: year - 1 }),
   buys: m.wage_buys(),
   history: m.wage_history(),
-  cities: m.city_wages_title({ year: '{year}' }),
-  noCityWage: m.city_wage_is_ump(),
+  cities: m.city_wages_title(),
 });
 
 export const calculatorLabels = () => ({

@@ -7,8 +7,10 @@ const REGENCIES = [
   { code: '36.71', name: 'Kota Tangerang', region: 'Kota Tangerang' },
   { code: '36.74', name: 'Kota Tangerang Selatan', region: 'Kota Tangerang Selatan' },
 ];
-const DECISION = { year: 2026, number: '561.7/Kep.862-Kesra/2025', without: [] };
-const head = 'NOMOR : 561.7/Kep.862-\nKesra/2025 TENTANG UPAH MINIMUM TAHUN 2026\n';
+const DECISION = { year: 2026, number: '703 Tahun 2025', ump: 3_100_881.4, without: [] };
+const headOf = (number, year) =>
+  `NOMOR : ${number}\nTENTANG\nUPAH MINIMUM KABUPATEN/KOTA TAHUN ${year}\nGUBERNUR BANTEN,\nMenimbang : a. bahwa\n`;
+const head = headOf('703 TAHUN\n2025', '202 6');
 const table = `NO KABUPATEN/KOTA UMK 2026 UMK 2025
 1. Kabupaten Tangerang Rp.5.210.377.00 Rp4.901.117,00 6,31%
 2 DAERAH KOTA
@@ -16,8 +18,7 @@ TANGERANG 5.399.405,69
 3. Kota Tangerang
 Selatan 5.247.870
 `;
-const read = (text, changes = {}, lowest = 3_100_881.4) =>
-  readDecision(text, { ...DECISION, ...changes }, REGENCIES, lowest);
+const read = (text, changes = {}) => readDecision(text, { ...DECISION, ...changes }, REGENCIES);
 
 test('a table is read by name, with the first amount of a row, also when a name has two lines', () => {
   assert.deepEqual(
@@ -34,9 +35,18 @@ test('the wages of single industries after the table do not count', () => {
   assert.equal(read(`${head}${table}LAMPIRAN II\n1. Kota Tangerang 6.000.000`).get('36.71'), 5399405.69);
 });
 
-test('another decision, or one about another year, is refused', () => {
+test('another decision, or one about another year, is refused, also when the text names the one that we want', () => {
+  const newer = `${headOf('810 Tahun 2026', 2027)}mencabut Keputusan Nomor 703 Tahun 2025 tentang Upah Minimum Tahun 2026\n`;
+
   assert.throws(() => read(table), /not decision/);
+  assert.throws(() => read(newer + table), /not decision/);
   assert.throws(() => read(head + table, { year: 2027 }), /not decision/);
+  // The number has this year.
+  assert.throws(() => read(head + table, { year: 2025 }), /not decision/);
+});
+
+test('a table that starts with the wages of last year is refused', () => {
+  assert.throws(() => read(head + table.replace('UMK 2026 UMK 2025', 'UMK 2025 UMK 2026')), /wages of 2025/);
 });
 
 test('a place is in the table, or we know that it has no wage of its own', () => {
@@ -47,12 +57,13 @@ test('a place is in the table, or we know that it has no wage of its own', () =>
   assert.throws(() => read(head + table, { without: ['36.74'] }), /Kota Tangerang Selatan/);
 });
 
-test('a wage that is not higher than the one of the province is refused', () => {
-  assert.throws(() => read(head + table, {}, 5_210_377), /Unexpected wage 5210377 for Kab. Tangerang/);
+test('a wage that is not higher than the one of the province is refused, also when we do not know that one', () => {
+  assert.throws(() => read(head + table, { ump: 5_210_377 }), /Unexpected wage 5210377 for 36.03/);
+  assert.throws(() => read(head + table, { ump: undefined }), /Unexpected wage/);
   assert.throws(() => read(head + table.replace('5.247.870', '52.247.870')), /Unexpected wage 52247870/);
 });
 
-test('a province with a decision of last year needs one of this year', () => {
+test('a province with an earlier decision needs one of this year', () => {
   const decisions = [
     { province: '32', year: 2025 },
     { province: '32', year: 2026 },
@@ -61,5 +72,6 @@ test('a province with a decision of last year needs one of this year', () => {
   ];
 
   assert.deepEqual(withoutDecision(decisions, 2027), ['32']);
+  assert.deepEqual(withoutDecision(decisions, 2028), ['32', '33']);
   assert.deepEqual(withoutDecision(decisions, 2026), []);
 });

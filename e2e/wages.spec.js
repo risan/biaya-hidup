@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from './fixtures.js';
 
 test('a reader opens a province in the list, and the address keeps it', async ({ page, request }) => {
@@ -73,9 +74,29 @@ test('borders that do not load can be tried again', async ({ page }) => {
 
 test('a province in the list has the wages of its cities, with links to their pages', async ({ page }) => {
   await page.goto('/en/upah/?provinsi=35');
-  await expect(page.locator('.city-wages > li')).toHaveCount(38);
-  await expect(page.locator('.city-wages > li').first()).toContainText(/Surabaya\s*Rp\d,\d{3},\d{3}/);
+  await expect(page.locator('.city-wages tbody tr')).toHaveCount(38);
+  await expect(page.locator('.city-wages tbody tr').first()).toContainText(/Surabaya\s*Rp\d,\d{3},\d{3}/);
   await page.locator('.city-wages').getByRole('link', { name: 'Surabaya' }).click();
   await expect(page).toHaveURL('/en/kota/surabaya/');
   await expect(page.locator('main')).toContainText('The minimum wage (UMK) of Kota Surabaya');
+});
+
+test('a place without a wage of its own shows the one of the province in the same year', async ({ page }) => {
+  const decisions = JSON.parse(readFileSync('data/wages/decisions.json', 'utf8'));
+  // Kebumen, in 2027.
+  const decision = decisions.findLast(({ province }) => province === '33');
+
+  test.skip(!decision.without.includes('33.05'), 'Kebumen has its own wage again');
+
+  const ump = `Rp${Math.round(decision.ump).toLocaleString('id-ID')}`;
+
+  await page.goto('/kota/kab-kebumen/');
+  await expect(page.locator('main')).toContainText(
+    new RegExp(
+      `${decision.year}, Kabupaten Kebumen tidak punya .*UMP\\)? yang berlaku: ${ump.replaceAll('.', '\\.')} per bulan`,
+    ),
+  );
+  await page.goto('/upah/?provinsi=33');
+  await expect(page.locator('.city-wages tbody tr').filter({ hasText: 'Kab. Kebumen' })).toContainText('UMP');
+  await expect(page.locator('.wage-details')).toContainText(`UMP ${decision.year}: ${ump}`);
 });

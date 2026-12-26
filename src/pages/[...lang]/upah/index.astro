@@ -6,7 +6,7 @@ import { formatList, formatRupiah } from '../../../lib/format.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
 import { foodOptions, wageLabels } from '../../../lib/labels.js';
 import { ministry, places } from '../../../lib/ministry.js';
-import { cityWageOf, decisionOf, provinceWages, wageYear } from '../../../lib/wages.js';
+import { cityWage, decisionsOf, provinceWages, wageYear } from '../../../lib/wages.js';
 import * as m from '../../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths();
@@ -21,17 +21,25 @@ const lede = m.wage_lede({
   lowest: `${lowest.name} (${formatRupiah(lowest.wage, locale)})`,
 });
 
-// From the highest wage to the lowest, and then the places without one.
+// The wages of this year, and of the next one when they are known. From the highest to the lowest, and then the places
+// without one.
 function citiesOf(code) {
-  const decision = decisionOf(code);
+  const { current, next } = decisionsOf(code);
+  const decisions = [current, next].filter(Boolean);
+  const isMissing = (decision) => places.some((place) => place.provinceCode === code && !cityWage(place.code, decision));
 
-  return decision
+  return decisions.length
     ? {
-        year: decision.year,
-        wages: places
+        years: decisions.map(({ year }) => year),
+        places: places
           .filter(({ provinceCode }) => provinceCode === code)
-          .map((place) => ({ name: place.name, href: localizeHref(`/kota/${place.slug}/`, locale), wage: cityWageOf(place).wage }))
-          .sort((a, b) => b.wage - a.wage),
+          .map((place) => ({
+            name: place.name,
+            href: localizeHref(`/kota/${place.slug}/`, locale),
+            wages: decisions.map((decision) => cityWage(place.code, decision)),
+          }))
+          .sort((a, b) => b.wages[0] - a.wages[0]),
+        notes: decisions.filter(isMissing).map(({ year, ump }) => m.city_wages_ump({ year, wage: formatRupiah(ump, locale) })),
       }
     : null;
 }
@@ -41,7 +49,7 @@ const labels = {
   locale,
   title: m.wage_page_title({ year: wageYear }),
   lede,
-  higher: m.wage_cities_hint({ provinces: formatList(provinceWages.filter(({ code }) => decisionOf(code)).map(({ name }) => name).sort(), locale) }),
+  higher: m.wage_cities_hint({ provinces: formatList(provinceWages.filter(({ code }) => citiesOf(code)).map(({ name }) => name).sort(), locale) }),
   note: m.wage_note({ link: anchor(localizeHref('/sources/#upah', locale), m.home_note_link()) }),
 };
 ---

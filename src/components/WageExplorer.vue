@@ -9,7 +9,7 @@ import '../styles/explorer.css';
 
 const { provinces, labels } = defineProps({
   // From the highest wage to the lowest: { code, name, wage, change, history, buys: [{ name, amount }], cities }, where
-  // cities is null, or { year, wages: [{ name, href, wage }] }.
+  // cities is null, or { years, places: [{ name, href, wages }], notes }, with a wage for each year.
   provinces: { type: Array, required: true },
   labels: { type: Object, required: true },
 });
@@ -142,13 +142,26 @@ onMounted(load);
               </li>
             </ol>
             <template v-if="item.cities">
-              <h2 class="group-title">{{ labels.cities.replace('{year}', item.cities.year) }}</h2>
-              <ul class="city-wages">
-                <li v-for="city in item.cities.wages" :key="city.href">
-                  <a :href="city.href">{{ city.name }}</a>
-                  <span>{{ city.wage === null ? labels.noCityWage : formatRupiah(city.wage, locale) }}</span>
-                </li>
-              </ul>
+              <h2 class="group-title">{{ labels.cities }}</h2>
+              <table class="city-wages">
+                <thead>
+                  <tr>
+                    <td></td>
+                    <th v-for="year in item.cities.years" :key="year" scope="col">{{ year }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="city in item.cities.places" :key="city.href">
+                    <th scope="row">
+                      <a :href="city.href">{{ city.name }}</a>
+                    </th>
+                    <td v-for="(wage, index) in city.wages" :key="index">
+                      {{ wage === null ? 'UMP' : formatRupiah(wage, locale) }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p v-for="note in item.cities.notes" :key="note" class="muted small">{{ note }}</p>
             </template>
           </div>
         </li>
@@ -184,16 +197,23 @@ onMounted(load);
   font-weight: var(--fw-strong);
 }
 .city-wages {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  width: 100%;
+  border-collapse: collapse;
 }
-.city-wages li {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--s-3);
-  border: 0;
-  padding: 3px 0;
+.city-wages :is(th, td) {
+  padding: 3px 0 3px var(--s-2);
+  font-weight: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.city-wages thead th {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.city-wages th[scope='row'] {
+  padding-left: 0;
+  font-variant-numeric: normal;
+  text-align: left;
 }
 /* The links of the other lists are icons. */
 .city-wages a {
@@ -201,9 +221,6 @@ onMounted(load);
   width: auto;
   margin: 0;
   color: var(--accent);
-}
-.city-wages span {
-  font-variant-numeric: tabular-nums;
 }
 .years {
   margin: 0 0 var(--s-4);

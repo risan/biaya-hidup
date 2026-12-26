@@ -254,13 +254,13 @@
   "wage_home_note": "Upah minimum provinsi (UMP) {year}, per bulan. Persen: perubahan dari {before}.",
   "wage_cities_hint": "Kota dan kabupaten boleh punya upah minimum sendiri (UMK), yang lebih tinggi. Situs ini sudah punya UMK di {provinces}: buka provinsinya untuk melihat daftarnya.",
   "city_wage": "Upah minimum (UMK) {region} tahun {year} adalah",
-  "city_wage_none": "Pada tahun {year}, {region} tidak punya upah minimum sendiri (UMK), jadi upah minimum provinsi (UMP) yang berlaku.",
-  "city_wage_next": "Mulai 1 Januari {year}, UMK menjadi",
-  "city_wage_next_none": "Mulai 1 Januari {year}, {region} tidak punya UMK sendiri, jadi UMP yang berlaku.",
+  "city_wage_none": "Pada tahun {year}, {region} tidak punya upah minimum sendiri (UMK), jadi upah minimum provinsi (UMP) yang berlaku:",
+  "city_wage_next": "Mulai 1 Januari {year}, UMK-nya",
+  "city_wage_next_none": "Mulai 1 Januari {year}, {region} tidak punya UMK sendiri, jadi UMP yang berlaku:",
   "city_wage_source": "Sumber: {links}.",
   "decision_name": "Keputusan Gubernur {province} Nomor {number}",
-  "city_wages_title": "UMK {year} per kota dan kabupaten",
-  "city_wage_is_ump": "ikut UMP",
+  "city_wages_title": "UMK per kota dan kabupaten",
+  "city_wages_ump": "UMP: tidak punya UMK sendiri, jadi upah minimum provinsi yang berlaku. UMP {year}: {wage}.",
   "csv_city_wage": "UMK per kota dan kabupaten di {provinces}, dengan nomor keputusan gubernurnya",
   "city_wage_method": "Upah minimum kota dan kabupaten (UMK) kami baca dari keputusan gubernur setiap provinsi. Program kami membaca tabel di dalam berkas PDF, lalu memeriksa bahwa setiap kota dan kabupaten ada di tabel itu, dan bahwa setiap UMK lebih tinggi daripada UMP. Provinsi lain menyusul. Keputusan yang sudah kami baca:"
 }

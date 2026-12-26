@@ -5,8 +5,8 @@ import { toCsv } from './csv.js';
 import { bank, provinces, regencies } from './data.js';
 import { COUNTRY, groups, inflationPlaces } from './inflation.js';
 import { ministry } from './ministry.js';
-import { DATA_DIR, load } from './survey.js';
-import { decisions } from './wages.js';
+import { DATA_DIR } from './survey.js';
+import { cityRows, decisions } from './wages.js';
 
 const csvs = new Map();
 
@@ -89,11 +89,10 @@ export function cityWageCsv() {
 
   return toCsv(
     ['year', 'code', 'name', 'province', 'wage', 'decision', 'url'],
-    load('wages/cities').map(({ year, code, wage }) => {
-      const { region, province, provinceCode } = places.get(code);
-      const { number, url } = decisions.find((item) => item.year === Number(year) && item.province === provinceCode);
+    cityRows.map(({ year, code, wage, decision }) => {
+      const { region, province } = places.get(code);
 
-      return [year, code, region, province, wage, number, url];
+      return [year, code, region, province, wage, decision, decisions.find(({ number }) => number === decision).url];
     }),
   );
 }
