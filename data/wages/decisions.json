@@ -37,38 +37,14 @@
   {
     "province": "12",
     "year": 2026,
-    "ump": 3228949.0,
+    "ump": 3228949,
     "files": [
       {
-        "number": "18 Tahun 2026",
-        "url": "https://jdih.kemnaker.go.id/asset/data_puu/2026pmnaker018.pdf",
-        "isMinistry": true
+        "number": "188.44/908/KPTS/2025",
+        "url": "https://drive.usercontent.google.com/download?id=1HYTssag9FQPdqTQmbaAhAqREe42vjuhL&export=download"
       }
     ],
-    "without": [],
-    "unknown": [
-      "12.02",
-      "12.04",
-      "12.05",
-      "12.08",
-      "12.11",
-      "12.12",
-      "12.13",
-      "12.14",
-      "12.15",
-      "12.16",
-      "12.17",
-      "12.20",
-      "12.21",
-      "12.24",
-      "12.25",
-      "12.72",
-      "12.74",
-      "12.75",
-      "12.76",
-      "12.77",
-      "12.78"
-    ]
+    "without": ["12.04", "12.11", "12.14", "12.15", "12.16", "12.17", "12.20", "12.24", "12.25", "12.72", "12.78"]
   },
   {
     "province": "14",
@@ -81,10 +57,21 @@
         "isMinistry": true
       }
     ],
-    "without": [
-      "14.04",
-      "14.10"
-    ]
+    "without": ["14.04", "14.10"]
+  },
+  {
+    "province": "14",
+    "year": 2027,
+    "ump": 4031142,
+    "umpUrl": "https://mediacenter.riau.go.id/read/plt-gubernur-riau-teken-sk-ump-2027-naik-663-persen-jadi-rp4031142",
+    "files": [
+      {
+        "number": "844/11/2026",
+        "url": "https://mediacenter.riau.go.id/read/plt-gubernur-riau-teken-sk-umkumsk-2027-berikut-rincian-lengkap-tiap-daerah",
+        "isNews": true
+      }
+    ],
+    "without": []
   },
   {
     "province": "15",
@@ -98,15 +85,7 @@
       }
     ],
     "without": [],
-    "unknown": [
-      "15.01",
-      "15.02",
-      "15.04",
-      "15.07",
-      "15.08",
-      "15.09",
-      "15.72"
-    ]
+    "unknown": ["15.01", "15.02", "15.04", "15.07", "15.08", "15.09", "15.72"]
   },
   {
     "province": "16",
@@ -119,17 +98,7 @@
         "isMinistry": true
       }
     ],
-    "without": [
-      "16.01",
-      "16.02",
-      "16.09",
-      "16.10",
-      "16.11",
-      "16.12",
-      "16.72",
-      "16.73",
-      "16.74"
-    ]
+    "without": ["16.01", "16.02", "16.09", "16.10", "16.11", "16.12", "16.72", "16.73", "16.74"]
   },
   {
     "province": "16",
@@ -175,16 +144,7 @@
       }
     ],
     "without": [],
-    "unknown": [
-      "16.01",
-      "16.09",
-      "16.10",
-      "16.11",
-      "16.13",
-      "16.71",
-      "16.72",
-      "16.73"
-    ]
+    "unknown": ["16.01", "16.09", "16.10", "16.11", "16.13", "16.71", "16.72", "16.73"]
   },
   {
     "province": "17",
@@ -196,13 +156,20 @@
         "url": "https://api-minio.bengkuluprov.go.id/jdih-public/documents/2025sk0017647.pdf"
       }
     ],
-    "without": [
-      "17.01",
-      "17.04",
-      "17.05",
-      "17.07",
-      "17.08"
-    ]
+    "without": ["17.01", "17.04", "17.05", "17.07", "17.08"]
+  },
+  {
+    "province": "17",
+    "year": 2027,
+    "ump": 3059085.47,
+    "umpUrl": "https://drive.usercontent.google.com/download?id=11B2P3lCJ4zQYulvNLQ0jchfHD7JpPMxx&export=download",
+    "files": [
+      {
+        "number": "C.483.DKKTRANS Tahun 2026",
+        "url": "https://drive.usercontent.google.com/download?id=164BV2RKwKFcQyAy7UgC-4MHDkhEoq0kQ&export=download"
+      }
+    ],
+    "without": ["17.01", "17.04", "17.05", "17.07"]
   },
   {
     "province": "18",
@@ -231,18 +198,7 @@
       }
     ],
     "without": [],
-    "unknown": [
-      "18.02",
-      "18.03",
-      "18.04",
-      "18.05",
-      "18.06",
-      "18.07",
-      "18.09",
-      "18.10",
-      "18.12",
-      "18.13"
-    ]
+    "unknown": ["18.02", "18.03", "18.04", "18.05", "18.06", "18.07", "18.09", "18.10", "18.12", "18.13"]
   },
   {
     "province": "18",
@@ -272,18 +228,7 @@
       }
     ],
     "without": [],
-    "unknown": [
-      "18.02",
-      "18.03",
-      "18.04",
-      "18.05",
-      "18.06",
-      "18.07",
-      "18.09",
-      "18.10",
-      "18.12",
-      "18.13"
-    ]
+    "unknown": ["18.02", "18.03", "18.04", "18.05", "18.06", "18.07", "18.09", "18.10", "18.12", "18.13"]
   },
   {
     "province": "19",
@@ -296,15 +241,7 @@
         "isMinistry": true
       }
     ],
-    "without": [
-      "19.01",
-      "19.02",
-      "19.03",
-      "19.04",
-      "19.05",
-      "19.06",
-      "19.71"
-    ]
+    "without": ["19.01", "19.02", "19.03", "19.04", "19.05", "19.06", "19.71"]
   },
   {
     "province": "21",
@@ -317,11 +254,21 @@
         "isMinistry": true
       }
     ],
-    "without": [
-      "21.03",
-      "21.04",
-      "21.72"
-    ]
+    "without": ["21.03", "21.04", "21.72"]
+  },
+  {
+    "province": "21",
+    "year": 2027,
+    "ump": 4229356,
+    "umpUrl": "https://kepriprov.go.id/siaran-pers/680-rilis-diskominfo-xi-2026",
+    "files": [
+      {
+        "number": "1244 Tahun 2026",
+        "url": "https://kepriprov.go.id/siaran-pers/694-rilis-diskominfo-xi-2026",
+        "isNews": true
+      }
+    ],
+    "without": []
   },
   {
     "province": "32",
@@ -358,10 +305,7 @@
         "url": "https://jdih.jabarprov.go.id/page/eksekusi_download/32/2026kg0320740.pdf"
       }
     ],
-    "without": [
-      "32.07",
-      "32.79"
-    ]
+    "without": ["32.07", "32.79"]
   },
   {
     "province": "33",
@@ -386,11 +330,7 @@
         "url": "https://jdih.jatengprov.go.id/inventarisasi-hukum/file/kepgub_100-3-3-1-452_th_2026/sk_100.3.3.1-452_th_2026_auten.pdf"
       }
     ],
-    "without": [
-      "33.05",
-      "33.15",
-      "33.71"
-    ]
+    "without": ["33.05", "33.15", "33.71"]
   },
   {
     "province": "34",
@@ -477,13 +417,117 @@
         "url": "https://cloud-ng.baliprov.go.id/disnakeresdm/2025/12/PENGUMUMAN-DAN-SK-UMK-UMSK-TAHUN-2026.pdf"
       }
     ],
-    "without": [
-      "51.01",
-      "51.05",
-      "51.06",
-      "51.07",
-      "51.08"
-    ]
+    "without": ["51.01", "51.05", "51.06", "51.07", "51.08"]
+  },
+  {
+    "province": "51",
+    "year": 2027,
+    "ump": 4559287,
+    "umpUrl": "https://www.baliprov.go.id/web/fspm-bali-apresiasi-kebijakan-gubernur-koster-naikkan-upah-minimum-2027",
+    "files": [
+      {
+        "number": "1005/03-M/HK/2026",
+        "url": "https://drive.usercontent.google.com/download?id=1mrcIxHZTXv9ModG--z5G7rRoMsDzmeUO&export=download"
+      }
+    ],
+    "without": ["51.01", "51.05", "51.06", "51.07", "51.08"]
+  },
+  {
+    "province": "52",
+    "year": 2026,
+    "ump": 2673861,
+    "files": [
+      {
+        "number": "100.3.3.1-686 Tahun 2025",
+        "url": "https://drive.usercontent.google.com/download?id=15wLjcrOaNtKDULBVJrH4SftheZIavp1k&export=download"
+      },
+      {
+        "number": "100.3.3.1-687 Tahun 2025",
+        "url": "https://drive.usercontent.google.com/download?id=1oFURE0EBHaGEK057u4e-W5K8VJSgcJYm&export=download"
+      },
+      {
+        "number": "100.3.3.1-688 Tahun 2025",
+        "url": "https://drive.usercontent.google.com/download?id=1NeMP2BPO65W9Bmpu6Y5o70tmxOqgb9FJ&export=download"
+      },
+      {
+        "number": "100.3.3.1-689 Tahun 2025",
+        "url": "https://drive.usercontent.google.com/download?id=1QuME3VFaa0vclKnzBJlS3EClA3TjhliO&export=download"
+      },
+      {
+        "number": "100.3.3.1-690 Tahun 2025",
+        "url": "https://drive.usercontent.google.com/download?id=1SY33degStgfy0JB4erdSOr8no6VnKTwC&export=download"
+      },
+      {
+        "number": "100.3.3.1-691 Tahun 2025",
+        "url": "https://drive.usercontent.google.com/download?id=1L_tDPzZMWp5wZoQtH1qHVOO7J3PElxPS&export=download"
+      },
+      {
+        "number": "100.3.3.1-692 Tahun 2025",
+        "url": "https://drive.usercontent.google.com/download?id=1VibnRmgL29RylbV6QYB8lVT4GWiy59AZ&export=download"
+      },
+      {
+        "number": "100.3.3.1-693 Tahun 2025",
+        "url": "https://drive.usercontent.google.com/download?id=1tGFicfRb_sz0vcXVFdbhbmhuGsoUY5Pu&export=download"
+      },
+      {
+        "number": "100.3.3.1-694 Tahun 2025",
+        "url": "https://drive.usercontent.google.com/download?id=1v2Qqlce2msaa2VQl8g93AEkB4HbTrDag&export=download"
+      },
+      {
+        "number": "100.3.3.1-695 Tahun 2025",
+        "url": "https://drive.usercontent.google.com/download?id=14rDpLDfB90YxjiYZSF4XGFqL8X2V1u6K&export=download"
+      }
+    ],
+    "without": []
+  },
+  {
+    "province": "52",
+    "year": 2027,
+    "ump": 2921059,
+    "umpUrl": "https://drive.usercontent.google.com/download?id=1ygAJ11XcC7f8gALIMEMENzM9pe86FzyS&export=download",
+    "files": [
+      {
+        "number": "100.3.3.1-594 Tahun 2026",
+        "url": "https://drive.usercontent.google.com/download?id=1M00ZQy0C4JAcFXWsaWSfVXMpxCpDvrUy&export=download"
+      },
+      {
+        "number": "100.3.3.1-595 Tahun 2026",
+        "url": "https://drive.usercontent.google.com/download?id=18s1wvb9GMKGIuoViNvXQ1COhePsEqhx5&export=download"
+      },
+      {
+        "number": "100.3.3.1-596 Tahun 2026",
+        "url": "https://drive.usercontent.google.com/download?id=1py14dJftpSyWWFbKx4ka0-OZkV1_pBBQ&export=download"
+      },
+      {
+        "number": "100.3.3.1-597 Tahun 2026",
+        "url": "https://drive.usercontent.google.com/download?id=1JAxcsa8a-mf0rDrZA57V2_nLWNJJ3Gx5&export=download"
+      },
+      {
+        "number": "100.3.3.1-598 Tahun 2026",
+        "url": "https://drive.usercontent.google.com/download?id=1VAhFls3egKEEI0WQP036Cgvn3TdOVBbm&export=download"
+      },
+      {
+        "number": "100.3.3.1-599 Tahun 2026",
+        "url": "https://drive.usercontent.google.com/download?id=1pRI4N6_azhtsizFPEA2YWwOBbz83gtQE&export=download"
+      },
+      {
+        "number": "100.3.3.1-600 Tahun 2026",
+        "url": "https://drive.usercontent.google.com/download?id=1KQzuHYZRoLEJad_TlaIBHaiDIstwb9aN&export=download"
+      },
+      {
+        "number": "100.3.3.1-601 Tahun 2026",
+        "url": "https://drive.usercontent.google.com/download?id=1oHiImtNsUEQftkfhJ6pjOE3Rne5XduuL&export=download"
+      },
+      {
+        "number": "100.3.3.1-602 Tahun 2026",
+        "url": "https://drive.usercontent.google.com/download?id=1LIPVlSc85DVA5cJ5jPzQsBlI2czxc-yz&export=download"
+      },
+      {
+        "number": "100.3.3.1-603 Tahun 2026",
+        "url": "https://drive.usercontent.google.com/download?id=19xB-OKiM8jzyzu-NgcC92BjOxn5BHBkp&export=download"
+      }
+    ],
+    "without": []
   },
   {
     "province": "53",
@@ -530,9 +574,7 @@
         "url": "https://jdih.pontianak.go.id/media/peraturan/2025/2025kepgub1355.pdf"
       }
     ],
-    "without": [
-      "61.09"
-    ]
+    "without": ["61.09"]
   },
   {
     "province": "62",
@@ -558,18 +600,8 @@
         "isMinistry": true
       }
     ],
-    "without": [
-      "63.01",
-      "63.03",
-      "63.04",
-      "63.05",
-      "63.06",
-      "63.07",
-      "63.11"
-    ],
-    "unknown": [
-      "63.08"
-    ]
+    "without": ["63.01", "63.03", "63.04", "63.05", "63.06", "63.07", "63.11"],
+    "unknown": ["63.08"]
   },
   {
     "province": "64",
@@ -582,9 +614,21 @@
         "isMinistry": true
       }
     ],
-    "without": [
-      "64.11"
-    ]
+    "without": ["64.11"]
+  },
+  {
+    "province": "64",
+    "year": 2027,
+    "ump": 4046360,
+    "umpUrl": "https://kaltimprov.go.id/detailberita/gubernur-rudy-masud-tetapkan-ump-kaltim-2027-sebesar-rp404-juta",
+    "files": [
+      {
+        "number": "500.15.14.1/6815/DTKT.Srk-IV",
+        "url": "https://kaltimprov.go.id/detailberita/ini-rincian-umk-2027-se-kalimantan-timur-berau-tertinggi-rp462-juta",
+        "isNews": true
+      }
+    ],
+    "without": ["64.11"]
   },
   {
     "province": "65",
@@ -655,16 +699,7 @@
       }
     ],
     "without": [],
-    "unknown": [
-      "72.01",
-      "72.03",
-      "72.04",
-      "72.07",
-      "72.08",
-      "72.09",
-      "72.10",
-      "72.11"
-    ]
+    "unknown": ["72.01", "72.03", "72.04", "72.07", "72.08", "72.09", "72.10", "72.11"]
   },
   {
     "province": "73",
@@ -793,13 +828,7 @@
       }
     ],
     "without": [],
-    "unknown": [
-      "76.02",
-      "76.03",
-      "76.04",
-      "76.05",
-      "76.06"
-    ]
+    "unknown": ["76.02", "76.03", "76.04", "76.05", "76.06"]
   },
   {
     "province": "76",
@@ -821,11 +850,20 @@
       }
     ],
     "without": [],
-    "unknown": [
-      "76.03",
-      "76.05",
-      "76.06"
-    ]
+    "unknown": ["76.03", "76.05", "76.06"]
+  },
+  {
+    "province": "81",
+    "year": 2026,
+    "ump": 3334490,
+    "files": [
+      {
+        "number": "5434 Tahun 2025",
+        "url": "https://drive.usercontent.google.com/download?id=1F5btAHy0fVHwcotwZwGh1Tz4LC-WoKYH&export=download"
+      }
+    ],
+    "without": [],
+    "unknown": ["81.01", "81.02", "81.03", "81.04", "81.05", "81.06", "81.07", "81.08", "81.09", "81.72"]
   },
   {
     "province": "82",
@@ -838,17 +876,7 @@
         "isMinistry": true
       }
     ],
-    "without": [
-      "82.01",
-      "82.02",
-      "82.03",
-      "82.04",
-      "82.05",
-      "82.06",
-      "82.07",
-      "82.08",
-      "82.72"
-    ]
+    "without": ["82.01", "82.02", "82.03", "82.04", "82.05", "82.06", "82.07", "82.08", "82.72"]
   },
   {
     "province": "91",
@@ -861,17 +889,7 @@
         "isMinistry": true
       }
     ],
-    "without": [
-      "91.03",
-      "91.05",
-      "91.06",
-      "91.10",
-      "91.11",
-      "91.15",
-      "91.19",
-      "91.20",
-      "91.71"
-    ]
+    "without": ["91.03", "91.05", "91.06", "91.10", "91.11", "91.15", "91.19", "91.20", "91.71"]
   },
   {
     "province": "92",
@@ -884,15 +902,7 @@
         "isMinistry": true
       }
     ],
-    "without": [
-      "92.02",
-      "92.03",
-      "92.06",
-      "92.07",
-      "92.08",
-      "92.11",
-      "92.12"
-    ]
+    "without": ["92.02", "92.03", "92.06", "92.07", "92.08", "92.11", "92.12"]
   },
   {
     "province": "93",
@@ -905,12 +915,7 @@
         "isMinistry": true
       }
     ],
-    "without": [
-      "93.01",
-      "93.02",
-      "93.03",
-      "93.04"
-    ]
+    "without": ["93.01", "93.02", "93.03", "93.04"]
   },
   {
     "province": "94",
@@ -923,15 +928,7 @@
         "isMinistry": true
       }
     ],
-    "without": [
-      "94.01",
-      "94.02",
-      "94.03",
-      "94.05",
-      "94.06",
-      "94.07",
-      "94.08"
-    ]
+    "without": ["94.01", "94.02", "94.03", "94.05", "94.06", "94.07", "94.08"]
   },
   {
     "province": "95",
@@ -944,16 +941,7 @@
         "isMinistry": true
       }
     ],
-    "without": [
-      "95.01",
-      "95.02",
-      "95.03",
-      "95.04",
-      "95.05",
-      "95.06",
-      "95.07",
-      "95.08"
-    ]
+    "without": ["95.01", "95.02", "95.03", "95.04", "95.05", "95.06", "95.07", "95.08"]
   },
   {
     "province": "96",
@@ -966,13 +954,6 @@
         "isMinistry": true
       }
     ],
-    "without": [
-      "96.01",
-      "96.02",
-      "96.03",
-      "96.04",
-      "96.05",
-      "96.71"
-    ]
+    "without": ["96.01", "96.02", "96.03", "96.04", "96.05", "96.71"]
   }
 ]

@@ -84,15 +84,15 @@ export const inflationCsv = (id) =>
 export const wageCsv = () => dataFile('wages/provinces.csv').toString();
 
 // One row for each year and place, with the decision that has the number. No wage: the place has none of its own. A place
-// that the decision does not name has no row.
+// that the decision does not name has no row. News has no number: a reader could not find it on the linked page.
 export function cityWageCsv() {
   const rows = decisions.flatMap((decision) =>
     regencies
       .filter(({ code, provinceCode }) => provinceCode === decision.province && !isUnknown(code, decision))
       .map(({ code, region, province }) => {
-        const { number, url } = fileOf(code, decision);
+        const { number, url, isNews } = fileOf(code, decision);
 
-        return [decision.year, code, region, province, cityWage(code, decision), number, url];
+        return [decision.year, code, region, province, cityWage(code, decision), isNews ? null : number, url];
       }),
   );
 

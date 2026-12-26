@@ -142,6 +142,15 @@ so it is not a separate check.
   scan is full of errors, as in Lampung, and add the wages to the test. The site does not build while a decision in the
   list was not read. To read a corrected file with the same number, delete its rows first, or type them again for a
   scan.
+- Some labour offices share their decisions in a public Google Drive folder: NTB from
+  [its page of decisions](https://disnakertrans.ntbprov.go.id/keputusan-gubernur/), and North Sumatra from
+  `bit.ly/upahminimumsesumut2026`. The scan of the decision about Ambon is a copy from
+  [Pak Agus](https://pakagus.com), because the legal archive of Maluku has an expired certificate. The scans of 2027
+  about Bali and Bengkulu are copies from [Teman Karir](https://www.temankarir.com), because the official sites do not
+  have them yet.
+- Files with `isNews` are news on the site of a provincial government that has all wages of the province, typed by hand.
+  Their number comes from other news and only joins the two files; for East Kalimantan it is the number of an announcement,
+  so the site does not show it. The amounts there can be without the cents. When the decision itself appears, use that one.
 - `.github/workflows/decisions.yml` fails in January and February while a province of last year has no new decision.
 - What a wage buys is the UMP divided by the average price today in the province, from the survey of the Ministry of Trade.
 
