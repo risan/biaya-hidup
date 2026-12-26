@@ -125,7 +125,7 @@
   "limits_title": "Yang perlu diingat",
   "limit_cities": "Hanya {count} kota dan kabupaten yang punya harga. Warna provinsi di peta adalah rata-rata kota yang disurvei di provinsi itu.",
   "limit_market": "Harga di warung, swalayan, dan toko online bisa berbeda.",
-  "limit_holiday": "Tidak ada survei pada akhir pekan. Pada hari libur, sebagian kota sering tidak melapor.",
+  "limit_holiday": "Tidak ada survei pada akhir pekan. Pada hari libur, kota yang melapor bisa lebih sedikit.",
   "col_file": "Alamat",
   "not_found_title": "Halaman tidak ditemukan",
   "not_found_text": "Alamat ini tidak ada. Coba dari halaman utama.",

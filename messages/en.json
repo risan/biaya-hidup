@@ -125,7 +125,7 @@
   "limits_title": "Keep in mind",
   "limit_cities": "Only {count} cities and regencies have prices. The color of a province on the map is the average of its surveyed cities.",
   "limit_market": "Prices in small shops, supermarkets and online shops can differ.",
-  "limit_holiday": "There is no survey on weekends. On public holidays, some cities often do not report.",
+  "limit_holiday": "There is no survey on weekends. On public holidays, fewer cities can report.",
   "col_file": "Address",
   "not_found_title": "Page not found",
   "not_found_text": "This address does not exist. Try the home page.",
