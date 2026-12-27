@@ -33,9 +33,7 @@ jobs:
         env:
           BPS_API_KEY: ${{ secrets.BPS_API_KEY }}
 
-      - run: node --test scrapers/world-bank.test.js
-        if: ${{ !cancelled() }}
-      - run: node scrapers/world-bank.js
+      - run: node --test scrapers/world-bank.test.js && node scrapers/world-bank.js
         if: ${{ !cancelled() }}
 
       # The collectors write only good numbers. They can still fail after that, when a source is late.

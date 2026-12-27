@@ -96,6 +96,8 @@ const legend = computed(() => {
   }));
 });
 const highest = computed(() => Math.max(...rows.value.flatMap((item) => item[measure.value.key].history)));
+// The shares of BPS and of the World Bank are under each other for the country.
+const scaleOf = (item) => (item === country && measure.value.key === 'poor' ? 100 : highest.value);
 const historyOf = (item) =>
   item[measure.value.key].history
     .map((value, index) => ({ value, period: labels.periods[measure.value.key][index] }))
@@ -252,7 +254,7 @@ onMounted(load);
               <li v-for="{ period, value } in historyOf(item)" :key="period">
                 <span>{{ period }}</span>
                 <span class="bar" aria-hidden="true"
-                  ><span :style="{ width: `${(value / highest) * 100}%` }"></span
+                  ><span :style="{ width: `${(value / scaleOf(item)) * 100}%` }"></span
                 ></span>
                 <span>{{ measure.format(value) }}</span>
               </li>

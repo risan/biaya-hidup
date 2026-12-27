@@ -10,13 +10,15 @@ const FILE = new URL('../data/income/world-bank.csv', import.meta.url).pathname;
 const LINES = [3, 4.2, 8.3];
 // According to the World Bank, the years before cannot be compared with these.
 const SINCE = 2015;
-const LARGEST_JUMP = 2;
+// In percentage points. The largest real step from one year to the next is 4.71.
+const LARGEST_STEP = 8;
+const LARGEST_CORRECTION = 3;
 // The numbers of 2025 came in September 2026.
 const MAX_YEARS_LATE = 2;
 
 // `answers` has the rows of the World Bank for each line, in the order of LINES.
 export function readShares(answers) {
-  const [first, ...others] = answers.map((rows, index) =>
+  const lines = answers.map((rows, index) =>
     rows
       .filter((row) => row.reporting_year >= SINCE)
       .toSorted((a, b) => a.reporting_year - b.reporting_year)
@@ -34,28 +36,54 @@ export function readShares(answers) {
         return { year: row.reporting_year, share: Number((row.headcount * 100).toFixed(2)) };
       }),
   );
-  const shares = first.map(({ year, share }, index) => [year, share, ...others.map((rows) => rows[index]?.share)]);
+  const count = Math.max(...lines.map((rows) => rows.length));
+  const shares = Array.from({ length: count }, (_, index) => [
+    SINCE + index,
+    ...lines.map((rows) => rows[index]?.share),
+  ]);
 
   shares.forEach(([year, ...values], index) => {
-    const before = shares[index - 1];
-
-    if (year !== SINCE + index || others.some((rows) => rows[index]?.year !== year)) {
-      throw new Error(`The years do not follow each other: ${shares.map(([item]) => item).join(', ')}`);
+    if (lines.some((rows) => rows[index]?.year !== year)) {
+      throw new Error(`Not each line has a share for ${year}`);
     }
 
     if (values.some((value, line) => value < values[line - 1])) {
       throw new Error(`A higher line has fewer people below it in ${year}`);
     }
-
-    if (
-      before &&
-      values.some((value, line) => Math.max(value / before[line + 1], before[line + 1] / value) > LARGEST_JUMP)
-    ) {
-      throw new Error(`The shares of ${year} are twice as high or low as the year before`);
-    }
   });
 
   return shares;
+}
+
+// `saved` and `shares` have rows of a year and its shares. A share that somebody corrected by hand in the file passes.
+export function checkChanges(saved, shares, thisYear) {
+  const known = new Map(saved.map(([year, ...values]) => [year, values]));
+  const newest = shares.at(-1)?.[0] ?? 0;
+
+  if (newest < Math.max(...known.keys())) {
+    throw new Error(`The newest year is ${newest}, and we have ${Math.max(...known.keys())}`);
+  }
+
+  shares.forEach(([year, ...values], index) => {
+    values.forEach((value, line) => {
+      const old = known.get(year)?.[line];
+      const before = shares[index - 1]?.[line + 1];
+
+      if (value === old) {
+        return;
+      }
+
+      if (Math.abs(value - old) > LARGEST_CORRECTION || Math.abs(value - before) > LARGEST_STEP) {
+        throw new Error(
+          `${year} has ${value}% for the line of ${LINES[line]}. We had ${old}, and the year before has ${before}. When it is right, add it by hand`,
+        );
+      }
+    });
+  });
+
+  if (newest < thisYear - MAX_YEARS_LATE) {
+    throw new Error(`The World Bank has nothing newer than ${newest}`);
+  }
 }
 
 async function download(line) {
@@ -86,19 +114,11 @@ async function main() {
   }
 
   const shares = readShares(answers);
-  const newest = shares.at(-1)?.[0];
-  const saved = parseCsv(await readFile(FILE, 'utf8')).at(-1).year;
+  const saved = parseCsv(await readFile(FILE, 'utf8')).map((row) => Object.values(row).map(Number));
 
-  if (!(newest >= saved)) {
-    throw new Error(`The newest year is ${newest}, and we have ${saved}`);
-  }
-
+  checkChanges(saved, shares, new Date().getUTCFullYear());
   await writeFile(FILE, toCsv(['year', ...LINES.map((line) => `usd_${line.toFixed(2)}`)], shares));
-  console.log(`World Bank ${newest}`);
-
-  if (newest < new Date().getUTCFullYear() - MAX_YEARS_LATE) {
-    throw new Error(`The World Bank has nothing newer than ${newest}`);
-  }
+  console.log(`World Bank ${shares.at(-1)[0]}`);
 }
 
 if (import.meta.main) {

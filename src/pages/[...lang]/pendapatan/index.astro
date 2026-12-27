@@ -23,7 +23,7 @@ const labels = {
   title: m.income_title(),
   lede,
   cityHref: localizeHref('/kota/x/', locale).replace('x/', ''),
-  source: m.income_source_note({ link: anchor(localizeHref('/sources/#pendapatan', locale), m.home_note_link()) }),
+  source: m.income_source_note({ worldBank: anchor('https://pip.worldbank.org', m.world_bank()), link: anchor(localizeHref('/sources/#pendapatan', locale), m.home_note_link()) }),
 };
 ---
 
