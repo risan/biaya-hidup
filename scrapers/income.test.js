@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { checkNewest, duePeriod, readSpending, readTable } from './income.js';
+import { duePeriod, lateFiles, mergeNew, readSpending, readTable } from './income.js';
 
 const names = new Map([
   ['3400', { code: '34', names: ['D I YOGYAKARTA', 'DI YOGYAKARTA'] }],
@@ -132,20 +132,37 @@ test('spending in another form stops the update', () => {
   assert.throws(read(spendingTable([papua, borneo.replace('918.109', '')])), /does not add up/);
 });
 
-test('a newest period waits until every place has it, and a number that repeats or jumps stops the update', () => {
-  const rows = (newest) =>
-    new Map([
-      ['2025-02', { '00': 3_000_000, 31: 4_800_000 }],
-      ['2025-08', newest],
-    ]);
-  const check = (newest, isRupiah = true) => [...checkNewest(rows(newest), { isRupiah }).keys()];
+const saved = new Map([
+  ['2025-02', { '00': 3_000_000, 31: 4_800_000 }],
+  ['2025-08', { '00': 3_100_000, 31: 4_800_000 }],
+]);
+const merge = (found, isRupiah = true) => mergeNew(saved, new Map(Object.entries(found)), { isRupiah });
 
-  assert.deepEqual(check({ '00': 3_100_000, 31: 4_900_000 }), ['2025-02', '2025-08']);
-  assert.deepEqual(check({ '00': 3_100_000 }), ['2025-02']);
-  assert.throws(() => check({ '00': 3_100_000, 31: 4_800_000 }), /31 has 4800000 in 2025-08, after 4800000/);
-  assert.throws(() => check({ '00': 3_100_000, 31: 49_000_000 }), /31 has/);
-  // A share of poor people can stay the same.
-  assert.deepEqual(check({ '00': 3_000_000, 31: 4_800_000 }, false), ['2025-02', '2025-08']);
+test('a new period waits until every place has it, and the ones after it too', () => {
+  const full = { '00': 3_200_000, 31: 4_900_000 };
+  const later = { '00': 3_300_000, 31: 5_000_000 };
+
+  assert.deepEqual([...merge({ '2026-02': full, '2026-08': later }).keys()].slice(2), ['2026-02', '2026-08']);
+  assert.deepEqual([...merge({ '2026-02': full, '2026-08': { 31: 5_000_000 } }).keys()].slice(2), ['2026-02']);
+  assert.deepEqual([...merge({ '2026-02': { '00': 3_200_000 }, '2026-08': later }).keys()], [...saved.keys()]);
+  assert.deepEqual(merge({}), saved);
+});
+
+test('a new number that repeats or jumps stops the update, in every period', () => {
+  const full = { '00': 3_200_000, 31: 4_900_000 };
+
+  assert.throws(() => merge({ '2026-02': { ...full, 31: 4_800_000 } }), /31 has 4800000 in 2026-02, after 4800000/);
+  // Also when a later period is there, complete or not.
+  assert.throws(() => merge({ '2026-02': { ...full, 31: 4_800_000 }, '2026-08': { '00': 3_300_000 } }), /in 2026-02/);
+  assert.throws(() => merge({ '2026-02': full, '2026-08': { '00': 32_000_000, 31: 5_000_000 } }), /00 has 32000000/);
+  // A correction of an old number.
+  assert.deepEqual(merge({ '2025-08': { 31: 5_900_000 } }).get('2025-08'), { '00': 3_100_000, 31: 5_900_000 });
+  assert.throws(() => merge({ '2025-08': { 31: 480_000 } }), /31 has 480000 in 2025-08/);
+});
+
+test('a share of poor people can stay the same, but not double', () => {
+  assert.equal(merge({ '2026-02': { '00': 3_100_000, 31: 4_800_000 } }, false).size, 3);
+  assert.throws(() => merge({ '2026-02': { '00': 31_000_000, 31: 4_800_000 } }, false), /00 has/);
 });
 
 test('the update fails when BPS is much later than before', () => {
@@ -154,4 +171,17 @@ test('the update fails when BPS is much later than before', () => {
   assert.equal(duePeriod('wages', '2027-10-24'), '2027-02');
   assert.equal(duePeriod('spending', '2027-03-24'), '2025');
   assert.equal(duePeriod('spending', '2027-04-24'), '2026');
+
+  // A file with the old numbers only, because BPS had no answer.
+  assert.deepEqual(
+    lateFiles(
+      [
+        { file: 'poverty-line', rows: new Map([['2026', {}]]) },
+        { file: 'spending', rows: new Map([['2027', {}]]) },
+        { file: 'poor-share', rows: new Map() },
+      ],
+      '2028-04-24',
+    ),
+    ['poverty-line', 'poor-share'],
+  );
 });

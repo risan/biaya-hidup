@@ -9,7 +9,7 @@ const DATA = new URL('../data/income/', import.meta.url).pathname;
 const COUNTRY = '00';
 const COUNTRY_ID = '9999';
 const RUPIAH = { min: 50_000, max: 50_000_000 };
-const PERCENT = { min: 0, max: 100 };
+const PERCENT = { min: 0.01, max: 100 };
 // The rows of the tables about the whole country: only the last one is used.
 const COUNTRY_ROWS = new Map([
   ['1', { names: ['Kota'] }],
@@ -206,27 +206,35 @@ export function readSpending({ title, table }, codes) {
   return { food, total };
 }
 
-// The rows without a newest one that lacks places of the one before: BPS is still filling it. In rupiah, the same number
-// again, or twice as much, is a mistake of BPS.
-export function checkNewest(rows, { isRupiah }) {
-  const [before, newest] = [...rows.keys()].sort().slice(-2);
+// The saved numbers with the new ones. A new period waits until it has every place of the one before: BPS is still filling
+// it. Each number that is new or changed is compared with the one before it, because BPS makes mistakes: twice as much or
+// as little stops the update, and in rupiah also the same number again.
+export function mergeNew(saved, found, { isRupiah }) {
+  const merged = mergeDays(saved, found);
+  const rows = new Map();
+  const last = {};
+  let before = {};
 
-  if (!newest) {
-    return rows;
-  }
+  for (const period of [...merged.keys()].sort()) {
+    const row = merged.get(period);
 
-  const [old, now] = [rows.get(before), rows.get(newest)];
-
-  if (Object.keys(old).some((code) => !(code in now))) {
-    return new Map([...rows].filter(([period]) => period !== newest));
-  }
-
-  for (const [code, value] of Object.entries(now)) {
-    const last = Number(old[code]);
-
-    if (isRupiah && last && (Number(value) === last || value > last * MAX_JUMP || value < last / MAX_JUMP)) {
-      throw new Error(`${code} has ${value} in ${newest}, after ${last} in ${before}`);
+    if (!saved.has(period) && Object.keys(before).some((code) => !(code in row))) {
+      break;
     }
+
+    for (const [code, value] of Object.entries(row)) {
+      const isNew = saved.get(period)?.[code] !== value;
+      const isJump = value > last[code] * MAX_JUMP || value < last[code] / MAX_JUMP;
+
+      if (isNew && (isJump || (isRupiah && value === last[code]))) {
+        throw new Error(`${code} has ${value} in ${period}, after ${last[code]}`);
+      }
+
+      last[code] = value;
+    }
+
+    rows.set(period, row);
+    before = row;
   }
 
   return rows;
@@ -244,6 +252,12 @@ export function duePeriod(file, today) {
   return String(month >= 4 ? year - 1 : year - 2);
 }
 
+// The files without the last period that they must have.
+export const lateFiles = (files, today) =>
+  files
+    .filter(({ file, rows }) => ([...rows.keys()].sort().at(-1) ?? '') < duePeriod(file, today))
+    .map(({ file }) => file);
+
 async function main() {
   const { values } = parseArgs({ options: { from: { type: 'string' } } });
   const today = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
@@ -258,7 +272,8 @@ async function main() {
       { code: place.code, names: [place.bps_name, place.wage_name].filter(Boolean) },
     ]),
   ]);
-  const found = new Map();
+  // A file is also checked when BPS has no answer for it.
+  const found = new Map(TABLES.map(({ file }) => [file, new Map()]));
 
   if (!process.env.BPS_API_KEY) {
     throw new Error('BPS_API_KEY is empty');
@@ -270,7 +285,7 @@ async function main() {
 
       // The table of the wages has years without any number.
       if (answer?.tahun?.length) {
-        found.set(file, mergeDays(found.get(file) ?? new Map(), readTable(answer, names, { ...table, year })));
+        found.set(file, mergeDays(found.get(file), readTable(answer, names, { ...table, year })));
       }
     }
   }
@@ -294,7 +309,7 @@ async function main() {
     files.push({
       file,
       path,
-      rows: checkNewest(mergeDays(await readDays(path), rows), { isRupiah: file !== 'poor-share' }),
+      rows: mergeNew(await readDays(path), rows, { isRupiah: file !== 'poor-share' }),
     });
   }
 
@@ -302,14 +317,13 @@ async function main() {
     await writeFile(path, toCsv(rows));
   }
 
-  const newest = files.map(({ file, rows }) => ({ file, period: [...rows.keys()].sort().at(-1) }));
-  const late = newest.filter(({ file, period }) => period < duePeriod(file, today));
+  const late = lateFiles(files, today);
 
-  console.log(newest.map(({ file, period }) => `${file} ${period}`).join(', '));
+  console.log(files.map(({ file, rows }) => `${file} ${[...rows.keys()].sort().at(-1)}`).join(', '));
 
   // The numbers above are good, so the workflow saves them also when this fails.
   if (late.length) {
-    throw new Error(`BPS has no new numbers for ${late.map(({ file }) => file).join(', ')}`);
+    throw new Error(`BPS has no new numbers for ${late.join(', ')}`);
   }
 }
 

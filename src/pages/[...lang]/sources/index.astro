@@ -79,6 +79,7 @@ const ministryPlaces = ministry.regions.filter(inMinistry).length;
 
     <h2 id="pendapatan">{m.income_title()}</h2>
     <p set:html={m.income_source(incomeLinks)} />
+    <p set:html={m.income_country_source({ line: bpsTable('2/MTgyIzI=', m.income_line()), poor: bpsTable('2/MTg0IzI=', m.income_poor()) })} />
     <p>{m.income_method()}</p>
     <p set:html={m.income_correction({ link: bpsTable('2/MjQ3NSMy', m.income_other_table()) })} />
 

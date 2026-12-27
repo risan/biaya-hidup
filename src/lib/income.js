@@ -40,13 +40,15 @@ const measuresOf = (code) =>
 
 export const foodShareOf = (code) => numberOf(food, code) / incomeOf('spending', code);
 
-// The average wage next to the minimum wage (UMP) of the same year.
+// The average wage next to the minimum wage (UMP) of the same year. Null while the ministry does not have that UMP yet.
 export const minimumYear = Number(incomePeriod('wage').slice(0, 4));
 
 export function wageShareOf(code) {
   const { history } = provinceWages.find((province) => province.code === code);
 
-  return incomeOf('wage', code) / history.find(({ year }) => year === minimumYear).wage;
+  const minimum = history.find(({ year }) => year === minimumYear);
+
+  return minimum ? incomeOf('wage', code) / minimum.wage : null;
 }
 
 export const incomeCountry = { code: COUNTRY, ...measuresOf(COUNTRY), foodShare: foodShareOf(COUNTRY) };

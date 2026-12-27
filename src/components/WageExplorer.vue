@@ -166,7 +166,7 @@ onMounted(load);
           </button>
           <div v-if="item.code === province" class="wage-details">
             <p class="cost">{{ costText(item) }}</p>
-            <p class="cost">{{ averageText(item) }}</p>
+            <p v-if="item.averageShare" class="cost">{{ averageText(item) }}</p>
             <h2 class="group-title">{{ labels.buys }}</h2>
             <dl class="buys">
               <div v-for="food in item.buys" :key="food.id">

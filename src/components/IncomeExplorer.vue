@@ -157,7 +157,10 @@ watch(byCity, () => {
 // A place that the reader chose on the map can be far down in the list.
 watch(place, async () => {
   await nextTick();
-  list.value.querySelector('.is-city, .is-selected')?.scrollIntoView({ block: 'nearest' });
+  // The row of a city is inside the one of its province.
+  (list.value.querySelector('.is-city') ?? list.value.querySelector('.is-selected'))?.scrollIntoView({
+    block: 'nearest',
+  });
 });
 onMounted(load);
 </script>

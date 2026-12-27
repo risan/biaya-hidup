@@ -110,8 +110,8 @@ export function incomeLabels(locale) {
     },
     notes: {
       wage: m.income_wage_note({
-        count: incomeProvinces.filter(({ wageShare }) => wageShare < 1).length,
-        total: incomeProvinces.length,
+        count: incomeProvinces.filter(({ wageShare }) => wageShare !== null && wageShare < 1).length,
+        total: incomeProvinces.filter(({ wageShare }) => wageShare !== null).length,
         year: minimumYear,
       }),
       spending: m.income_spending_note({ share: formatShare(incomeCountry.foodShare, locale) }),

@@ -151,13 +151,16 @@ so it is not a separate check.
   184. `data/income/places.csv` has the number and the name that BPS uses for
   each province, city and regency; `wage_name` is the other name of a province in the table of the wages.
 - Table 945 has no numbers for its cells, only HTML. The collector checks that food and other spending add up to the total.
-- It saves nothing when a table, place or column has another name, or when a new number is the same as the one before it, or
-  twice as high or low. A new year waits until BPS has it for every place that the year before has. The run fails when BPS
+- It saves nothing when a table, place or column has another name, or when a new or changed number is twice as high or
+  low as the one before it, or the same in rupiah. When such a number is right, add it to the CSV by hand. A new year waits
+  until BPS has it for every place that the year before has. The run fails when BPS
   is months later than in 2026.
 - One number is not from table 583: it repeats the wage of February 2025 in Jakarta in August. Table 2475, by industry, has
   Rp5,903,603 there. In December 2026, all other wages in both tables were the same, except that 2475 did not have West
   Kalimantan in February 2025. Two numbers are left out: the poverty line of
   Jember in 2004, which is Rp102 there, and the spending in West Nusa Tenggara in 2012, whose parts do not add up.
+  The files keep the other old numbers of BPS: some poverty lines double from 2004 to 2005, and Nduga has the same one in
+  2014 and 2015, because BPS had no survey there.
 - BPS counts employees with a regular employer, whatever their working hours, and not casual workers. So the average can be
   lower than the minimum wage.
 - Some provincial offices of BPS publish spending or wages by city, each in its own form. The site does not have these.

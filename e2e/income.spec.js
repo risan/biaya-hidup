@@ -46,6 +46,20 @@ test('a click on the map of the poverty line opens the city in its province', as
   await expect(page.locator('.income-list .is-selected')).toContainText('Kalimantan');
 });
 
+test('a city that is far down in its province is in sight', async ({ page, request }) => {
+  const newest = parseCsv(await (await request.get('/csv/pendapatan/garis-kemiskinan.csv')).text()).at(-1);
+  const codes = Object.keys(newest)
+    .filter((code) => code.startsWith('35.'))
+    .toSorted((a, b) => newest[a] - newest[b]);
+
+  for (const viewport of [{ width: 1280, height: 800 }, PHONE]) {
+    await page.setViewportSize(viewport);
+    await page.goto(`/pendapatan/?peta=garis&wilayah=${codes[0]}`);
+    await expect(page.locator('.is-city')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.cities tbody tr').last()).toHaveClass('is-city');
+  }
+});
+
 test('the page of a city has its poverty line, and the wage of its province', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await page.goto('/kota/kab-sleman/');
