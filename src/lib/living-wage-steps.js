@@ -2,6 +2,7 @@
 export const ADULT_KCAL = 3000;
 // The healthy diet of the FAO, whose 11 foods have the kcal of `foods.csv`.
 export const DIET_KCAL = 2330;
+const CHILD_SHARE = 0.5;
 // 2 adults, and 2 children who each count as half an adult.
 export const FAMILY_ADULTS = 3;
 export const FOOD_SHARE = 0.45;
@@ -52,12 +53,20 @@ export function fillPrices(items) {
   return filled;
 }
 
+export const countAdults = (adults, children) => adults + children * CHILD_SHARE;
+
+// What a family needs in a month, from the cost of the food of one adult for a day.
+export function familyNeed(day, adults) {
+  const food = Math.round(day * adults * MONTH_DAYS);
+
+  return { food, total: Math.round(food / FOOD_SHARE / ROUNDING) * ROUNDING };
+}
+
 // `prices` has the price of each food per kg or litre, in the order of `foods`. Each step starts from whole grams and rupiah, so that a
 // reader who repeats it finds the same numbers.
 export function livingWage(foods, prices) {
   const costs = foods.map((food, index) => Math.round(((gramsOf(food) / 1000) * prices[index]) / food.unitKg));
   const day = costs.reduce((total, cost) => total + cost, 0);
-  const food = Math.round(day * FAMILY_ADULTS * MONTH_DAYS);
 
-  return { costs, day, food, total: Math.round(food / FOOD_SHARE / ROUNDING) * ROUNDING };
+  return { costs, day, ...familyNeed(day, FAMILY_ADULTS) };
 }

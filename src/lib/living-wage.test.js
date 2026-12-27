@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ADULT_KCAL, DIET_KCAL, fillPrices, gramsOf, livingWage, median } from './living-wage-steps.js';
+import {
+  ADULT_KCAL,
+  countAdults,
+  DIET_KCAL,
+  familyNeed,
+  fillPrices,
+  gramsOf,
+  livingWage,
+  median,
+} from './living-wage-steps.js';
 import { dietFoods, livingCountry, livingWageOf } from './living-wage.js';
 import { places } from './ministry.js';
 
@@ -26,6 +35,9 @@ test('a family needs the food of 3 adults for a month, and that is 45% of all', 
   assert.equal(day, 30_000);
   assert.equal(month, 2_737_500);
   assert.equal(total, 6_080_000);
+  // The page about a salary has families of other sizes.
+  assert.deepEqual(familyNeed(day, countAdults(2, 2)), { food: month, total });
+  assert.deepEqual(familyNeed(day, countAdults(1, 1)), { food: 1_368_750, total: 3_040_000 });
 });
 
 const place = (code, price) => ({ code, provinceCode: code.slice(0, 2), price });

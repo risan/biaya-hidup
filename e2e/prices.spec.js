@@ -232,6 +232,8 @@ test('no page is wider than a small phone', async ({ page }) => {
     '/upah/?provinsi=35',
     '/upah/layak/?kota=31.71',
     '/pendapatan/?peta=miskin&wilayah=35.78',
+    '/gaji/?kota=71.09',
+    '/en/gaji/',
     '/sewa/?kota=31',
     '/sekolah/?kota=35.78',
     '/en/angkutan/',

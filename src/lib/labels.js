@@ -402,3 +402,39 @@ export const foodOptions = (locale, list = foods) =>
 // By province, from west to east, as in the region codes.
 export const cityOptions = (regions) =>
   regions.map(({ code, slug, name, province, point }) => ({ code, slug, name, province, point }));
+
+export const salaryLabels = () => ({
+  ...placeLabels(),
+  salary: m.salary_amount(),
+  adults: m.salary_adults_label(),
+  children: m.salary_children_label(),
+  adultTexts: [1, 2, 3, 4].map((count) => [String(count), count === 1 ? m.salary_adult() : m.salary_adults({ count })]),
+  childTexts: [0, 1, 2, 3, 4, 5].map((count) => [
+    String(count),
+    [m.salary_no_children(), m.salary_child()][count] ?? m.salary_children({ count }),
+  ]),
+  answers: Object.fromEntries(
+    Object.entries({ more: m.salary_enough, less: m.salary_short, same: m.salary_same }).map(([id, text]) => [
+      id,
+      text({ difference: '{difference}', family: '{family}', place: '{place}', need: '{need}' }),
+    ]),
+  ),
+  empty: m.salary_empty(),
+  yours: m.salary_yours(),
+  need: m.salary_need(),
+  perMonth: m.wage_month(),
+  first: m.salary_first(),
+  amount: m.salary_rupiah(),
+  share: m.salary_share(),
+  food: m.salary_food(),
+  afterFood: m.salary_after_food(),
+  rent: m.rent_contract_name({ year: rent.year }),
+  afterRent: m.salary_after_rent(),
+  noRent: m.salary_no_rent(),
+  notEnough: m.salary_not_enough(),
+  unknown: m.cost_unknown(),
+  oneJakarta: m.inflation_jakarta(),
+  others: m.salary_others({ place: '{place}' }),
+  allJakarta: m.versus_jakarta(),
+  openCity: m.open_cost({ name: '{name}' }),
+});

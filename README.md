@@ -269,6 +269,12 @@ The 3,000 kcal, the 3 adults and the 45% are those of the Asia Floor Wage Allian
   by hand.
 - We do not use the numbers of WageIndicator and the Anker Research Institute, because their terms do not allow it.
 
+## Is a Salary Enough?
+
+`/gaji/` compares a pay with the need of a family of another size, by the same steps: food for each adult, with a child as half
+an adult, is 45% of all. The calculation runs in the browser, and the pay is never sent, saved or put in the address. Within
+5% of the need, the page says that the two are almost the same, because the need is an estimate.
+
 ## Rent, School Fees and Fares
 
 - BPS has no table with these prices. They are in two of its yearly books *Harga Konsumen Beberapa Barang dan Jasa Kelompok …*:

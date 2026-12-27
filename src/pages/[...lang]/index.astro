@@ -88,7 +88,7 @@ const fuelItems = fuels.map((fuel) => {
     </div>
     <div>
       <CityPicker client:load cities={cityOptions(places)} labels={{ ...pickerLabels(), cityHref: localizeHref('/kota/x/', locale).replace('x/', '') }} />
-      <p class="actions"><a class="btn" href={localizeHref('/kota/bandingkan/', locale)}>{m.versus_see()}</a></p>
+      <p class="actions"><a class="btn" href={localizeHref('/gaji/', locale)}>{m.salary_title()}</a> <a class="btn" href={localizeHref('/kota/bandingkan/', locale)}>{m.versus_see()}</a></p>
     </div>
   </div>
 
