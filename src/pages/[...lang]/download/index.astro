@@ -53,6 +53,7 @@ const incomeFiles = [
   ['makanan', m.csv_income_food()],
   ['garis-kemiskinan', m.csv_income_line()],
   ['penduduk-miskin', m.csv_income_poor()],
+  ['bank-dunia', m.csv_world_bank()],
 ].map(([name, contents]) => fileOf('pendapatan', name, incomeCsv(name), contents));
 const fuelFiles = [
   ...fuels.map(({ id, name }) => fileOf('bbm', id, fuelCsv(id), m.csv_fuel({ name }))),

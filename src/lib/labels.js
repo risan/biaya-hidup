@@ -1,8 +1,16 @@
 import { foodName, foods, GROUPS } from './data.js';
-import { formatDate, formatMonth, formatNumber, formatShare } from './format.js';
+import { formatDate, formatMonth, formatNumber, formatPercent, formatRupiah, formatShare } from './format.js';
 import { fuelDate, fuelSeen, isFuelOld } from './fuel.js';
 import { isLpgOld, lpgDate, lpgSeen } from './lpg.js';
-import { incomeCountry, incomePeriod, incomePeriods, incomeProvinces, minimumYear } from './income.js';
+import {
+  incomeCountry,
+  incomePeriod,
+  incomePeriods,
+  incomeProvinces,
+  minimumYear,
+  WORLD_BANK_LINE,
+  worldBankShares,
+} from './income.js';
 import * as m from '../paraglide/messages.js';
 
 export function decisionName({ number, isMinistry, isNews }, province) {
@@ -93,7 +101,17 @@ export const incomeFacts = (locale) => ({
   spending: m.income_spending_fact({ period: incomePeriod('spending') }),
   line: m.income_line_fact({ period: incomePeriod('line') }),
   poor: m.income_poor_fact({ period: incomePeriod('poor') }),
+  worldBank: m.world_bank_fact({ period: worldBankShares.at(-1).year }),
 });
+
+// How the World Bank counts the same people.
+const worldBankText = (locale) =>
+  m.world_bank_note({
+    share: formatPercent(worldBankShares.at(-1).share, locale),
+    year: worldBankShares.at(-1).year,
+    line: formatRupiah(WORLD_BANK_LINE.rupiah, locale),
+    lineYear: WORLD_BANK_LINE.year,
+  });
 
 export function incomeLabels(locale) {
   const facts = incomeFacts(locale);
@@ -118,8 +136,8 @@ export function incomeLabels(locale) {
         year: minimumYear,
       }),
       spending: m.income_spending_note({ share: formatShare(incomeCountry.foodShare, locale) }),
-      line: m.income_line_note(),
-      poor: m.income_poor_note(),
+      line: `${m.income_line_note()} ${worldBankText(locale)}`,
+      poor: `${m.income_poor_note()} ${worldBankText(locale)}`,
     },
     periods: {
       wage: incomePeriods('wage').map((period) => formatMonth(period, locale, 'short')),
@@ -131,6 +149,7 @@ export function incomeLabels(locale) {
     foodShare: m.income_food_share({ share: '{share}' }),
     cities: m.income_cities(),
     history: m.wage_history(),
+    worldBank: { title: m.world_bank_history(), years: worldBankShares.toReversed() },
   };
 }
 

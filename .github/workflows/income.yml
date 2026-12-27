@@ -27,13 +27,16 @@ jobs:
         with:
           node-version-file: .node-version
 
-      # The collector has no dependencies.
+      # The collectors have no dependencies.
       - run: node --test scrapers/income.test.js
       - run: node scrapers/income.js
         env:
           BPS_API_KEY: ${{ secrets.BPS_API_KEY }}
 
-      # The collector writes only good numbers. It can still fail after that, when BPS is late.
+      - run: node --test scrapers/world-bank.test.js && node scrapers/world-bank.js
+        if: ${{ !cancelled() }}
+
+      # The collectors write only good numbers. They can still fail after that, when a source is late.
       - name: Commit data
         if: ${{ !cancelled() }}
         run: |

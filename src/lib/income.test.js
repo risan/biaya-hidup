@@ -9,6 +9,8 @@ import {
   incomeProvinces,
   minimumYear,
   wageShareOf,
+  WORLD_BANK_LINE,
+  worldBankShares,
 } from './income.js';
 
 test('every province has all numbers, and every city and regency its poverty line', () => {
@@ -43,6 +45,14 @@ test('the numbers are those of BPS', () => {
   // The table of BPS repeats the wage of February here.
   assert.equal(at('wage', '31', '2025-08'), 5903603);
   assert.ok(incomeOf('line', '34.04') > 570_000);
+});
+
+test('the World Bank has more people below its line than BPS', () => {
+  const { year, share } = worldBankShares.at(-1);
+
+  assert.ok(Number(year) >= WORLD_BANK_LINE.year);
+  assert.ok(share > incomeCountry.poor.value && share < 100);
+  assert.equal(WORLD_BANK_LINE.rupiah, 1_550_000);
 });
 
 test('the wage is compared with the minimum wage of its own year', () => {
