@@ -1,0 +1,58 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { formatList, formatRupiah } from '../../../lib/format.js';
+import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
+import { lpgDateText } from '../../../lib/labels.js';
+import { lpgGroups, withoutLpg } from '../../../lib/lpg.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'id';
+const lede = m.lpg_lede({ date: lpgDateText(locale) });
+---
+
+<Base title={m.lpg_title()} description={lede} section="fuel">
+  <h1 class="page-title">{m.lpg_title()}</h1>
+  <p class="lede">{lede}</p>
+  <table class="tbl lpg">
+    <thead>
+      <tr>
+        <th scope="col">{m.fuel_region()}</th>
+        <th scope="col" class="num">5,5 kg</th>
+        <th scope="col" class="num">12 kg</th>
+      </tr>
+    </thead>
+    <tbody>
+      {lpgGroups.map(({ small, large, names }) => (
+        <tr>
+          <td>{formatList(names, locale)}</td>
+          <td class="num"><strong>{formatRupiah(small, locale)}</strong></td>
+          <td class="num"><strong>{formatRupiah(large, locale)}</strong></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <div class="notes">
+    <p>{m.lpg_agent()}</p>
+    <p>{m.lpg_missing({ names: formatList(withoutLpg, locale) })}</p>
+    <p set:html={m.lpg_subsidy({ link: anchor(localizeHref('/sources/#lpg', locale), m.home_note_link()) })} />
+    <p><a class="btn" href={localizeHref('/bbm/', locale)}>{m.see_fuel()}</a></p>
+  </div>
+</Base>
+
+<style>
+  .lpg,
+  .notes {
+    max-width: 68ch;
+    margin-top: var(--s-4);
+  }
+
+  .lpg td:first-child {
+    white-space: normal;
+  }
+
+  .notes p {
+    margin: 0 0 var(--s-3);
+  }
+</style>

@@ -1,7 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import { bank } from '../../../lib/data.js';
-import { bankZip, cityWageCsv, foodCsv, fuelCsv, incomeCsv, inflationCsv, INFLATION_FILES, inflationZip, ministryZip, costCsv, electricityCsv, stationsCsv, wageCsv } from '../../../lib/downloads.js';
+import { bankZip, cityWageCsv, foodCsv, fuelCsv, incomeCsv, inflationCsv, INFLATION_FILES, inflationZip, lpgCsv, ministryZip, costCsv, electricityCsv, stationsCsv, wageCsv } from '../../../lib/downloads.js';
 import { formatBytes, formatNumber } from '../../../lib/format.js';
 import { localePaths } from '../../../lib/i18n.js';
 import { months } from '../../../lib/inflation.js';
@@ -57,6 +57,7 @@ const incomeFiles = [
 const fuelFiles = [
   ...fuels.map(({ id, name }) => fileOf('bbm', id, fuelCsv(id), m.csv_fuel({ name }))),
   fileOf('bbm', 'spbu', stationsCsv(), m.csv_stations()),
+  fileOf('bbm', 'lpg', lpgCsv(), m.csv_lpg()),
 ];
 const groups = [
   { title: m.inflation_title(), files: inflationFiles },

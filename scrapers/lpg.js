@@ -1,9 +1,9 @@
-// The prices of Bright Gas (LPG) at the agents of Pertamina, by region. Each list has two rows, one for each cylinder.
+// The prices of Bright Gas (LPG) at the agents of Pertamina, by region. The site does not answer GitHub, so `home-fetcher/`
+// saves the page here first. Each list has two rows, one for each cylinder.
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseCsv, toCsv } from '../src/lib/csv.js';
+import { isUnseen } from '../src/lib/fuel-prices.js';
 
-// The page https://pertaminapatraniaga.com/page/harga-terbaru-lpg shows this.
-const PAGE = 'https://pertaminapatraniaga.com/api/api/v1/post/get-by-slug/page/harga-terbaru-lpg';
 const DATA = new URL('../data/lpg/', import.meta.url).pathname;
 // The columns have the picture of a cylinder as their name.
 const SIZES = [
@@ -121,13 +121,8 @@ async function main() {
   const [regions, rows] = await Promise.all(
     ['regions', 'prices'].map(async (name) => parseCsv(await readFile(`${DATA}${name}.csv`, 'utf8'))),
   );
-  const response = await fetch(PAGE, { signal: AbortSignal.timeout(60_000) });
-
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
-  }
-
-  const list = readList(await response.json(), regions);
+  const list = readList(JSON.parse(await readFile(`${DATA}source/page.json`, 'utf8')), regions);
+  const checked = (await readFile(`${DATA}source/checked.txt`, 'utf8')).trim();
   const header = ['from', 'size', ...regions.map(({ code }) => code)];
 
   await writeFile(
@@ -138,6 +133,10 @@ async function main() {
     ),
   );
   console.log(`Price list of ${list.date}`);
+
+  if (isUnseen(checked, new Date().toISOString().slice(0, 10))) {
+    throw new Error(`The container at home last checked the prices on ${checked}. See home-fetcher/README.md.`);
+  }
 }
 
 if (import.meta.main) {

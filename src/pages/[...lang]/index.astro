@@ -131,7 +131,7 @@ const fuelItems = fuels.map((fuel) => {
       <h2>{m.fuel_title()}</h2>
       <p class="muted small">{m.fuel_home_note({ date: fuelDateText(locale) })}</p>
       <FuelPrices items={fuelItems} />
-      <p class="buttons"><a class="btn" href={localizeHref('/bbm/', locale)}>{m.see_fuel()}</a> <a class="btn" href={localizeHref('/bbm/spbu/', locale)}>{m.stations_short()}</a></p>
+      <p class="buttons"><a class="btn" href={localizeHref('/bbm/', locale)}>{m.see_fuel()}</a> <a class="btn" href={localizeHref('/bbm/spbu/', locale)}>{m.stations_short()}</a> <a class="btn" href={localizeHref('/bbm/lpg/', locale)}>{m.lpg_short()}</a></p>
     </section>
     <section class="card is-wide">
       <h2>{m.electricity_title()}</h2>

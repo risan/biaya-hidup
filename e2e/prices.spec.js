@@ -251,6 +251,7 @@ test('no page is wider than a small phone', async ({ page }) => {
     '/pendapatan/?peta=miskin&wilayah=35.78',
     '/bbm/?bbm=pertamax',
     '/bbm/spbu/',
+    '/bbm/lpg/',
     '/en/listrik/',
     '/harga/minyak-kemasan-1/',
     '/kota/',

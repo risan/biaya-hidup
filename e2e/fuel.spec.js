@@ -71,3 +71,21 @@ test('the page of a city and the start page have the fuel prices', async ({ page
   await page.getByRole('link', { name: 'Lihat peta harga BBM' }).click();
   await expect(page).toHaveURL('/bbm/');
 });
+
+test('the LPG prices are in a table, and on the page of a city', async ({ page, request }) => {
+  const [header, small] = (await (await request.get('/csv/bbm/lpg.csv')).text())
+    .trim()
+    .split('\n')
+    .filter((line, index, lines) => index === 0 || index === lines.length - 2)
+    .map((line) => line.split(','));
+  const price = `Rp${Number(small[header.indexOf('21.71')]).toLocaleString('id-ID')}`;
+
+  await page.goto('/bbm/');
+  await page.getByRole('link', { name: 'Harga LPG di semua provinsi' }).click();
+  await expect(page).toHaveURL('/bbm/lpg/');
+  await expect(page.locator('.lpg tbody tr').filter({ hasText: 'Kota Batam' })).toContainText(price);
+  await page.goto('/kota/batam/');
+  await expect(page.locator('main')).toContainText(`${price} untuk tabung 5,5 kg`);
+  await page.goto('/kota/kupang/');
+  await expect(page.locator('main')).toContainText('tidak punya harga LPG Bright Gas untuk Nusa Tenggara Timur');
+});

@@ -15,6 +15,7 @@ cat > fetch <<EOF
 case "\$1" in
   wages) [ ! -f "$work/down" ] && cp "$work/new" "\$2/list.json" ;;
   fuel) [ ! -f "$work/fuel-down" ] && cp "$work/new-fuel" "\$2" ;;
+  lpg) [ ! -f "$work/lpg-down" ] && cp "$work/new-lpg" "\$2" ;;
 esac
 EOF
 # Not a Monday, unless a test changes it.
@@ -28,6 +29,7 @@ EOF
 echo 3 > weekday
 echo 2026-01-07 > today
 echo 10000 > new-fuel
+echo 107000 > new-lpg
 PATH="$work:$PATH"
 sed "s#/srv/biaya-hidup/repo#$work/repo#; s#/usr/local/bin/biaya-hidup-fetch#$work/fetch#; s#sleep .*#sleep 0#" "$script" > run
 chmod +x fetch run date
@@ -49,6 +51,10 @@ change() {
 # The fuel prices on the remote, and the day when they were checked.
 fuel() {
   echo "$(git -C remote.git show main:data/fuel/source/prices.json) $(git -C remote.git show main:data/fuel/source/checked.txt)"
+}
+
+lpg() {
+  echo "$(git -C remote.git show main:data/lpg/source/page.json) $(git -C remote.git show main:data/lpg/source/checked.txt)"
 }
 
 # expect <what happened> <exit status> <list on the remote> <commits on the remote>
@@ -123,4 +129,13 @@ touch down
 echo 17000 > new-fuel
 echo 2026-01-26 > today
 expect 'the fuel prices arrive while the ministry is down' 1 five 13
+[ "$(fuel)" = '17000 2026-01-26' ]
+
+rm down
+touch fuel-down
+echo 108000 > new-lpg
+echo 3 > weekday
+echo 2026-01-28 > today
+expect 'the LPG prices arrive while the fuel prices are down' 1 five 14
+[ "$(lpg)" = '108000 2026-01-28' ]
 [ "$(fuel)" = '17000 2026-01-26' ]
