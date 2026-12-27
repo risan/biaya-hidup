@@ -1,0 +1,54 @@
+---
+// What people earn and spend, on the page of a city or regency. BPS has the wage and the spending only for its province.
+import { formatPercent, formatRupiah } from '../lib/format.js';
+import { localizeHref } from '../lib/i18n.js';
+import { icon } from '../lib/icons.js';
+import { incomeOf } from '../lib/income.js';
+import { incomeFacts } from '../lib/labels.js';
+import { cityWage, decisionsOf, provinceWageIn } from '../lib/wages.js';
+import * as m from '../paraglide/messages.js';
+
+const { region } = Astro.props;
+const locale = Astro.currentLocale ?? 'id';
+const { code, name, province, provinceCode } = region;
+const { current } = decisionsOf(provinceCode);
+const ownWage = current ? cityWage(code, current) : null;
+const provinceWage = provinceWageIn(provinceCode);
+const facts = incomeFacts(locale);
+const rupiah = (value) => formatRupiah(value, locale);
+const rows = [
+  ownWage !== null
+    ? [m.income_minimum({ year: current.year }), name, rupiah(ownWage)]
+    : [m.income_minimum({ year: provinceWage.year }), province, rupiah(provinceWage.wage)],
+  [facts.wage, province, rupiah(incomeOf('wage', provinceCode))],
+  [facts.spending, province, rupiah(incomeOf('spending', provinceCode))],
+  [facts.line, name, rupiah(incomeOf('line', code))],
+  [facts.poor, name, formatPercent(incomeOf('poor', code), locale)],
+];
+---
+
+<h2>{m.income_title()}</h2>
+<div class="table-scroll income-table">
+  <table class="tbl">
+    <thead><tr><th scope="col">{m.income_per_month()}</th><th scope="col">{m.income_where()}</th><th scope="col" class="num">{m.income_number()}</th></tr></thead>
+    <tbody>
+      {rows.map(([label, place, text]) => <tr><td>{label}</td><td>{place}</td><td class="num"><strong>{text}</strong></td></tr>)}
+    </tbody>
+  </table>
+</div>
+<p class="muted small">{m.income_city_note()}</p>
+<p class="actions">
+  <a class="btn" href={localizeHref(`/pendapatan/?peta=garis&wilayah=${code}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
+</p>
+
+<style>
+  .income-table {
+    max-width: 640px;
+    margin-bottom: var(--s-3);
+  }
+
+  /* On a phone, the long names wrap, so that the numbers are in sight. */
+  .income-table .tbl :is(td, th):not(.num) {
+    white-space: normal;
+  }
+</style>
