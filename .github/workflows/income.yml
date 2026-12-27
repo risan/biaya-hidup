@@ -31,7 +31,7 @@ jobs:
           node-version-file: .node-version
 
       # The collector has no dependencies.
-      - run: node --test scrapers/income.test.js || true
+      - run: node --test scrapers/income.test.js
       - run: node scrapers/income.js --from 2004
         env:
           BPS_API_KEY: ${{ secrets.BPS_API_KEY }}

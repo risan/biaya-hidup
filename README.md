@@ -155,7 +155,7 @@ so it is not a separate check.
   is months later than in 2026.
 - One number is not from table 583: it repeats the wage of February 2025 in Jakarta in August. Table 2475, by industry, has
   Rp5,903,603 there. In December 2026, all other wages in both tables were the same, except that 2475 did not have West
-  Kalimantan in February 2025.
+  Kalimantan in February 2025. The poverty line of Jember in 2004 is left out: BPS has Rp102.
 - BPS counts employees with a regular employer, whatever their working hours, and not casual workers. So the average can be
   lower than the minimum wage.
 - Some provincial offices of BPS publish spending or wages by city, each in its own form. The site does not have these.

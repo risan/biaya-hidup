@@ -51,6 +51,19 @@ test('a table becomes numbers by period and region code', () => {
   );
 });
 
+test('a known mistake of BPS is corrected, until BPS corrects it', () => {
+  const jakarta = new Map([['3100', { code: '31', names: ['DKI JAKARTA'] }]]);
+  const read = (wage) =>
+    readTable(
+      answer({ vervar: [{ val: 3100, label: 'DKI JAKARTA' }], datacontent: { 3100583752125190: wage } }),
+      jakarta,
+      table,
+    ).get('2025-08');
+
+  assert.deepEqual(read(4878943), { 31: 5903603 });
+  assert.deepEqual(read(5900000), { 31: 5900000 });
+});
+
 test('another table, year or place, and an impossible number stop the update', () => {
   const read = (changes) => () => readTable(answer(changes), names, table);
 
@@ -68,7 +81,7 @@ const spendingTable = (rows, years = ['2025', '2026']) => ({
   title:
     'Rata\u2011Rata Pengeluaran per Kapita Sebulan Untuk Makanan dan Bukan Makanan di Daerah Perkotaan dan Perdesaan Menurut Provinsi (rupiah), 2025-2026',
   table: [
-    row('Provinsi', 'Makanan', 'Bukan Makanan', 'Jumlah'),
+    row('Provinsi', 'Makanan', 'Bukan makanan', 'Jumlah'),
     row(...years, ...years, ...years),
     ...rows,
     row('Sumber : Publikasi Statistik Indonesia'),

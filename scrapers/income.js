@@ -39,13 +39,18 @@ const TABLES = [
     range: PERCENT,
   },
 ];
-// The table repeats the wage of February 2025 in Jakarta in August. Table 2475, with the same wages by industry, has
-// another number there. All its other wages are the same.
-const REPEATED = { period: '2025-08', code: '31', wrong: 4_878_943, right: 5_903_603 };
+// Wrong numbers of BPS, by table, period and region code. When BPS corrects one, its new number counts.
+const MISTAKES = {
+  // The wage of February again. Table 2475, with the same wages by industry, has another number, and all its other wages
+  // are the same.
+  '583 2025-08 31': { wrong: 4_878_943, right: 5_903_603 },
+  // Jember, in rupiah.
+  '624 2004 35.09': { wrong: 102, right: null },
+};
 const SPENDING_TABLE = 945;
 const SPENDING_TITLE =
   'Rata-Rata Pengeluaran per Kapita Sebulan Untuk Makanan dan Bukan Makanan di Daerah Perkotaan dan Perdesaan Menurut Provinsi (rupiah)';
-const SPENDING_PARTS = ['Makanan', 'Bukan Makanan', 'Jumlah'];
+const SPENDING_PARTS = ['makanan', 'bukan makanan', 'jumlah'];
 const MAX_ROUNDING = 2;
 const MAX_JUMP = 2;
 
@@ -77,13 +82,18 @@ export function readTable(answer, names, { id, title, column, periods, range, ye
     }
 
     for (const { val: period, label: name } of answer.turtahun) {
-      const value = answer.datacontent[`${val}${id}${part.val}${time.val}${period}`];
-
-      if (!(name.trim() in periods) || value === undefined || value === null) {
+      if (!(name.trim() in periods)) {
         continue;
       }
 
       const date = `${year}${periods[name.trim()]}`;
+      const official = answer.datacontent[`${val}${id}${part.val}${time.val}${period}`];
+      const mistake = MISTAKES[`${id} ${date} ${place.code}`];
+      const value = mistake?.wrong === official ? mistake?.right : official;
+
+      if (value === undefined || value === null) {
+        continue;
+      }
 
       if (!(value >= range.min && value <= range.max)) {
         throw new Error(`Unexpected number ${value} for ${label} in ${date}`);
@@ -109,7 +119,9 @@ export function readSpending({ title, table }, codes) {
       .replace(/&gt;/g, '>')
       .matchAll(/<tr.*?<\/tr>/gs),
   ].map(([row]) => [...row.matchAll(/<t[dh].*?<\/t[dh]>/gs)].map(([cell]) => plain(cell)));
-  const parts = rows.map((cells) => cells.filter((cell) => SPENDING_PARTS.includes(cell))).find(({ length }) => length);
+  const parts = rows
+    .map((cells) => cells.map((cell) => cell.toLowerCase()).filter((cell) => SPENDING_PARTS.includes(cell)))
+    .find(({ length }) => length);
   const years = rows.map((cells) => cells.filter(Boolean)).find((cells) => /^20\d\d$/.test(cells[0])) ?? [];
   const count = years.length / SPENDING_PARTS.length;
 
@@ -234,12 +246,6 @@ async function main() {
         found.set(file, mergeDays(found.get(file), readTable(answer, names, { ...table, year })));
       }
     }
-  }
-
-  const row = found.get('wages').get(REPEATED.period);
-
-  if (row?.[REPEATED.code] === REPEATED.wrong) {
-    row[REPEATED.code] = REPEATED.right;
   }
 
   const answer = await ask(
