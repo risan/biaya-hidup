@@ -6,23 +6,32 @@ import { fuelRegions } from './fuel.js';
 import { isUnseen } from './fuel-prices.js';
 import { DATA_DIR, load } from './survey.js';
 
-const [small, large] = load('lpg/prices').slice(-2);
-const codes = load('lpg/regions').map(({ code }) => code);
-
-export const lpgDate = small.from;
-export const lpgSeen = readFileSync(path.join(DATA_DIR, 'lpg/source/checked.txt'), 'utf8').trim();
+// The date of the newest price list, which can be later than the last change of a price.
+export const { date: lpgDate, seen: lpgSeen } = JSON.parse(readFileSync(path.join(DATA_DIR, 'lpg/list.json'), 'utf8'));
 // When the container at home has stopped, nobody knows the prices of today.
 export const isLpgOld = isUnseen(lpgSeen, new Date().toISOString().slice(0, 10));
 
-const priceIn = (code) => (small[code] ? { small: Number(small[code]), large: Number(large[code]) } : null);
+const [smallPrices, largePrices] = load('lpg/prices').slice(-2);
+// In some provinces, the price list names the city that its price is for.
+const regions = load('lpg/regions').map(({ code, city }) => {
+  const { name } = fuelRegions.find((region) => region.code === code);
 
-// Null in a province without a filling station.
-export const lpgPrice = ({ code, provinceCode }) => priceIn(codes.includes(code) ? code : provinceCode);
+  return {
+    code,
+    name: city ? `${name} (${city})` : name,
+    small: Number(smallPrices[code]) || null,
+    large: Number(largePrices[code]) || null,
+  };
+});
 
-const nameOf = (code) => fuelRegions.find((region) => region.code === code).name;
+// The region whose price counts in a city or regency.
+export const lpgRegionOf = ({ code, provinceCode }) =>
+  regions.find((region) => region.code === code) ?? regions.find((region) => region.code === provinceCode);
 
 // From the lowest price to the highest: { small, large, names }.
-export const lpgGroups = [...Map.groupBy(codes.filter(priceIn), (code) => Object.values(priceIn(code)).join())]
-  .map(([, members]) => ({ ...priceIn(members[0]), names: members.map(nameOf) }))
-  .sort((a, b) => a.small - b.small);
-export const withoutLpg = codes.filter((code) => !priceIn(code)).map(nameOf);
+export const groupPrices = (items) =>
+  [...Map.groupBy(items, ({ small, large }) => `${small} ${large}`).values()]
+    .map((members) => ({ ...members[0], names: members.map(({ name }) => name) }))
+    .sort((a, b) => a.small - b.small || a.large - b.large);
+export const lpgGroups = groupPrices(regions.filter(({ small }) => small));
+export const withoutLpg = regions.filter(({ small }) => !small).map(({ name }) => name);

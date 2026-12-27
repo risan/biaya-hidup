@@ -7,7 +7,7 @@ import { fuelRegionOf, fuelRegions, fuels } from '../lib/fuel.js';
 import { localizeHref } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
 import { fuelDateText, lpgDateText } from '../lib/labels.js';
-import { lpgPrice } from '../lib/lpg.js';
+import { lpgRegionOf } from '../lib/lpg.js';
 import * as m from '../paraglide/messages.js';
 
 const locale = Astro.currentLocale ?? 'id';
@@ -18,14 +18,14 @@ const items = fuels
   .map(({ name, rows }) => ({ name, price: fuelPrice(rows, code) }))
   .filter(({ price }) => price !== null)
   .map(({ name, price }) => ({ name, text: formatRupiah(price, locale) }));
-const lpg = lpgPrice(place);
+const lpg = lpgRegionOf(place);
 ---
 
 <h2>{m.fuel_title()}</h2>
 <p>{m.fuel_city({ region, date: fuelDateText(locale) })}</p>
 <FuelPrices items={items} />
 <p>
-  {lpg ? m.lpg_city({ small: formatRupiah(lpg.small, locale), large: formatRupiah(lpg.large, locale), date: lpgDateText(locale) }) : m.lpg_city_none({ province: place.province })}{' '}
+  {lpg.small ? m.lpg_city({ region: lpg.name, small: formatRupiah(lpg.small, locale), large: formatRupiah(lpg.large, locale), date: lpgDateText(locale) }) : m.lpg_city_none({ region: lpg.name })}{' '}
   <a href={localizeHref('/bbm/lpg/', locale)}>{m.lpg_link()}</a>
 </p>
 <p class="actions">

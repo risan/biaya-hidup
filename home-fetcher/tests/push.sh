@@ -117,6 +117,7 @@ echo 1 > weekday
 echo 2026-01-12 > today
 expect 'on Monday the date is pushed' 0 four 11
 [ "$(fuel)" = '16000 2026-01-12' ]
+[ "$(lpg)" = '107000 2026-01-12' ]
 
 touch fuel-down
 echo five > new
@@ -139,3 +140,11 @@ echo 2026-01-28 > today
 expect 'the LPG prices arrive while the fuel prices are down' 1 five 14
 [ "$(lpg)" = '108000 2026-01-28' ]
 [ "$(fuel)" = '17000 2026-01-26' ]
+
+rm fuel-down
+touch lpg-down
+echo 18000 > new-fuel
+echo 2026-01-29 > today
+expect 'the fuel prices arrive while the LPG prices are down' 1 five 15
+[ "$(fuel)" = '18000 2026-01-29' ]
+[ "$(lpg)" = '108000 2026-01-28' ]

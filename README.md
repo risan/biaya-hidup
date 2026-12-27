@@ -90,8 +90,9 @@ What people earn and spend, in rupiah per month, with one column for each region
 The electricity prices are in rupiah per kWh:
 [`/csv/listrik/rumah.csv`](https://biayahidup.risanb.com/csv/listrik/rumah.csv). The fuel prices of Shell, BP and Vivo are in
 [`/csv/bbm/spbu.csv`](https://biayahidup.risanb.com/csv/bbm/spbu.csv). The LPG prices of Pertamina are in
-[`/csv/bbm/lpg.csv`](https://biayahidup.risanb.com/csv/bbm/lpg.csv), with one row for each list and size of cylinder in
-kilograms. An empty cell: Pertamina has no price there.
+[`/csv/bbm/lpg.csv`](https://biayahidup.risanb.com/csv/bbm/lpg.csv), with one row for each change and size of cylinder in
+kilograms. An empty cell: Pertamina has no price there. The prices of Maluku, Papua and Kalimantan Utara are those of
+Ambon, Jayapura and Tarakan.
 
 The fuel prices of Pertamina are in rupiah per litre, with one file for each fuel, such as
 [`/csv/bbm/pertamax.csv`](https://biayahidup.risanb.com/csv/bbm/pertamax.csv), and one row for each time that a price
@@ -259,6 +260,8 @@ so it is not a separate check.
 - `scrapers/lpg.js` reads that answer, and adds two rows to `data/lpg/prices.csv` when a price changed. It saves nothing
   when the page has other parts, when a region has another name than in `data/lpg/regions.csv`, or when a price is gone,
   doubled or halved. When such a price is right, add the rows by hand. It fails when `checked.txt` is older than 15 days.
+- `data/lpg/list.json` has the date of the last good list, and the last day when it was seen. When that day is older than
+  15 days, the pages show it.
 - We have no source for the subsidised cylinder of 3 kg. Its highest price is in decisions of governors, regents and
   mayors, and shops ask more.
 
