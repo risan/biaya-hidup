@@ -519,7 +519,7 @@
   "school_note": "The average price of a year. Public primary and high schools are not in this data. {link}",
   "school_city": "The average per month in {year}, from BPS:",
   "school_source": "The school fees come from a yearly book of BPS, {link}. BPS asks for prices in 150 cities and regencies every month. We use the average of the year from that book, without a change.",
-  "school_method": "The price is the average of some qualities that are common in that city. BPS writes that large differences between cities come from different qualities. So we do not calculate a difference, and we do not rank the cities. When a number is more than 5 times the middle value, or less than a fifth of it, the page of the city says so. The numbers are those of the book, and most are close to those in the book of the year before.",
+  "school_method": "The price is the average of some qualities that are common in that city. BPS writes that large differences between cities come from different qualities. So we do not calculate a difference, and we do not rank the cities. When a number is more than 5 times the middle value, or less than a fifth of it, the page of the city says so. We compared the numbers of 2025 with the book of 2024. From primary school to university, almost all changed by less than 25%. Those of kindergartens changed more often.",
   "csv_school": "School fees per month in 150 cities and regencies, the average of a year: kindergarten, private schools and university",
   "fare_title": "City transport fares",
   "fare_heading": "City transport",
@@ -577,5 +577,7 @@
   "salary_not_enough": "Not enough",
   "salary_others": "Other prices in {place}",
   "salary_method": "The estimate has the same steps as the page {link}: the price of healthy food in the city ({month}) is {share} of all that a family needs. A child counts as half an adult.",
-  "salary_limits": "These are general numbers, not the budget of your family. For 1 person the estimate is less exact, because nobody shares the rent. The pay that you enter is not sent or saved."
+  "salary_limits": "These are general numbers, not the budget of your family. In a large city the need can be higher, because the rent is higher. For 1 person the estimate is also less exact, because nobody shares the rent. The pay that you enter is not sent or saved.",
+  "salary_compare_note": "The minimum wage is for one worker. This pay and the need are for the whole family.",
+  "water_none": "No price here. This place has no water company of its own in the books of the Ministry of Public Works."
 }

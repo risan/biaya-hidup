@@ -270,3 +270,14 @@ test('a fee far from other cities has a warning, and a missing one says so', asy
   await page.getByRole('link', { name: 'Biaya hidup di' }).click();
   await expect(page.locator('main')).toContainText('Tidak ada harga');
 });
+
+test('the page of a place without a fare or a water price says so', async ({ page, request }) => {
+  const [fares] = parseCsv(await (await request.get('/csv/angkutan.csv')).text()).slice(-1);
+
+  // The water company of Batam does not belong to the city.
+  await page.goto('/kota/batam/');
+  await expect(page.locator('main')).toContainText('tidak punya perusahaan air sendiri');
+  test.skip(Boolean(fares['51.71']), 'BPS has a fare in Denpasar');
+  await page.goto('/kota/denpasar/');
+  await expect(page.locator('main')).toContainText('BPS tidak punya tarif angkutan kota di sini');
+});

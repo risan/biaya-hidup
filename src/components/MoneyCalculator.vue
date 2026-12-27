@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
+import MoneyInput from './MoneyInput.vue';
 import { formatNumber } from '../lib/format.js';
 
 const { cost, labels } = defineProps({
@@ -8,8 +9,6 @@ const { cost, labels } = defineProps({
   labels: { type: Object, required: true },
 });
 
-// Fifteen digits still fit in a number.
-const MAX_DIGITS = 15;
 const { locale } = labels;
 const years = Object.keys(cost).toReversed();
 const digits = ref('100000');
@@ -23,23 +22,10 @@ const texts = computed(() => ({
 }));
 
 // On a slow phone, a reader can fill in the form before Vue starts, which then puts the first values back.
-const early = import.meta.env.SSR
-  ? {}
-  : { digits: document.querySelector('#amount')?.value, year: document.querySelector('#since')?.value };
-
-function setAmount(text) {
-  digits.value = text.replace(/\D/g, '').slice(0, MAX_DIGITS);
-}
-
-function input({ target }) {
-  setAmount(target.value);
-  // Vue leaves the box alone when the number is the same, for example after a letter.
-  target.value = amount.value;
-}
+const early = import.meta.env.SSR ? undefined : document.querySelector('#since')?.value;
 
 onMounted(() => {
-  setAmount(early.digits ?? digits.value);
-  year.value = early.year ?? year.value;
+  year.value = early ?? year.value;
 });
 </script>
 
@@ -47,10 +33,7 @@ onMounted(() => {
   <div class="card calculator">
     <div class="calculator-form">
       <label for="amount">{{ labels.amount }}</label>
-      <span class="calculator-amount"
-        ><span>Rp</span
-        ><input id="amount" type="text" inputmode="numeric" autocomplete="off" :value="amount" @input="input"
-      /></span>
+      <MoneyInput id="amount" v-model="digits" class="calculator-amount" :locale="locale" />
       <label for="since">{{ labels.since }}</label>
       <select id="since" v-model="year">
         <option v-for="item in years" :key="item" :value="item">{{ item }}</option>
@@ -79,12 +62,7 @@ onMounted(() => {
   gap: var(--s-3);
 }
 .calculator-amount {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-1);
-}
-.calculator-amount input {
-  width: 160px;
+  width: 184px;
 }
 .calculator-result strong {
   display: block;

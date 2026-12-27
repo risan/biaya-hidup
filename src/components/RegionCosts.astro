@@ -56,11 +56,11 @@ const mapHref = (path, code) => localizeHref(`/${path}/?kota=${code}`, locale);
     <p class="actions"><a class="btn" href={mapHref('angkutan', place.code)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a></p>
   </Fragment>
 )}
-{water && (
+<h2>{m.water_heading()}</h2>
+{water ? (
   <Fragment>
-    <h2>{m.water_heading()}</h2>
     <p set:html={m.water_city({ year: waterYear, price: strong(water), company: waterCompanyOf(region) })} />
     <p>{m.water_warning({ year: waterYear })}</p>
     <p class="actions"><a class="btn" href={mapHref('air', region.code)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a></p>
   </Fragment>
-)}
+) : <p>{m.water_none()}</p>}

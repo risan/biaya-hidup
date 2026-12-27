@@ -519,7 +519,7 @@
   "school_note": "Harga rata-rata setahun. SD, SMP, dan SMA negeri tidak ada di data ini. {link}",
   "school_city": "Rata-rata per bulan pada {year}, menurut BPS:",
   "school_source": "Uang sekolah dari buku tahunan BPS, {link}. BPS menanyakan harga di 150 kota dan kabupaten setiap bulan. Kami memakai rata-rata setahun dari buku itu, tanpa mengubahnya.",
-  "school_method": "Harganya adalah rata-rata dari beberapa mutu yang umum di kota itu. Menurut BPS, perbedaan harga yang besar antarkota terjadi karena mutunya berbeda. Karena itu kami tidak menghitung selisihnya dan tidak membuat urutan kota. Kalau sebuah angka lebih dari 5 kali angka tengah, atau kurang dari seperlimanya, kami menulisnya di halaman kota itu. Angkanya sama seperti di buku BPS, dan hampir sama dengan buku tahun sebelumnya.",
+  "school_method": "Harganya adalah rata-rata dari beberapa mutu yang umum di kota itu. Menurut BPS, perbedaan harga yang besar antarkota terjadi karena mutunya berbeda. Karena itu kami tidak menghitung selisihnya dan tidak membuat urutan kota. Kalau sebuah angka lebih dari 5 kali angka tengah, atau kurang dari seperlimanya, kami menulisnya di halaman kota itu. Kami membandingkan angka 2025 dengan buku 2024. Dari SD sampai perguruan tinggi, hampir semua angka berubah kurang dari 25%. Angka TK lebih sering berubah banyak.",
   "csv_school": "Uang sekolah per bulan di 150 kota dan kabupaten, rata-rata setahun: TK, SD, SMP, dan SMA swasta, dan perguruan tinggi",
   "fare_title": "Tarif angkutan kota",
   "fare_heading": "Angkutan kota",
@@ -577,5 +577,7 @@
   "salary_not_enough": "Tidak cukup",
   "salary_others": "Harga lain di {place}",
   "salary_method": "Perkiraan kebutuhan memakai cara yang sama dengan halaman {link}: harga makanan sehat di kota itu ({month}) adalah {share} dari semua kebutuhan. Satu anak dihitung setengah orang dewasa.",
-  "salary_limits": "Ini angka umum, bukan anggaran keluargamu. Untuk 1 orang, perkiraannya lebih kasar, karena sewa rumah tidak bisa dibagi. Gaji yang kamu tulis tidak dikirim atau disimpan."
+  "salary_limits": "Ini angka umum, bukan anggaran keluargamu. Di kota besar kebutuhannya bisa lebih tinggi, karena sewa rumahnya lebih mahal. Untuk 1 orang perkiraannya juga lebih kasar, karena sewa rumah tidak bisa dibagi. Gaji yang kamu tulis tidak dikirim atau disimpan.",
+  "salary_compare_note": "Upah minimum adalah untuk satu orang yang bekerja. Gaji ini dan kebutuhannya adalah untuk seluruh keluarga.",
+  "water_none": "Tidak ada harga di sini. Daerah ini tidak punya perusahaan air sendiri di buku Kementerian Pekerjaan Umum."
 }

@@ -1,7 +1,8 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
+import MoneyInput from './MoneyInput.vue';
 import PlaceCombo from './PlaceCombo.vue';
-import { formatList, formatNumber, formatRupiah, formatShare } from '../lib/format.js';
+import { formatList, formatRupiah, formatShare } from '../lib/format.js';
 import { countAdults, familyNeed } from '../lib/living-wage-steps.js';
 import { useUrlState } from '../lib/use-url-state.js';
 import '../styles/explorer.css';
@@ -15,8 +16,6 @@ const { cities, labels } = defineProps({
 
 const CENTRAL_JAKARTA = '31.71';
 const JAKARTA = '31';
-// Fifteen digits still fit in a number.
-const MAX_DIGITS = 15;
 // The need is an estimate, so a smaller difference says nothing.
 const SMALLEST = 0.05;
 const { locale } = labels;
@@ -26,7 +25,6 @@ const children = ref('2');
 const city = ref(CENTRAL_JAKARTA);
 
 const rupiah = (value) => formatRupiah(value, locale);
-const typed = computed(() => (digits.value ? formatNumber(Number(digits.value), locale) : ''));
 const salary = computed(() => Number(digits.value));
 const place = computed(() => cities.find(({ code }) => code === city.value));
 const need = computed(() => familyNeed(place.value.day, countAdults(Number(adults.value), Number(children.value))));
@@ -103,24 +101,13 @@ const others = computed(() =>
 // On a slow phone, a reader can fill in the form before Vue starts, which then puts the first values back.
 const early = import.meta.env.SSR
   ? {}
-  : Object.fromEntries(['salary', 'adults', 'children'].map((id) => [id, document.querySelector(`#${id}`)?.value]));
-
-function setSalary(text) {
-  digits.value = text.replace(/\D/g, '').slice(0, MAX_DIGITS);
-}
-
-function input({ target }) {
-  setSalary(target.value);
-  // Vue leaves the box alone when the number is the same, for example after a letter.
-  target.value = typed.value;
-}
+  : Object.fromEntries(['adults', 'children'].map((id) => [id, document.querySelector(`#${id}`)?.value]));
 
 // The salary is private, so it never comes into the address.
 useUrlState({
   kota: { state: city, allowed: () => cities.map(({ code }) => code), initial: () => CENTRAL_JAKARTA },
 });
 onMounted(() => {
-  setSalary(early.salary ?? digits.value);
   adults.value = early.adults ?? adults.value;
   children.value = early.children ?? children.value;
 });
@@ -131,10 +118,7 @@ onMounted(() => {
     <div class="card form">
       <div class="field">
         <label for="salary">{{ labels.salary }}</label>
-        <span class="amount"
-          ><span>Rp</span
-          ><input id="salary" type="text" inputmode="numeric" autocomplete="off" :value="typed" @input="input"
-        /></span>
+        <MoneyInput id="salary" v-model="digits" class="amount" :locale="locale" />
       </div>
       <PlaceCombo v-model="city" :cities="cities" :labels="labels" is-required />
       <div class="field">
@@ -159,6 +143,7 @@ onMounted(() => {
         <small v-if="row.note" class="muted">{{ row.note }}</small>
       </li>
     </ul>
+    <p class="compare-note muted small">{{ labels.compareNote }}</p>
     <div v-if="salary" class="table-scroll">
       <table class="tbl">
         <thead>
@@ -217,20 +202,17 @@ onMounted(() => {
   font-size: var(--fs-xs);
 }
 .amount {
-  display: flex;
-  align-items: center;
-  gap: var(--s-1);
-}
-.field :is(input, select) {
   width: 100%;
-  min-width: 0;
+}
+.field select {
+  width: 100%;
 }
 .answer {
   margin: var(--s-5) 0;
   font-size: var(--fs-md);
 }
-.compared {
-  margin-bottom: var(--s-5);
+.compare-note {
+  margin: 0 0 var(--s-5);
 }
 .tbl :is(th, td) {
   white-space: normal;
