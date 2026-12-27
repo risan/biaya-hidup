@@ -1,4 +1,4 @@
-import { isUnusual, rent, school, transport, waterYear } from './city-prices.js';
+import { rent, transport, unusualFees, waterYear } from './city-prices.js';
 import { foodName, foods, GROUPS } from './data.js';
 import {
   formatDate,
@@ -185,9 +185,7 @@ export const schoolLabels = () => ({
 
 // About the fees that are far from those of other cities. Undefined without one.
 export function unusualFeesText(fees, locale) {
-  const names = Object.entries(schoolNames()).flatMap(([kind, name]) =>
-    isUnusual(fees[kind], school.middle[kind]) ? [name] : [],
-  );
+  const names = unusualFees(fees).map((kind) => schoolNames()[kind]);
 
   return names.length ? m.school_unusual({ names: formatList(names, locale) }) : undefined;
 }
@@ -210,8 +208,6 @@ export const waterLabels = () => ({
   unit: m.water_unit(),
   warning: m.water_warning({ year: waterYear }),
   middle: m.cost_middle(),
-  highest: m.rent_highest(),
-  lowest: m.rent_lowest(),
 });
 
 export function versusLabels() {
@@ -234,6 +230,7 @@ export function versusLabels() {
     number: m.versus_number(),
     difference: m.versus_difference(),
     allJakarta: m.versus_jakarta(),
+    unusual: m.versus_unusual(),
     openCity: m.open_cost({ name: '{name}' }),
   };
 }

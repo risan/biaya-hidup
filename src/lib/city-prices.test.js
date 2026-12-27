@@ -9,19 +9,24 @@ import {
   waterMiddle,
   waterOf,
   waterPlaces,
+  waterYear,
 } from './city-prices.js';
 import { places } from './ministry.js';
 
 const placeOf = (code) => places.find((place) => place.code === code);
 
-for (const [name, { places: withPrices, middle, year }, { fewest, min, max }] of [
-  ['rent', rent, { fewest: 150, min: 50_000, max: 20_000_000 }],
-  ['school', school, { fewest: 130, min: 5000, max: 20_000_000 }],
-  ['transport', transport, { fewest: 70, min: 1000, max: 100_000 }],
-  ['water', { places: waterPlaces, middle: waterMiddle, year: 2025 }, { fewest: 380, min: 1000, max: 20_000 }],
+for (const [name, { places: withPrices, middle, year }, { since, fewest, min, max }] of [
+  ['rent', rent, { since: 2025, fewest: 150, min: 50_000, max: 20_000_000 }],
+  ['school', school, { since: 2025, fewest: 130, min: 5000, max: 20_000_000 }],
+  ['transport', transport, { since: 2025, fewest: 70, min: 1000, max: 100_000 }],
+  [
+    'water',
+    { places: waterPlaces, middle: waterMiddle, year: waterYear },
+    { since: 2023, fewest: 380, min: 1000, max: 20_000 },
+  ],
 ]) {
   test(`the prices of ${name} are possible, and the middle is in the middle`, () => {
-    assert.ok(year >= 2025);
+    assert.ok(year >= since);
 
     for (const [kind, half] of Object.entries(middle)) {
       const values = withPrices.map((place) => place.values[kind]).filter((value) => value !== null);

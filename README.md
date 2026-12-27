@@ -279,6 +279,7 @@ The 3,000 kcal, the 3 adults and the 45% are those of the Asia Floor Wage Allian
   there in September.
 - It saves nothing when one of the 150 places is missing or has another name than in `data/inflation/places.csv`, or when the
   average of the 12 months is not the one in the book. An empty cell: BPS has no price there.
+- A problem in one book does not hold back the other: each has its own job in `.github/workflows/books.yml`.
 - BPS does not say how large the houses are, which school it asks, or how far a ride goes. It writes that large differences
   between cities come from the quality of what people use there, so we do not calculate how much more expensive one city is.
   The rent of a single room (kos) is not in the books.
@@ -293,7 +294,8 @@ The 3,000 kcal, the 3 adults and the 45% are those of the Asia Floor Wage Allian
   has them in [this list](https://linktr.ee/bukukinerja). Their numbers are for 2023. The open data portal of the ministry has only
   the number of companies in each province, so nothing updates this file: a new year needs new books and work by hand.
 - `price` is the income from water, with fixed and administration costs, divided by the cubic metres that were sold to all
-  customers. `volume` and `page` say where the company is in the books.
+  customers. `volume` and `page` say where the company is in the books. It also depends on how many businesses there are, so the
+  site does not rank the cities by it.
 - We checked each price with the table of its province, and with the cost and percentage on the page of the company. Two pages
   had another price than both of these, so we use the one of the table: Barito Selatan (4,796) and Tual (5,627).
 - The book writes "Kota Banjar" for the second place of PT Air Minum Intan Banjar. That is Banjarbaru, next to Kabupaten Banjar.

@@ -151,7 +151,7 @@ const fuelItems = fuels.map((fuel) => {
     </section>
     <section class="card is-wide">
       <h2>{m.others_title()}</h2>
-      <p class="muted small">{m.others_note({ year: school.year })} {m.school_warning()}</p>
+      <p class="muted small">{m.others_note({ year: school.year })} {m.school_warning()} {m.versus_transport_note({ fare: m.fare_warning(), water: m.water_warning({ year: waterYear }) })}</p>
       <FuelPrices items={otherItems} />
       <p class="buttons"><a class="btn" href={localizeHref('/sekolah/', locale)}>{m.school_title()}</a> <a class="btn" href={localizeHref('/angkutan/', locale)}>{m.fare_title()}</a> <a class="btn" href={localizeHref('/air/', locale)}>{m.water_title()}</a></p>
     </section>

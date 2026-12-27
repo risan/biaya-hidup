@@ -502,7 +502,7 @@
   "others_note": "Angka tengah semua kota. Uang sekolah per bulan, {year}.",
   "school_title": "Uang sekolah per kota",
   "school_heading": "Uang sekolah",
-  "school_lede": "Uang sekolah swasta sekitar {primary} per bulan untuk SD, {junior} untuk SMP, dan {senior} untuk SMA. Ini angka tengah dari 150 kota dan kabupaten menurut BPS, tahun {year}.",
+  "school_lede": "Uang sekolah swasta sekitar {primary} per bulan untuk SD, {junior} untuk SMP, dan {senior} untuk SMA. Ini angka tengah dari kota dan kabupaten yang ditanya BPS, tahun {year}.",
   "school_warning": "Mutu sekolah yang ditanya BPS berbeda di setiap kota. Jadi ini bukan harga sekolah yang sama.",
   "school_unusual": "Jauh dari angka kota lain: {names}. Mungkin sekolahnya sangat berbeda.",
   "school_kind": "Jenjang sekolah",
@@ -545,7 +545,10 @@
   "water_source": "Harga air dari {link}, empat buku Kementerian Pekerjaan Umum tentang perusahaan air milik daerah. Angkanya untuk tahun {year}, dan ada untuk {count} kota dan kabupaten.",
   "water_method": "Harga rata-rata adalah pendapatan penjualan air, termasuk biaya tetap dan administrasi, dibagi air yang terjual. Setiap harga kami cocokkan dengan tabel dan rumus lain di buku yang sama. Pada dua perusahaan, angka di lembarnya salah, jadi kami memakai angka dari tabelnya. Tirtanadi milik Provinsi Sumatera Utara kami pakai untuk Medan, dan Tirta Kepri untuk Tanjungpinang. Daerah tanpa perusahaan sendiri di buku itu tidak ada di peta, walaupun mungkin mendapat air dari tetangganya.",
   "csv_water": "Harga rata-rata air PDAM per meter kubik, dengan nama perusahaan dan halaman bukunya",
-  "versus_school_note": "Per bulan. {warning} Karena itu kami tidak menghitung selisihnya.",
   "versus_transport_water": "Angkutan kota dan air",
-  "versus_transport_note": "Angkutan: {fare} Karena itu kami tidak menghitung selisihnya. Air: {water}"
+  "versus_transport_note": "Angkutan: {fare} Air: {water}",
+  "versus_no_difference": "{note} Karena itu kami tidak menghitung selisihnya.",
+  "versus_month": "Per bulan.",
+  "versus_unusual": "Jauh dari kota lain",
+  "fare_none": "BPS tidak punya tarif angkutan kota di sini."
 }

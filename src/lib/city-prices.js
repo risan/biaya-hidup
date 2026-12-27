@@ -40,6 +40,8 @@ export const school = readBook('school', ['tk', 'sd', 'smp', 'sma', 'kuliah']);
 export const transport = readBook('transport', ['angkutan']);
 
 export const isUnusual = (value, middle) => value !== null && (value > middle * UNUSUAL || value < middle / UNUSUAL);
+// The kinds of school with a fee that is far from those of other cities.
+export const unusualFees = (fees) => Object.keys(fees).filter((kind) => isUnusual(fees[kind], school.middle[kind]));
 
 const waterRows = load('water/prices');
 const waterByCode = new Map(waterRows.map((row) => [row.code, row]));

@@ -17,6 +17,11 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # A problem in one book must not hold back the numbers of the other.
+    strategy:
+      fail-fast: false
+      matrix:
+        book: [homes, services]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -30,7 +35,7 @@ jobs:
       # The collector reads PDF files, so it needs a package.
       - run: npm ci --ignore-scripts
       - run: node --test scrapers/books.test.js
-      - run: node scrapers/books.js
+      - run: node scrapers/books.js --book ${{ matrix.book }}
         env:
           BPS_API_KEY: ${{ secrets.BPS_API_KEY }}
       # A push from here does not start the checks of the site.

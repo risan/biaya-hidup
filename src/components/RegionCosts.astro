@@ -18,7 +18,7 @@ const house = rent.valuesOf(region);
 const fare = transport.valuesOf(region)?.angkutan;
 const water = waterOf(region);
 const names = schoolNames();
-const fees = Object.entries(school.valuesOf(region) ?? {}).filter(([, fee]) => fee !== null);
+const fees = school.valuesOf(region);
 const strong = (value) => `<strong>${formatRupiah(value, locale)}</strong>`;
 const mapHref = (path, code) => localizeHref(`/${path}/?kota=${code}`, locale);
 ---
@@ -32,21 +32,27 @@ const mapHref = (path, code) => localizeHref(`/${path}/?kota=${code}`, locale);
     <p class="actions"><a class="btn" href={mapHref('sewa', place.code)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a></p>
   </Fragment>
 )}
-{fees.length > 0 && (
+{fees && (
   <Fragment>
     <h2>{m.school_heading()}</h2>
     {isJakarta && <p class="muted small">{m.inflation_jakarta()}</p>}
     <p>{m.school_city({ year: school.year })}</p>
-    <FuelPrices items={fees.map(([kind, fee]) => ({ name: names[kind], text: formatRupiah(fee, locale) }))} />
-    <p>{m.school_warning()} {unusualFeesText(Object.fromEntries(fees), locale)}</p>
+    <FuelPrices items={Object.entries(fees).map(([kind, fee]) => ({ name: names[kind], text: fee === null ? m.cost_unknown() : formatRupiah(fee, locale) }))} />
+    <p>{m.school_warning()} {unusualFeesText(fees, locale)}</p>
     <p class="actions"><a class="btn" href={mapHref('sekolah', place.code)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a></p>
+  </Fragment>
+)}
+{place && (
+  <Fragment>
+    <h2>{m.fare_heading()}</h2>
+    {!fare && <p>{m.fare_none()}</p>}
   </Fragment>
 )}
 {fare && (
   <Fragment>
-    <h2>{m.fare_heading()}</h2>
     {isJakarta && <p class="muted small">{m.inflation_jakarta()}</p>}
     <p set:html={m.fare_city({ year: transport.year, fare: strong(fare) })} />
+    <p>{m.fare_warning()}</p>
     <p class="actions"><a class="btn" href={mapHref('angkutan', place.code)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a></p>
   </Fragment>
 )}

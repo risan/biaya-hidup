@@ -30,6 +30,15 @@ test('a reader compares two cities, and the address keeps them', async ({ page, 
   // The houses are not the same, so a difference would mislead.
   await expect(rent.nth(3)).toBeEmpty();
 
+  // Neither are the schools, the rides and the customers of the water companies.
+  for (const name of ['SD swasta', 'Angkutan kota 2', 'Air PDAM']) {
+    const cells = rowOf(page, name).getByRole('cell');
+
+    await expect(cells.nth(1)).toContainText('Rp');
+    await expect(cells.nth(2)).toContainText('Rp');
+    await expect(cells.nth(3)).toBeEmpty();
+  }
+
   await choose(page, '#second', 'Bandung');
   await expect(answer).toHaveText('Pilih dua tempat yang berbeda.');
   await page.goto(`${COMPARE}?kota=35.78`);

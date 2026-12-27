@@ -260,7 +260,13 @@ test('a fee far from other cities has a warning, and a missing one says so', asy
 
   await page.goto(`/sekolah/?kota=${highest}`);
   await expect(answer).toContainText('Mungkin sekolahnya sangat berbeda');
+  await page.goto(`/kota/bandingkan/?kota=${highest}`);
+  await expect(page.getByRole('row').filter({ hasText: 'SD swasta' }).getByRole('cell').nth(1)).toContainText(
+    'Jauh dari kota lain',
+  );
   test.skip(!missing, 'BPS has all fees');
   await page.goto(`/sekolah/?kota=${missing}`);
   await expect(answer).toContainText('Tidak ada harga');
+  await page.getByRole('link', { name: 'Biaya hidup di' }).click();
+  await expect(page.locator('main')).toContainText('Tidak ada harga');
 });

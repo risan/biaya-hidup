@@ -6,8 +6,9 @@ import { useUrlState } from '../lib/use-url-state.js';
 import { differenceOf, differenceText } from '../lib/versus.js';
 
 const { cities, groups, labels } = defineProps({
-  // Each city: { code, slug, name, province, values, minimum, hasFood, foodText, hasLpg, lpg }. `values` has a number, or null, for
-  // each row of the groups. `minimum` says which minimum wage it is: { text, year, isSure }. `lpg` is the area of its LPG price.
+  // Each city: { code, slug, name, province, values, minimum, hasFood, foodText, hasLpg, lpg, unusual }. `values` has a number, or null, for
+  // each row of the groups. `minimum` says which minimum wage it is: { text, year, isSure }. `lpg` is the area of its LPG price,
+  // and `unusual` has the ids of fees that are far from those of other cities.
   cities: { type: Array, required: true },
   // Each group: { title, note, rows }, and each row: { id, name, scope, isPercent, hasDifference, missing }. `missing` is the
   // text for a null, when we know the reason.
@@ -31,6 +32,8 @@ const scopes = {
   lpg: ({ lpg }) => lpg,
   province: ({ province }) => province,
   jakarta: ({ code }) => (code.startsWith(JAKARTA) ? labels.allJakarta : ''),
+  school: (city, { id }) =>
+    [scopes.jakarta(city), city.unusual.includes(id) && labels.unusual].filter(Boolean).join('. '),
 };
 
 const read = computed(
@@ -53,7 +56,7 @@ function showRow(row) {
     cells: values.map((value, index) =>
       value === null
         ? { text: row.missing ?? '–' }
-        : { text: format(value, locale), scope: scopes[row.scope]?.(pair.value[index]) },
+        : { text: format(value, locale), scope: scopes[row.scope]?.(pair.value[index], row) },
     ),
     difference: difference === null ? '' : formatChange(difference, locale),
   };

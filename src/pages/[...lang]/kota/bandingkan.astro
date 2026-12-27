@@ -2,7 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import CityComparison from '../../../components/CityComparison.vue';
 import '../../../styles/grid.css';
-import { rent, school, transport, waterOf, waterYear } from '../../../lib/city-prices.js';
+import { rent, school, transport, unusualFees, waterOf, waterYear } from '../../../lib/city-prices.js';
 import { formatDate, formatMonth, formatNumber, formatShare, roundPrice } from '../../../lib/format.js';
 import { fuelPrice } from '../../../lib/fuel-prices.js';
 import { fuelRegionOf, fuels } from '../../../lib/fuel.js';
@@ -75,15 +75,15 @@ const groups = [
   },
   {
     title: m.school_heading(),
-    note: m.versus_school_note({ warning: m.school_warning() }),
-    rows: Object.entries(schoolNames()).map(([kind, name]) => ({ id: kind, name: `${name}, ${school.year}`, scope: 'jakarta', read: (region) => school.valuesOf(region)?.[kind] ?? null })),
+    note: `${m.versus_month()} ${m.versus_no_difference({ note: m.school_warning() })}`,
+    rows: Object.entries(schoolNames()).map(([kind, name]) => ({ id: kind, name: `${name}, ${school.year}`, scope: 'school', read: (region) => school.valuesOf(region)?.[kind] ?? null })),
   },
   {
     title: m.versus_transport_water(),
-    note: m.versus_transport_note({ fare: m.fare_warning(), water: m.water_warning({ year: waterYear }) }),
+    note: m.versus_no_difference({ note: m.versus_transport_note({ fare: m.fare_warning(), water: m.water_warning({ year: waterYear }) }) }),
     rows: [
       { id: 'fare', name: `${m.fare_name({ year: transport.year })}, ${m.fare_unit()}`, scope: 'jakarta', read: (region) => transport.valuesOf(region)?.angkutan ?? null },
-      { id: 'water', name: `${m.water_name({ year: waterYear })}, ${m.water_unit()}`, hasDifference: true, read: waterOf },
+      { id: 'water', name: `${m.water_name({ year: waterYear })}, ${m.water_unit()}`, read: waterOf },
     ],
   },
   {
@@ -133,6 +133,7 @@ const cities = places.map((region) => ({
   ...foodOf(region.code),
   hasLpg: hasOwnLpg(region),
   lpg: lpgRegionOf(region).name,
+  unusual: unusualFees(school.valuesOf(region) ?? {}),
 }));
 const labels = {
   ...versusLabels(),

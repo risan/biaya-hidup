@@ -52,9 +52,11 @@ test('a place without a price, and one with a note of BPS after its name, are re
 
     return index === 5 ? row.replace(/(?= 505\.000)/, ' 1') : row.replace(/^(24 \D+)/, (name) => `${name.trim()}1 `);
   });
-  const prices = readTable(pages, names, contract);
+  const prices = readTable(pages, names, { ...contract, hasGaps: true });
 
   assert.equal(Object.keys(prices).length, 150);
+  // Each place has a rent, so an empty row there is a mistake.
+  assert.throws(() => readTable(pages, names, contract), /Unexpected prices/);
   assert.deepEqual(
     known.slice(4, 6).map(({ code }) => prices[code]),
     [null, 505_000],

@@ -502,7 +502,7 @@
   "others_note": "The middle values of all cities. School fees are per month, {year}.",
   "school_title": "School fees by city",
   "school_heading": "School fees",
-  "school_lede": "A private primary school costs about {primary} per month, a junior high school {junior}, and a senior high school {senior}. These are the middle values of 150 cities and regencies, from BPS, {year}.",
+  "school_lede": "A private primary school costs about {primary} per month, a junior high school {junior}, and a senior high school {senior}. These are the middle values of the cities and regencies where BPS asks, {year}.",
   "school_warning": "The quality of the schools that BPS asks is different in each city. So this is not the price of the same school.",
   "school_unusual": "Far from the numbers of other cities: {names}. The schools may be very different.",
   "school_kind": "Kind of school",
@@ -545,7 +545,10 @@
   "water_source": "The water prices come from {link}, four books of the Ministry of Public Works about the water companies of local governments. The numbers are for {year}, in {count} cities and regencies.",
   "water_method": "The average price is the income from water, with fixed and administration costs, divided by the water that was sold. We checked each price with another table and a formula in the same book. For two companies the number on their own page was wrong, so we use the one from the table. We use Tirtanadi, of the province of North Sumatra, for Medan, and Tirta Kepri for Tanjungpinang. A place without its own company in the books is not on the map, although a neighbour may send water there.",
   "csv_water": "The average price of tap water per cubic metre, with the company and the page of the book",
-  "versus_school_note": "Per month. {warning} That is why we do not calculate a difference.",
   "versus_transport_water": "City transport and water",
-  "versus_transport_note": "Transport: {fare} That is why we do not calculate a difference. Water: {water}"
+  "versus_transport_note": "Transport: {fare} Water: {water}",
+  "versus_no_difference": "{note} That is why we do not calculate a difference.",
+  "versus_month": "Per month.",
+  "versus_unusual": "Far from other cities",
+  "fare_none": "BPS has no fare here."
 }

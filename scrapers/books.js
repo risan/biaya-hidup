@@ -11,10 +11,11 @@ const PLACES = 150;
 const PAGES_OF_TABLE = 5;
 // The books of 2024 and 2025 came in April and in June of the next year.
 const LATEST_MONTH = 9;
-// The title of a book has the names of its groups. `files` has the tables that we save, and `min` and `max` the rupiah
-// that a price can have.
+// The title of a book has the names of its groups. `files` has the tables that we save, `min` and `max` the rupiah that a price
+// can have, and `hasGaps` whether BPS has no price in some places.
 export const BOOKS = [
   {
+    id: 'homes',
     groups: 'Perumahan, Air, Listrik, dan Bahan Bakar Rumah Tangga',
     files: [
       {
@@ -29,10 +30,12 @@ export const BOOKS = [
     ],
   },
   {
+    id: 'services',
     groups: 'Kesehatan, Transportasi, dan Pendidikan',
     files: [
       {
         name: 'school',
+        hasGaps: true,
         min: 5_000,
         max: 20_000_000,
         tables: [
@@ -45,6 +48,7 @@ export const BOOKS = [
       },
       {
         name: 'transport',
+        hasGaps: true,
         min: 1_000,
         max: 100_000,
         tables: [{ kind: 'angkutan', title: 'Tarif Angkutan Dalam Kota (Rp/penumpang)' }],
@@ -91,7 +95,7 @@ export function namesOf(places) {
 }
 
 // The average of a year in each place: code -> rupiah, or null where BPS has no price.
-export function readTable(pages, names, { title, year, min, max }) {
+export function readTable(pages, names, { title, year, min, max, hasGaps }) {
   // The list of tables has the title too, but no rows.
   const first = pages.findIndex((page) => page.includes(`${title}, ${year}`) && /^1 \p{Lu}/mu.test(page));
 
@@ -113,7 +117,7 @@ export function readTable(pages, names, { title, year, min, max }) {
         throw new Error(`Row ${count} of "${title}" is ${number} ${name}`);
       }
 
-      if (texts.every((text) => text === NOT_KNOWN)) {
+      if (hasGaps && texts.every((text) => text === NOT_KNOWN)) {
         prices[code] = null;
         continue;
       }
@@ -208,7 +212,7 @@ async function saveBook(wanted, places, { year, month, isAgain }) {
     ...places.filter(({ yearly_id: id, code }) => id && code !== '00').map(({ code }) => code),
   ];
   // Nothing is saved when one of the tables is wrong.
-  const results = files.map(({ name, tables, min, max, saved }) => ({
+  const results = files.map(({ name, tables, saved, ...limits }) => ({
     name,
     rows: [
       ...saved.filter((row) => row.year !== String(year)),
@@ -216,7 +220,7 @@ async function saveBook(wanted, places, { year, month, isAgain }) {
         year: String(year),
         kind,
         url,
-        ...readTable(text, names, { title, year, min, max }),
+        ...readTable(text, names, { title, year, ...limits }),
       })),
     ].sort((a, b) => a.year - b.year),
   }));
@@ -234,7 +238,12 @@ async function saveBook(wanted, places, { year, month, isAgain }) {
 }
 
 async function main() {
-  const { values } = parseArgs({ options: { year: { type: 'string' } } });
+  const { values } = parseArgs({ options: { year: { type: 'string' }, book: { type: 'string' } } });
+  const wanted = BOOKS.filter(({ id }) => id === (values.book ?? id));
+
+  if (!wanted.length) {
+    throw new Error(`There is no book "${values.book}"`);
+  }
 
   if (!process.env.BPS_API_KEY) {
     throw new Error('BPS_API_KEY is empty');
@@ -244,7 +253,7 @@ async function main() {
   const year = Number(values.year ?? now.getUTCFullYear() - 1);
   const places = await readCsv(`${DATA}inflation/places.csv`);
 
-  for (const book of BOOKS) {
+  for (const book of wanted) {
     await saveBook(book, places, { year, month: now.getUTCMonth() + 1, isAgain: Boolean(values.year) });
   }
 }
