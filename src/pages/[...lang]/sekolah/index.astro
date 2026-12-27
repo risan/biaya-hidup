@@ -1,0 +1,19 @@
+---
+import CityPricePage from '../../../components/CityPricePage.astro';
+import { school } from '../../../lib/city-prices.js';
+import { formatRupiah } from '../../../lib/format.js';
+import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
+import { minimumWageRow, schoolLabels, unusualFeesText } from '../../../lib/labels.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'id';
+const about = (price) => formatRupiah(Math.round(price / 1000) * 1000, locale);
+const { middle, year } = school;
+const lede = m.school_lede({ primary: about(middle.sd), junior: about(middle.smp), senior: about(middle.sma), year });
+const note = m.school_note({ link: anchor(localizeHref('/sources/#sekolah', locale), m.home_note_link()) });
+const places = school.places.map((place) => ({ ...place, minimum: minimumWageRow(place), note: unusualFeesText(place.values, locale) }));
+---
+
+<CityPricePage places={places} middle={middle} lede={lede} labels={{ ...schoolLabels(), note }} />

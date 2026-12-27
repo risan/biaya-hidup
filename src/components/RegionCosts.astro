@@ -1,0 +1,60 @@
+---
+// Rent, school fees, the fare of city transport and the price of water on the page of a city or regency. BPS asks for prices in
+// only 150 of them, and not each place has a water company.
+import FuelPrices from './FuelPrices.astro';
+import { rent, school, transport, waterCompanyOf, waterOf, waterYear } from '../lib/city-prices.js';
+import { formatRupiah } from '../lib/format.js';
+import { localizeHref } from '../lib/i18n.js';
+import { icon } from '../lib/icons.js';
+import { inflationPlaceOf } from '../lib/inflation.js';
+import { schoolNames, unusualFeesText } from '../lib/labels.js';
+import * as m from '../paraglide/messages.js';
+
+const { region } = Astro.props;
+const locale = Astro.currentLocale ?? 'id';
+const place = inflationPlaceOf(region);
+const isJakarta = place && place.code !== region.code;
+const house = rent.valuesOf(region);
+const fare = transport.valuesOf(region)?.angkutan;
+const water = waterOf(region);
+const names = schoolNames();
+const fees = Object.entries(school.valuesOf(region) ?? {}).filter(([, fee]) => fee !== null);
+const strong = (value) => `<strong>${formatRupiah(value, locale)}</strong>`;
+const mapHref = (path, code) => localizeHref(`/${path}/?kota=${code}`, locale);
+---
+
+{house && (
+  <Fragment>
+    <h2>{m.rent_heading()}</h2>
+    {isJakarta && <p class="muted small">{m.inflation_jakarta()}</p>}
+    <p set:html={m.rent_city({ year: rent.year, contract: strong(house.kontrak), monthly: strong(house.sewa) })} />
+    <p>{m.rent_size()}</p>
+    <p class="actions"><a class="btn" href={mapHref('sewa', place.code)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a></p>
+  </Fragment>
+)}
+{fees.length > 0 && (
+  <Fragment>
+    <h2>{m.school_heading()}</h2>
+    {isJakarta && <p class="muted small">{m.inflation_jakarta()}</p>}
+    <p>{m.school_city({ year: school.year })}</p>
+    <FuelPrices items={fees.map(([kind, fee]) => ({ name: names[kind], text: formatRupiah(fee, locale) }))} />
+    <p>{m.school_warning()} {unusualFeesText(Object.fromEntries(fees), locale)}</p>
+    <p class="actions"><a class="btn" href={mapHref('sekolah', place.code)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a></p>
+  </Fragment>
+)}
+{fare && (
+  <Fragment>
+    <h2>{m.fare_heading()}</h2>
+    {isJakarta && <p class="muted small">{m.inflation_jakarta()}</p>}
+    <p set:html={m.fare_city({ year: transport.year, fare: strong(fare) })} />
+    <p class="actions"><a class="btn" href={mapHref('angkutan', place.code)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a></p>
+  </Fragment>
+)}
+{water && (
+  <Fragment>
+    <h2>{m.water_heading()}</h2>
+    <p set:html={m.water_city({ year: waterYear, price: strong(water), company: waterCompanyOf(region) })} />
+    <p>{m.water_warning({ year: waterYear })}</p>
+    <p class="actions"><a class="btn" href={mapHref('air', region.code)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a></p>
+  </Fragment>
+)}

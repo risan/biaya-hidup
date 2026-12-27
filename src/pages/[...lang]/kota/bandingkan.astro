@@ -2,18 +2,18 @@
 import Base from '../../../layouts/Base.astro';
 import CityComparison from '../../../components/CityComparison.vue';
 import '../../../styles/grid.css';
+import { rent, school, transport, waterOf, waterYear } from '../../../lib/city-prices.js';
 import { formatDate, formatMonth, formatNumber, formatShare, roundPrice } from '../../../lib/format.js';
 import { fuelPrice } from '../../../lib/fuel-prices.js';
 import { fuelRegionOf, fuels } from '../../../lib/fuel.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
 import { incomeOf } from '../../../lib/income.js';
 import { inflationPlaceOf, latestInflation, month } from '../../../lib/inflation.js';
-import { foodOptions, fuelDateText, incomeFacts, lpgDateText, versusLabels } from '../../../lib/labels.js';
+import { foodOptions, fuelDateText, incomeFacts, lpgDateText, schoolNames, versusLabels } from '../../../lib/labels.js';
 import { livingWage } from '../../../lib/living-wage-steps.js';
 import { dietFoods, livingMonth, livingWageOf } from '../../../lib/living-wage.js';
 import { hasOwnLpg, lpgRegionOf } from '../../../lib/lpg.js';
 import { ministry, places } from '../../../lib/ministry.js';
-import { rentOf, rentYear } from '../../../lib/rent.js';
 import { filledShare, LARGEST_FILLED } from '../../../lib/versus.js';
 import { minimumWageOf } from '../../../lib/wages.js';
 import * as m from '../../../paraglide/messages.js';
@@ -43,8 +43,8 @@ const groups = [
     title: m.rent_heading(),
     note: m.versus_rent_note({ size: m.rent_size() }),
     rows: [
-      { id: 'kontrak', name: m.rent_contract_name({ year: rentYear }), scope: 'jakarta', read: (region) => rentOf(region)?.kontrak ?? null },
-      { id: 'sewa', name: m.rent_monthly_name({ year: rentYear }), scope: 'jakarta', read: (region) => rentOf(region)?.sewa ?? null },
+      { id: 'kontrak', name: m.rent_contract_name({ year: rent.year }), scope: 'jakarta', read: (region) => rent.valuesOf(region)?.kontrak ?? null },
+      { id: 'sewa', name: m.rent_monthly_name({ year: rent.year }), scope: 'jakarta', read: (region) => rent.valuesOf(region)?.sewa ?? null },
     ],
   },
   {
@@ -71,6 +71,19 @@ const groups = [
       ...fuels.map(({ id, name, rows }) => ({ id, name, hasDifference: true, missing: m.fuel_not_sold(), read: (region) => fuelPrice(rows, fuelRegionOf(region)) })),
       { id: 'lpg-small', name: m.versus_lpg({ size: size(5.5) }), scope: 'lpg', missing: m.versus_no_lpg(), hasDifference: true, read: (region) => lpgRegionOf(region).small },
       { id: 'lpg-large', name: m.versus_lpg({ size: size(12) }), scope: 'lpg', missing: m.versus_no_lpg(), hasDifference: true, read: (region) => lpgRegionOf(region).large },
+    ],
+  },
+  {
+    title: m.school_heading(),
+    note: m.versus_school_note({ warning: m.school_warning() }),
+    rows: Object.entries(schoolNames()).map(([kind, name]) => ({ id: kind, name: `${name}, ${school.year}`, scope: 'jakarta', read: (region) => school.valuesOf(region)?.[kind] ?? null })),
+  },
+  {
+    title: m.versus_transport_water(),
+    note: m.versus_transport_note({ fare: m.fare_warning(), water: m.water_warning({ year: waterYear }) }),
+    rows: [
+      { id: 'fare', name: `${m.fare_name({ year: transport.year })}, ${m.fare_unit()}`, scope: 'jakarta', read: (region) => transport.valuesOf(region)?.angkutan ?? null },
+      { id: 'water', name: `${m.water_name({ year: waterYear })}, ${m.water_unit()}`, hasDifference: true, read: waterOf },
     ],
   },
   {

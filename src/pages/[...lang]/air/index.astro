@@ -1,0 +1,18 @@
+---
+import CityPricePage from '../../../components/CityPricePage.astro';
+import { waterCompanyOf, waterMiddle, waterPlaces, waterYear } from '../../../lib/city-prices.js';
+import { formatRupiah } from '../../../lib/format.js';
+import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
+import { waterLabels } from '../../../lib/labels.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'id';
+const about = formatRupiah(Math.round(waterMiddle.air / 100) * 100, locale);
+const lede = m.water_lede({ price: about, count: waterPlaces.length, year: waterYear });
+const note = m.water_note({ link: anchor(localizeHref('/sources/#air', locale), m.home_note_link()) });
+const places = waterPlaces.map((place) => ({ ...place, note: m.water_company({ company: waterCompanyOf(place) }) }));
+---
+
+<CityPricePage places={places} middle={waterMiddle} lede={lede} labels={{ ...waterLabels(), note }} />

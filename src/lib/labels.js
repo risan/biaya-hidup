@@ -1,5 +1,14 @@
+import { isUnusual, rent, school, transport, waterYear } from './city-prices.js';
 import { foodName, foods, GROUPS } from './data.js';
-import { formatDate, formatMonth, formatNumber, formatPercent, formatRupiah, formatShare } from './format.js';
+import {
+  formatDate,
+  formatList,
+  formatMonth,
+  formatNumber,
+  formatPercent,
+  formatRupiah,
+  formatShare,
+} from './format.js';
 import { fuelDate, fuelSeen, isFuelOld } from './fuel.js';
 import { isLpgOld, lpgDate, lpgSeen } from './lpg.js';
 import {
@@ -124,23 +133,85 @@ export const livingWageLabels = () => ({
   openCity: m.open_cost({ name: '{name}' }),
 });
 
-export const rentLabels = () => ({
+const cityPriceLabels = () => ({
   ...loadLabels(),
   ...placeLabels(),
   ...mapLabels(),
   place: m.living_place(),
   allCities: m.living_country(),
+  unit: m.wage_month(),
+  unknown: m.cost_unknown(),
+  openCity: m.open_cost({ name: '{name}' }),
+});
+
+export const rentLabels = () => ({
+  ...cityPriceLabels(),
+  title: m.rent_title(),
+  names: { kontrak: m.rent_contract_name({ year: rent.year }), sewa: m.rent_monthly_name({ year: rent.year }) },
   mapLabel: m.rent_map_label(),
   kindLabel: m.rent_kind(),
   kinds: { kontrak: m.rent_contract(), sewa: m.rent_monthly() },
   kindNotes: { kontrak: m.rent_contract_note(), sewa: m.rent_monthly_note() },
-  perMonth: m.wage_month(),
-  size: m.rent_size(),
+  warning: m.rent_size(),
   middle: m.rent_middle(),
-  compare: m.living_compare(),
   highest: m.rent_highest(),
   lowest: m.rent_lowest(),
-  openCity: m.open_cost({ name: '{name}' }),
+});
+
+export const schoolNames = () => ({
+  tk: m.school_tk(),
+  sd: m.school_sd(),
+  smp: m.school_smp(),
+  sma: m.school_sma(),
+  kuliah: m.school_college(),
+});
+
+export const schoolLabels = () => ({
+  ...cityPriceLabels(),
+  title: m.school_title(),
+  names: schoolNames(),
+  mapLabel: m.school_map_label(),
+  kindLabel: m.school_kind(),
+  kinds: {
+    tk: m.school_tk(),
+    sd: m.school_sd_short(),
+    smp: m.school_smp_short(),
+    sma: m.school_sma_short(),
+    kuliah: m.school_college_short(),
+  },
+  warning: m.school_warning(),
+  middle: m.cost_middle(),
+});
+
+// About the fees that are far from those of other cities. Undefined without one.
+export function unusualFeesText(fees, locale) {
+  const names = Object.entries(schoolNames()).flatMap(([kind, name]) =>
+    isUnusual(fees[kind], school.middle[kind]) ? [name] : [],
+  );
+
+  return names.length ? m.school_unusual({ names: formatList(names, locale) }) : undefined;
+}
+
+export const transportLabels = () => ({
+  ...cityPriceLabels(),
+  title: m.fare_title(),
+  names: { angkutan: m.fare_name({ year: transport.year }) },
+  mapLabel: m.fare_map_label(),
+  unit: m.fare_unit(),
+  warning: m.fare_warning(),
+  middle: m.cost_middle(),
+});
+
+export const waterLabels = () => ({
+  ...cityPriceLabels(),
+  title: m.water_title(),
+  names: { air: m.water_name({ year: waterYear }) },
+  mapLabel: m.water_map_label(),
+  unit: m.water_unit(),
+  warning: m.water_warning({ year: waterYear }),
+  middle: m.cost_middle(),
+  highest: m.rent_highest(),
+  lowest: m.rent_lowest(),
 });
 
 export function versusLabels() {

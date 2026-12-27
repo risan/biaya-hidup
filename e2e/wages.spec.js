@@ -220,3 +220,47 @@ test('a reader compares the rent of cities, and finds it on the page of a city',
   await page.goto('/kota/jakarta-selatan/');
   await expect(page.locator('main')).toContainText(`kontrak rumah ${rupiah(contract['31'])}`);
 });
+
+test('a reader finds school fees, fares and water of a city on the maps and on its page', async ({ page, request }) => {
+  const read = async (file) => parseCsv(await (await request.get(`/csv/${file}.csv`)).text());
+  const [fees, fares, water] = await Promise.all(['sekolah', 'angkutan', 'air'].map(read));
+  const rupiah = (value) => `Rp${Number(value).toLocaleString('id-ID')}`;
+  const answer = page.locator('.map-panel [role="status"]');
+  const university = fees.findLast(({ kind }) => kind === 'kuliah');
+  const { price, company } = water.find(({ code }) => code === '32.73');
+
+  await page.goto('/sekolah/');
+  await page.locator('#place').fill('bandung');
+  await page.getByRole('option', { name: 'Bandung', exact: true }).click();
+  await page.getByRole('button', { name: 'Kuliah' }).click();
+  await expect(page).toHaveURL('/sekolah/?kota=32.73&jenis=kuliah');
+  await expect(answer.locator('.is-ours')).toContainText(rupiah(university['32.73']));
+  // The schools are too different for a list from expensive to cheap.
+  await expect(page.locator('.price-list')).toHaveCount(0);
+
+  await page.goto('/angkutan/?kota=32.73');
+  await expect(answer).toContainText(rupiah(fares.at(-1)['32.73']));
+  await page.goto('/air/?kota=32.73');
+  await expect(answer).toContainText(rupiah(price));
+  await expect(answer).toContainText(company);
+
+  await page.getByRole('link', { name: 'Biaya hidup di Bandung' }).click();
+
+  for (const text of [university['32.73'], fares.at(-1)['32.73'], price].map(rupiah)) {
+    await expect(page.locator('main')).toContainText(text);
+  }
+});
+
+test('a fee far from other cities has a warning, and a missing one says so', async ({ page, request }) => {
+  const rows = parseCsv(await (await request.get('/csv/sekolah.csv')).text()).slice(-5);
+  const codes = Object.keys(rows[0]).filter((code) => /^\d\d\.\d\d$/.test(code));
+  const highest = codes.toSorted((a, b) => rows[1][b] - rows[1][a])[0];
+  const missing = codes.find((code) => rows.some((row) => !row[code]));
+  const answer = page.locator('.map-panel [role="status"]');
+
+  await page.goto(`/sekolah/?kota=${highest}`);
+  await expect(answer).toContainText('Mungkin sekolahnya sangat berbeda');
+  test.skip(!missing, 'BPS has all fees');
+  await page.goto(`/sekolah/?kota=${missing}`);
+  await expect(answer).toContainText('Tidak ada harga');
+});

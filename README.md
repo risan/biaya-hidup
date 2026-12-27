@@ -19,7 +19,8 @@ since 2011. The poverty line and the share of poor people are there for all 514 
 gaps.
 
 The rent of a house comes from BPS, for 150 cities and regencies: the average of each year since 2025, with a contract (kontrak) and
-without an end date (sewa).
+without an end date (sewa). School fees and the fares of city transport come from BPS too, and the prices of tap water from the
+Ministry of Public Works.
 
 [Two cities](https://biayahidup.risanb.com/kota/bandingkan/) can be compared, with all these numbers side by side.
 
@@ -97,6 +98,11 @@ is Indonesia):
 
 The rent of a house is in [`/csv/sewa.csv`](https://biayahidup.risanb.com/csv/sewa.csv), in rupiah per month, the average of
 a year. It has a row for each year and `kind` (`kontrak` or `sewa`), the `url` of the book, and one column for each place. Column `31` is all of Jakarta.
+School fees per month ([`/csv/sekolah.csv`](https://biayahidup.risanb.com/csv/sekolah.csv), with `tk`, `sd`, `smp`, `sma` and
+`kuliah`) and the fare of a ride ([`/csv/angkutan.csv`](https://biayahidup.risanb.com/csv/angkutan.csv)) have the same columns.
+
+The average price of tap water, in rupiah per cubic metre, is in
+[`/csv/air.csv`](https://biayahidup.risanb.com/csv/air.csv), with one row for each place.
 
 [`bank-dunia.csv`](https://biayahidup.risanb.com/csv/pendapatan/bank-dunia.csv) has the percentage of people in Indonesia
 below each poverty line of the World Bank. The columns are the lines of US$3.00, US$4.20 and US$8.30 per person per day, in
@@ -263,19 +269,36 @@ The 3,000 kcal, the 3 adults and the 45% are those of the Asia Floor Wage Allian
   by hand.
 - We do not use the numbers of WageIndicator and the Anker Research Institute, because their terms do not allow it.
 
-## The Rent
+## Rent, School Fees and Fares
 
-- BPS has no table with rents. They are in its yearly book *Harga Konsumen Beberapa Barang dan Jasa Kelompok Perumahan, Air,
-  Listrik, dan Bahan Bakar Rumah Tangga*, which comes out between April and June of the next year. `scrapers/rent.js` looks
-  for the new book once a month with the BPS WebAPI, reads tables 1 and 2 from the PDF file, and adds two rows to
-  `data/rent/prices.csv`. It fails when the title of the book has changed, or
-  when there is no book in September.
+- BPS has no table with these prices. They are in two of its yearly books *Harga Konsumen Beberapa Barang dan Jasa Kelompok …*:
+  the one about *Perumahan, Air, Listrik, dan Bahan Bakar Rumah Tangga* has the rent, and the one about *Kesehatan,
+  Transportasi, dan Pendidikan* the school fees and fares. They come out between April and June of the next year.
+- `scrapers/books.js` looks for the new books once a month with the BPS WebAPI, reads the tables from the PDF files, and adds
+  rows to `data/rent`, `data/school` and `data/transport`. It fails when the title of a book has changed, or when a book is not
+  there in September.
 - It saves nothing when one of the 150 places is missing or has another name than in `data/inflation/places.csv`, or when the
-  average of the 12 months is not the one in the book.
-- BPS does not say how large the houses are. It writes that large differences between cities come from the quality of what
-  people use there, so we do not calculate how much more expensive one city is. The rent of a single room (kos) is not in
-  the book.
-- The book has no price of water. The book about transport has the fare inside a city for only 86 places, without Jakarta.
+  average of the 12 months is not the one in the book. An empty cell: BPS has no price there.
+- BPS does not say how large the houses are, which school it asks, or how far a ride goes. It writes that large differences
+  between cities come from the quality of what people use there, so we do not calculate how much more expensive one city is.
+  The rent of a single room (kos) is not in the books.
+- A school fee of more than 5 times the middle value, or less than a fifth of it, gets a note on the site. The number in the
+  file is the one of BPS. We compared 2025 with the book of 2024: from primary school to university, 94% to 100% of the fees
+  changed by less than 25%, so these are not reading mistakes. For kindergartens it is 77%.
+- The fare inside a city is there for only 86 places.
+
+## The Water Prices
+
+- `data/water/prices.csv` comes from the four books *Buku Kinerja BUMD Air Minum 2024* of the Ministry of Public Works, which
+  has them in [this list](https://linktr.ee/bukukinerja). Their numbers are for 2023. The open data portal of the ministry has only
+  the number of companies in each province, so nothing updates this file: a new year needs new books and work by hand.
+- `price` is the income from water, with fixed and administration costs, divided by the cubic metres that were sold to all
+  customers. `volume` and `page` say where the company is in the books.
+- We checked each price with the table of its province, and with the cost and percentage on the page of the company. Two pages
+  had another price than both of these, so we use the one of the table: Barito Selatan (4,796) and Tual (5,627).
+- The book writes "Kota Banjar" for the second place of PT Air Minum Intan Banjar. That is Banjarbaru, next to Kabupaten Banjar.
+  Tirtanadi, of the province of North Sumatra, is used for Medan, and Tirta Kepri for Tanjungpinang. PAM JAYA is all of
+  Jakarta.
 
 ## The Fuel Prices
 
@@ -403,7 +426,7 @@ node scrapers/income.js                                 # income, spending and p
 node scrapers/income.js --from 2004                     # income, spending and poverty, everything
 node scrapers/kemnaker.js                               # minimum wages, from the saved files
 node scrapers/decisions.js                              # minimum wages of cities, only new decisions
-node scrapers/rent.js                                   # the rent of a house, last year
+node scrapers/books.js                                  # rent, school fees and fares, last year
 node scrapers/living-wage.js                            # the food prices of our living wage, the last month
 ```
 

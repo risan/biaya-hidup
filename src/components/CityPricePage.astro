@@ -1,0 +1,18 @@
+---
+// A page with the prices of one thing in many cities and regencies, on a map.
+import Base from '../layouts/Base.astro';
+import CityPriceExplorer from './CityPriceExplorer.vue';
+import '../styles/grid.css';
+import { localizeHref } from '../lib/i18n.js';
+import * as m from '../paraglide/messages.js';
+
+// A place has more fields than the browser needs.
+const { places, middle, lede, labels } = Astro.props;
+const locale = Astro.currentLocale ?? 'id';
+const small = places.map(({ code, name, province, point, page, values, minimum, note }) => ({ code, name, province, point, page, values, minimum, note }));
+const legends = Object.fromEntries(Object.entries(labels.names).map(([kind, name]) => [kind, m.cost_legend({ name, unit: labels.unit })]));
+---
+
+<Base title={labels.title} description={lede} section="cities" isWide>
+  <CityPriceExplorer client:load places={small} middle={middle} labels={{ ...labels, legends, locale, lede, cityHref: localizeHref('/kota/x/', locale).replace('x/', '') }} />
+</Base>

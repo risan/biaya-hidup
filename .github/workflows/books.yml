@@ -1,8 +1,8 @@
-name: Update rent
+name: Update rent, school fees and fares
 
 on:
   schedule:
-    # 13:20 WIB, once a month. The book of a year comes in the next one, on no fixed day.
+    # 13:20 WIB, once a month. The two books of a year come in the next one, on no fixed day.
     - cron: "20 6 21 * *"
   workflow_dispatch:
 
@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: update-rent
+  group: update-books
   cancel-in-progress: false
 
 jobs:
@@ -27,25 +27,25 @@ jobs:
         with:
           node-version-file: .node-version
 
-      # The collector reads a PDF file, so it needs a package.
+      # The collector reads PDF files, so it needs a package.
       - run: npm ci --ignore-scripts
-      - run: node --test scrapers/rent.test.js
-      - run: node scrapers/rent.js
+      - run: node --test scrapers/books.test.js
+      - run: node scrapers/books.js
         env:
           BPS_API_KEY: ${{ secrets.BPS_API_KEY }}
       # A push from here does not start the checks of the site.
-      - run: node --test src/lib/rent.test.js
+      - run: node --test src/lib/books.test.js
 
       - name: Commit data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/rent
+          git add data/rent data/school data/transport
           if git diff --cached --quiet; then
             echo "No data changes."
             exit 0
           fi
-          git commit -m "Update rent $(TZ=Asia/Jakarta date +%Y-%m-%d)"
+          git commit -m "Update rent, school fees and fares $(TZ=Asia/Jakarta date +%Y-%m-%d)"
           # Another workflow can push at the same moment.
           for attempt in 1 2 3; do
             if git pull --rebase && git push; then

@@ -4,7 +4,7 @@ import RegionFuel from '../../../components/RegionFuel.astro';
 import RegionIncome from '../../../components/RegionIncome.astro';
 import RegionInflation from '../../../components/RegionInflation.astro';
 import RegionPrices from '../../../components/RegionPrices.astro';
-import RegionRent from '../../../components/RegionRent.astro';
+import RegionCosts from '../../../components/RegionCosts.astro';
 import RegionWage from '../../../components/RegionWage.astro';
 import { bank } from '../../../lib/data.js';
 import { formatDate } from '../../../lib/format.js';
@@ -34,7 +34,7 @@ const files = [hasBank && [`/api/cities/${slug}.json`, m.survey_bank()], hasMini
   <p class="actions"><a class="btn" href={localizeHref(`/kota/bandingkan/?kota=${code}`, locale)}>{m.versus_city()}</a></p>
   <RegionWage region={region} />
   <RegionIncome region={region} />
-  <RegionRent region={region} />
+  <RegionCosts region={region} />
   <RegionInflation region={region} />
   <RegionFuel region={region} />
   <h2>{m.food_prices_title()}</h2>
