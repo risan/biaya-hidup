@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://biayahidup.risanb.com/sitemap.xml
