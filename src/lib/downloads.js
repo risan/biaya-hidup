@@ -108,6 +108,17 @@ export const fuelCsv = (id) => dataFile(`fuel/prices/${id}.csv`).toString();
 export const stationsCsv = () => dataFile('fuel/stations.csv').toString();
 export const electricityCsv = () => dataFile('electricity/household.csv').toString();
 
+// One column for each region and one row for each year, or half a year for the wages. All as BPS has the numbers, but one:
+// see scrapers/income.js.
+export const INCOME_FILES = {
+  upah: 'wages',
+  pengeluaran: 'spending',
+  makanan: 'spending-food',
+  'garis-kemiskinan': 'poverty-line',
+  'penduduk-miskin': 'poor-share',
+};
+export const incomeCsv = (id) => dataFile(`income/${INCOME_FILES[id]}.csv`).toString();
+
 export const inflationZip = () =>
   buildZip('inflasi', () => ({
     ...Object.fromEntries(INFLATION_FILES.map(({ id }) => [`${id}.csv`, inflationCsv(id)])),

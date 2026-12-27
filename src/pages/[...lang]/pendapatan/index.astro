@@ -1,0 +1,32 @@
+---
+import Base from '../../../layouts/Base.astro';
+import IncomeExplorer from '../../../components/IncomeExplorer.vue';
+import '../../../styles/grid.css';
+import { formatMonth, formatRupiah } from '../../../lib/format.js';
+import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
+import { incomeCountry, incomePeriod, incomeProvinces } from '../../../lib/income.js';
+import { incomeLabels } from '../../../lib/labels.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'id';
+const lede = m.income_lede({
+  wage: formatRupiah(incomeCountry.wage.value, locale),
+  month: formatMonth(incomePeriod('wage'), locale),
+  spending: formatRupiah(incomeCountry.spending.value, locale),
+  year: incomePeriod('spending'),
+});
+const labels = {
+  ...incomeLabels(locale),
+  locale,
+  title: m.income_title(),
+  lede,
+  cityHref: localizeHref('/kota/x/', locale).replace('x/', ''),
+  source: m.income_source_note({ link: anchor(localizeHref('/sources/#pendapatan', locale), m.home_note_link()) }),
+};
+---
+
+<Base title={m.income_title()} description={lede} section="income" isWide>
+  <IncomeExplorer client:load country={{ ...incomeCountry, name: 'Indonesia' }} provinces={incomeProvinces} labels={labels} />
+</Base>

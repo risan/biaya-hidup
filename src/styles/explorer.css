@@ -1,4 +1,4 @@
-/* The map with a panel beside it: /pangan/ and /inflasi/. */
+/* The map with a panel beside it, such as /pangan/ and /inflasi/. */
 .map-page {
   display: grid;
   grid-template-columns: 400px minmax(0, 1fr);

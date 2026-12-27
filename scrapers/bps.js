@@ -5,7 +5,7 @@ import { parseArgs } from 'node:util';
 import { parseCsv } from '../src/lib/csv.js';
 import { mergeDays, readDays, toCsv, wait } from './pihps.js';
 
-const API = 'https://webapi.bps.go.id/v1/api/list/model/data/lang/ind/domain/0000';
+const API = 'https://webapi.bps.go.id/v1/api';
 const DATA = new URL('../data/inflation/', import.meta.url).pathname;
 const PAUSE = 1000;
 const MONTHS = 'Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember'.split(' ');
@@ -108,13 +108,13 @@ export function completeMonth(tables) {
   return isComplete && new Set(newest).size === 1 ? newest[0] : null;
 }
 
-// Returns null when the table has nothing for that year yet. The key is a part of the address, so no message has it.
-async function download(id, year) {
+// Returns null when BPS has nothing there yet. The key is a part of the address, so no message has it.
+export async function ask(path, name) {
   for (let attempt = 1; ; attempt += 1) {
     await wait(PAUSE);
 
     try {
-      const response = await fetch(`${API}/var/${id}/th/${year - 1900}/key/${process.env.BPS_API_KEY}/`, {
+      const response = await fetch(`${API}/${path}/key/${process.env.BPS_API_KEY}/`, {
         signal: AbortSignal.timeout(60_000),
       });
 
@@ -131,13 +131,16 @@ async function download(id, year) {
       return answer['data-availability'] === 'available' ? answer : null;
     } catch (error) {
       if (attempt === 4) {
-        throw new Error(`Table ${id} of ${year}: ${error.message}`, { cause: error });
+        throw new Error(`${name}: ${error.message}`, { cause: error });
       }
 
       await wait(attempt * 5000);
     }
   }
 }
+
+export const download = (id, year) =>
+  ask(`list/model/data/lang/ind/domain/0000/var/${id}/th/${year - 1900}`, `Table ${id} of ${year}`);
 
 async function main() {
   const { values } = parseArgs({ options: { from: { type: 'string' } } });

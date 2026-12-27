@@ -11,7 +11,8 @@ import { currentPrices, POWERS } from '../../lib/electricity.js';
 import { formatChange, formatDate, formatMonth, formatPercent, formatPrice, formatRupiah, formatTariff } from '../../lib/format.js';
 import { anchor, localePaths, localizeHref } from '../../lib/i18n.js';
 import { costSinceJanuary, COUNTRY, groups, inflationPlaces, latestInflation, month } from '../../lib/inflation.js';
-import { calculatorLabels, cityOptions, foodOptions, fuelDateText, inflationChartLabels, inflationMeasures, pickerLabels, powerName } from '../../lib/labels.js';
+import { incomeCountry } from '../../lib/income.js';
+import { calculatorLabels, cityOptions, foodOptions, fuelDateText, incomeFacts, inflationChartLabels, inflationMeasures, pickerLabels, powerName } from '../../lib/labels.js';
 import { places } from '../../lib/ministry.js';
 import { fuels, priceGroups } from '../../lib/fuel.js';
 import { provinceWages, wageYear } from '../../lib/wages.js';
@@ -39,6 +40,13 @@ const movers = [
 const wages = [
   [m.wage_highest(), provinceWages.slice(0, MOVERS)],
   [m.wage_lowest(), provinceWages.slice(-MOVERS).reverse()],
+];
+const facts = incomeFacts(locale);
+const incomeItems = [
+  { name: facts.wage, text: formatRupiah(incomeCountry.wage.value, locale) },
+  { name: facts.spending, text: formatRupiah(incomeCountry.spending.value, locale) },
+  { name: facts.line, text: formatRupiah(incomeCountry.line.value, locale) },
+  { name: facts.poor, text: percent(incomeCountry.poor.value) },
 ];
 const electricity = currentPrices();
 const electricityItems = POWERS.map((power) => ({
@@ -112,6 +120,12 @@ const fuelItems = fuels.map((fuel) => {
         ))}
       </div>
       <p><a class="btn" href={localizeHref('/upah/', locale)}>{m.see_wage()}</a></p>
+    </section>
+    <section class="card is-wide">
+      <h2>{m.income_title()}</h2>
+      <p class="muted small">{m.income_home_note()}</p>
+      <FuelPrices items={incomeItems} />
+      <p><a class="btn" href={localizeHref('/pendapatan/', locale)}>{m.see_income()}</a></p>
     </section>
     <section class="card is-wide">
       <h2>{m.fuel_title()}</h2>

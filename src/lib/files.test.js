@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { parseCsv } from './csv.js';
 import { bank, cities, DATA_DATE, dates, foods, foodSeries } from './data.js';
-import { cityWageCsv, foodCsv, wageCsv } from './downloads.js';
+import { cityWageCsv, foodCsv, INCOME_FILES, incomeCsv, wageCsv } from './downloads.js';
 import { history, latestPrices } from './latest.js';
 import { ministry } from './ministry.js';
 
@@ -44,6 +44,23 @@ test('the wages have a column for each province and a row for each year', () => 
   assert.deepEqual(
     rows.map(({ year }) => Number(year)),
     rows.map((_, index) => 2016 + index),
+  );
+});
+
+test('each file about income has its own numbers', () => {
+  const numberOf = (file, year) => parseCsv(incomeCsv(file)).find(({ date }) => date === year)['34'];
+
+  assert.deepEqual(
+    Object.fromEntries(
+      Object.keys(INCOME_FILES).map((file) => [file, numberOf(file, file === 'upah' ? '2025-02' : '2025')]),
+    ),
+    {
+      upah: '2914645',
+      pengeluaran: '1843212',
+      makanan: '766284',
+      'garis-kemiskinan': '626363',
+      'penduduk-miskin': '10.23',
+    },
   );
 });
 

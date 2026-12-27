@@ -109,5 +109,6 @@ test('the chart of a city shows its inflation beside that of the country', async
 test('a phone shows the inflation of a city and of the country side by side', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await page.goto('/kota/bandung/');
+  await page.getByRole('heading', { name: 'Inflasi', exact: true }).scrollIntoViewIfNeeded();
   await expect(page.getByRole('columnheader', { name: 'Indonesia', exact: true })).toBeInViewport({ ratio: 1 });
 });

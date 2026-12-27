@@ -25,6 +25,13 @@ const SUBSIDY_RULE = 'https://jdih.esdm.go.id/common/dokumen-external/Permen%20E
 const wageLink = anchor('https://satudata.kemnaker.go.id/data', 'Satudata Kemnaker, Kementerian Ketenagakerjaan');
 const fuelLink = anchor('https://mypertamina.id/about/product-price', 'MyPertamina');
 const targetLink = anchor('https://www.bi.go.id/id/publikasi/ruang-media/news-release/Pages/sp_285326.aspx', m.see_target_link());
+const bpsTable = (path, text) => anchor(`https://www.bps.go.id/id/statistics-table/${path}/tabel.html`, text.toLowerCase());
+const incomeLinks = {
+  wage: bpsTable('2/NTgzIzI=', m.income_wage()),
+  spending: bpsTable('1/OTQ1IzE=', m.income_spending()),
+  line: bpsTable('2/NjI0IzI=', m.income_line()),
+  poor: bpsTable('2/NjIxIzI=', m.income_poor()),
+};
 const provinceName = (wanted) => provinces.find(({ code }) => code === wanted).name;
 const ofMinistry = Map.groupBy(
   decisions.flatMap(({ province, year, files }) =>
@@ -69,6 +76,12 @@ const ministryPlaces = ministry.regions.filter(inMinistry).length;
       {ofGovernors.map(({ province, year, files, umpUrl }) => <li>UMK {year}: <Fragment set:html={linksOf({ province, files })} />{umpUrl && <Fragment>{' '}(<a href={umpUrl}>UMP {year}</a>)</Fragment>}</li>)}
       {[...ofMinistry].map(([url, [first, ...others]]) => <li>UMK {first.year}: <a href={url}>{m.regulation_name({ number: first.number })}</a> ({formatList([first, ...others].map(({ province }) => provinceName(province)).sort(), locale)})</li>)}
     </ul>
+
+    <h2 id="pendapatan">{m.income_title()}</h2>
+    <p set:html={m.income_source(incomeLinks)} />
+    <p set:html={m.income_country_source({ line: bpsTable('2/MTgyIzI=', m.income_line()), poor: bpsTable('2/MTg0IzI=', m.income_poor()) })} />
+    <p>{m.income_method()}</p>
+    <p set:html={m.income_correction({ link: bpsTable('2/MjQ3NSMy', m.income_other_table()) })} />
 
     <h2 id="bbm">{m.fuel_title()}</h2>
     <p set:html={m.fuel_source({ link: fuelLink })} />

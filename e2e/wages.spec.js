@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { parseCsv } from '../src/lib/csv.js';
 import { expect, test } from './fixtures.js';
 
 test('a reader opens a province in the list, and the address keeps it', async ({ page, request }) => {
@@ -39,6 +40,18 @@ test('the wages can be compared with the cost of a decent life', async ({ page, 
   await page.goto('/en/kota/kab-sleman/');
   await expect(page.locator('main')).toContainText(/\(KHL\) in DI Yogyakarta in \d{4} is Rp\d,\d{3},\d{3} per month/);
   expect((await (await request.get('/csv/upah/khl.csv')).text()).split('\n')[0]).toContain('year,11,12');
+});
+
+test('a province has its average wage next to the minimum wage', async ({ page, request }) => {
+  const average = parseCsv(await (await request.get('/csv/pendapatan/upah.csv')).text()).at(-1);
+  const { provinces } = await (await request.get('/api/upah/provinsi.json')).json();
+  const year = average.date.slice(0, 4);
+  const share = Math.round((average['34'] / provinces['34'].history[year]) * 100);
+
+  await page.goto('/upah/?provinsi=34');
+  await expect(page.locator('.wage-list .is-selected')).toContainText(
+    `Rp${Number(average['34']).toLocaleString('id-ID')} per bulan, ${share}% dari UMP ${year}.`,
+  );
 });
 
 test('a click on the map opens the province', async ({ page }) => {

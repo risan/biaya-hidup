@@ -1,0 +1,360 @@
+<script setup>
+import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue';
+import { formatChange, formatPercent, formatRupiah, formatShare, formatShort } from '../lib/format.js';
+import { priceColor, priceColors } from '../lib/map-colors.js';
+import { priceSteps } from '../lib/prices.js';
+import SegFilter from './SegFilter.vue';
+import { tipSides, useMap } from '../lib/use-map.js';
+import { useUrlState } from '../lib/use-url-state.js';
+import '../styles/explorer.css';
+
+const { country, provinces, labels } = defineProps({
+  // The country and each province: { code, name, foodShare, wageShare, cities: [{ code, name, slug, line, poor }] }, and
+  // for each measure { value, change, history }.
+  country: { type: Object, required: true },
+  provinces: { type: Array, required: true },
+  labels: { type: Object, required: true },
+});
+
+const { locale } = labels;
+const cities = provinces.flatMap((province) => province.cities.map((city) => ({ ...city, province })));
+const rupiah = (value) => formatRupiah(value, locale);
+const percent = (value) => formatPercent(value, locale);
+// BPS has the wages and the spending only by province.
+const MEASURES = {
+  upah: {
+    key: 'wage',
+    places: provinces,
+    limits: priceSteps(provinces.map(({ wage }) => wage.value)),
+    format: rupiah,
+    note: ({ wageShare }) => (wageShare ? labels.wageShare.replace('{share}', formatShare(wageShare, locale)) : ''),
+  },
+  pengeluaran: {
+    key: 'spending',
+    places: provinces,
+    limits: priceSteps(provinces.map(({ spending }) => spending.value)),
+    format: rupiah,
+    note: ({ foodShare }) => labels.foodShare.replace('{share}', formatShare(foodShare, locale)),
+  },
+  garis: {
+    key: 'line',
+    places: cities,
+    limits: priceSteps(cities.map(({ line }) => line)),
+    format: rupiah,
+    note: ({ poor }) => `${labels.names.poor}: ${percent(poor)}`,
+  },
+  miskin: {
+    key: 'poor',
+    places: cities,
+    limits: [5, 7, 10, 15, 25],
+    format: percent,
+    note: ({ line }) => `${labels.names.line}: ${rupiah(line)}`,
+  },
+};
+const measureId = ref('upah');
+// The code of a province or of a city.
+const place = ref('');
+const borders = shallowRef({});
+const hasFailed = ref(false);
+const hovered = ref(null);
+const canvas = ref(null);
+const list = ref(null);
+
+const { theme, noMap } = useMap({
+  canvas,
+  scene: computed(() => scene.value),
+  labels,
+  onHover: hoverMap,
+  onPick: pick,
+});
+const measureOptions = Object.entries(MEASURES).map(([value, { key }]) => ({ value, label: labels.names[key] }));
+const measure = computed(() => MEASURES[measureId.value]);
+const byCity = computed(() => measure.value.places === cities);
+const borderName = computed(() => (byCity.value ? 'regencies' : 'provinces'));
+const provinceCode = computed(() => place.value.split('.')[0]);
+const valueOf = (item) => item[measure.value.key].value ?? item[measure.value.key];
+const rows = computed(() => [country, ...provinces.toSorted((a, b) => valueOf(b) - valueOf(a))]);
+const scene = computed(() => ({
+  hasDots: false,
+  shapes: borders.value[borderName.value] ?? [],
+  colors: Object.fromEntries(
+    measure.value.places.map((item) => [item.code, priceColor(valueOf(item), measure.value.limits, theme.value)]),
+  ),
+  cities: [],
+  selected: byCity.value ? place.value : provinceCode.value,
+}));
+const legend = computed(() => {
+  const { limits, key } = measure.value;
+
+  return priceColors(limits, theme.value).map((color, index) => ({
+    color,
+    text: index
+      ? key === 'poor'
+        ? `${limits[index - 1].toLocaleString(locale)}%`
+        : formatShort(limits[index - 1], locale)
+      : '',
+  }));
+});
+const highest = computed(() => Math.max(...rows.value.flatMap((item) => item[measure.value.key].history)));
+const historyOf = (item) =>
+  item[measure.value.key].history
+    .map((value, index) => ({ value, period: labels.periods[measure.value.key][index] }))
+    .filter(({ value }) => value !== null)
+    .toReversed();
+const factsOf = (item) =>
+  Object.values(MEASURES).map(({ key, format, note }) => ({
+    key,
+    name: labels.facts[key],
+    text: format(item[key].value),
+    note: ['wage', 'spending'].includes(key) ? note(item) : '',
+  }));
+const citiesOf = (item) => item.cities.toSorted((a, b) => valueOf(b) - valueOf(a));
+
+async function load() {
+  const name = borderName.value;
+
+  hasFailed.value = false;
+
+  if (borders.value[name]) {
+    return;
+  }
+
+  try {
+    const { loadBorders } = await import('../lib/borders.js');
+    const shapes = await loadBorders(name);
+
+    borders.value = { ...borders.value, [name]: shapes };
+  } catch (error) {
+    console.warn(error);
+    hasFailed.value = true;
+  }
+}
+
+function hoverMap(code, point) {
+  const target = measure.value.places.find((item) => item.code === code);
+
+  hovered.value = target ? { target, sides: tipSides(point, canvas.value), x: point.x, y: point.y } : null;
+}
+
+function pick(code) {
+  hovered.value = null;
+  place.value = code;
+}
+
+useUrlState({
+  peta: { state: measureId, allowed: () => Object.keys(MEASURES), initial: () => 'upah' },
+  wilayah: {
+    state: place,
+    allowed: () => [country, ...provinces, ...cities].map(({ code }) => code),
+    initial: () => '',
+  },
+});
+// The map of the provinces has no cities.
+watch(byCity, () => {
+  hovered.value = null;
+  load();
+});
+// A place that the reader chose on the map can be far down in the list.
+watch(place, async () => {
+  await nextTick();
+  // The row of a city is inside the one of its province.
+  (list.value.querySelector('.is-city') ?? list.value.querySelector('.is-selected'))?.scrollIntoView({
+    block: 'nearest',
+  });
+});
+onMounted(load);
+</script>
+
+<template>
+  <div class="map-page" :style="{ '--map-icon-filter': theme === 'dark' ? 'invert(1)' : 'none' }">
+    <section class="map-view" :aria-label="labels.mapLabel">
+      <div ref="canvas" class="map-canvas"></div>
+      <p v-if="noMap" class="map-message">{{ labels.noMap }}</p>
+      <div class="map-card">
+        <SegFilter v-model="measureId" :options="measureOptions" :label="labels.colorsLabel" />
+      </div>
+      <div
+        v-if="hovered"
+        :class="['map-tip', hovered.sides]"
+        :style="{ left: `${hovered.x}px`, top: `${hovered.y}px` }"
+      >
+        <span
+          >{{ hovered.target.name
+          }}<template v-if="hovered.target.province">, {{ hovered.target.province.name }}</template></span
+        >
+        <strong>{{ measure.format(valueOf(hovered.target)) }}</strong>
+        <span>{{ measure.note(hovered.target) }}</span>
+      </div>
+      <div class="map-legend">
+        <p>{{ labels.legends[measure.key] }}</p>
+        <ol>
+          <li v-for="step in legend" :key="step.color">
+            <span class="swatch" :style="{ background: step.color }"></span>{{ step.text }}
+          </li>
+        </ol>
+      </div>
+    </section>
+    <section class="map-panel" :aria-label="labels.title">
+      <div>
+        <h1 class="page-title">{{ labels.title }}</h1>
+        <p class="lede">{{ labels.lede }}</p>
+      </div>
+      <p v-if="hasFailed" role="alert">
+        {{ labels.failed }} <button class="btn" type="button" @click="load">{{ labels.retry }}</button>
+      </p>
+      <p class="muted small">{{ labels.notes[measure.key] }}</p>
+      <ul ref="list" class="food-list income-list">
+        <li v-for="item in rows" :key="item.code" :class="{ 'is-selected': item.code === provinceCode }">
+          <button
+            type="button"
+            :aria-expanded="item.code === provinceCode"
+            @click="place = item.code === provinceCode ? '' : item.code"
+          >
+            <component :is="item === country ? 'strong' : 'span'">{{ item.name }}</component>
+            <span class="food-price">{{ measure.format(valueOf(item)) }}</span>
+            <span v-if="measure.key !== 'poor'" class="change">{{
+              formatChange(item[measure.key].change, locale)
+            }}</span>
+          </button>
+          <div v-if="item.code === provinceCode" class="income-details">
+            <dl class="facts">
+              <div v-for="fact in factsOf(item)" :key="fact.key">
+                <dt>{{ fact.name }}</dt>
+                <dd>
+                  {{ fact.text }}
+                  <span v-if="fact.note" class="muted">{{ fact.note }}</span>
+                </dd>
+              </div>
+            </dl>
+            <template v-if="byCity && item.cities">
+              <h2 class="group-title">{{ labels.cities }}</h2>
+              <table class="cities">
+                <thead>
+                  <tr>
+                    <td></td>
+                    <th scope="col">{{ labels.names.line }}</th>
+                    <th scope="col">{{ labels.names.poor }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="city in citiesOf(item)" :key="city.code" :class="{ 'is-city': city.code === place }">
+                    <th scope="row">
+                      <a :href="`${labels.cityHref}${city.slug}/`">{{ city.name }}</a>
+                    </th>
+                    <td>{{ rupiah(city.line) }}</td>
+                    <td>{{ percent(city.poor) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </template>
+            <h2 class="group-title">{{ labels.history }}: {{ labels.names[measure.key] }}</h2>
+            <ol class="years">
+              <li v-for="{ period, value } in historyOf(item)" :key="period">
+                <span>{{ period }}</span>
+                <span class="bar" aria-hidden="true"
+                  ><span :style="{ width: `${(value / highest) * 100}%` }"></span
+                ></span>
+                <span>{{ measure.format(value) }}</span>
+              </li>
+            </ol>
+          </div>
+        </li>
+      </ul>
+      <p class="muted small" v-html="labels.source"></p>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.income-list > li {
+  flex-wrap: wrap;
+}
+/* The share of poor people has no change beside it. */
+.income-list button:not(:has(.change)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+/* On a phone, the header and the menu cover the ends of the screen. */
+@media (max-width: 759px) {
+  .income-list > li,
+  .is-city {
+    scroll-margin: calc(var(--header-h) + var(--s-2)) 0 80px;
+  }
+}
+.income-details {
+  flex: 0 0 100%;
+  padding: var(--s-2) 12px var(--s-4);
+  font-size: var(--fs-sm);
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3) var(--s-4);
+  margin: 0 0 var(--s-4);
+}
+.facts dt {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.facts dd {
+  margin: 0;
+  font-weight: var(--fw-strong);
+}
+.facts dd span {
+  display: block;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-body);
+}
+.cities {
+  width: 100%;
+  margin-bottom: var(--s-4);
+  border-collapse: collapse;
+}
+.cities :is(th, td) {
+  padding: 3px 0 3px var(--s-2);
+  font-weight: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.cities thead th {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.cities th[scope='row'] {
+  padding-left: 0;
+  font-variant-numeric: normal;
+  text-align: left;
+}
+.cities .is-city {
+  font-weight: var(--fw-strong);
+}
+/* The links of the other lists are icons. */
+.cities a {
+  display: inline;
+  width: auto;
+  margin: 0;
+  color: var(--accent);
+}
+.years {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.years li {
+  display: grid;
+  border: 0;
+  grid-template-columns: 62px minmax(0, 1fr) 88px;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 2px 0;
+  font-variant-numeric: tabular-nums;
+}
+.years li > :last-child {
+  text-align: right;
+}
+.bar > span {
+  display: block;
+  height: 8px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+}
+</style>
