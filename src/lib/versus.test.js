@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { differenceOf, differenceText, hasEnoughPrices } from './versus.js';
+import { differenceOf, differenceText, filledShare } from './versus.js';
 
 const city = (changes) => ({
   province: 'Jawa Barat',
   hasFood: true,
+  hasLpg: true,
   minimum: { year: 2026, isSure: true },
   ...changes,
 });
@@ -20,13 +21,16 @@ test('two cities have no difference when their numbers do not say it', () => {
   assert.equal(compare('minimum', { minimum: { year: 2026, isSure: false } }), undefined);
   assert.equal(compare('food'), '0.20');
   assert.equal(compare('food', {}, { hasFood: false }), undefined);
+  assert.equal(compare('lpg'), '0.20');
+  assert.equal(compare('lpg', { hasLpg: false }), undefined);
   assert.equal(differenceOf({ hasDifference: true }, [city(), city()], [100, null]), null);
   assert.equal(differenceOf({}, [city(), city()], [100, 120]), null);
 });
 
-test('a food basket needs prices of the city itself for most of its cost', () => {
-  assert.ok(hasEnoughPrices([80, 20], [true, false]));
-  assert.ok(!hasEnoughPrices([79, 21], [true, false]));
+test('the part of the food with a price of the province is by cost, in whole percents', () => {
+  assert.equal(filledShare([60, 19, 21], [true, true, false]), 0.21);
+  assert.equal(filledShare([797, 203], [true, false]), 0.2);
+  assert.equal(filledShare([1, 2], [true, true]), 0);
 });
 
 test('the sentence has the direction and the size of the difference', () => {

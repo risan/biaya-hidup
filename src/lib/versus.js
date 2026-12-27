@@ -3,17 +3,18 @@
 import { formatShare } from './format.js';
 import { changeOf } from './prices.js';
 
-// More than this part of the cost of the food may not come from prices of the province.
-const LARGEST_FILLED = 0.2;
+// With a larger part of the cost of the food from prices of the province, two cities are not compared.
+export const LARGEST_FILLED = 0.2;
 // A smaller difference is 0% in the text.
 const SMALLEST = 0.005;
 
-// `costs` has the cost of each food, and `own` whether its price is one of the city.
-export function hasEnoughPrices(costs, own) {
+// The part of the cost that comes from prices of the province, in whole percents as the page shows it. `costs` has the cost of
+// each food, and `own` whether its price is one of the city.
+export function filledShare(costs, own) {
   const total = costs.reduce((sum, cost) => sum + cost, 0);
   const filled = costs.reduce((sum, cost, index) => sum + (own[index] ? 0 : cost), 0);
 
-  return filled / total <= LARGEST_FILLED;
+  return Math.round((filled / total) * 100) / 100;
 }
 
 // What must be true for both cities together, by the `scope` of a row.
@@ -23,6 +24,8 @@ const COMPARABLE = {
   // Neither do the minimum wages of two years.
   minimum: (one, other) => one.minimum.isSure && other.minimum.isSure && one.minimum.year === other.minimum.year,
   food: (one, other) => one.hasFood && other.hasFood,
+  // Pertamina can have a price for only one city of a province.
+  lpg: (one, other) => one.hasLpg && other.hasLpg,
 };
 
 // How much higher the number of the second city is, or null.

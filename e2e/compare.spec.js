@@ -36,21 +36,53 @@ test('a reader compares two cities, and the address keeps them', async ({ page, 
   await expect(page.locator('#second')).toHaveValue('Jakarta Pusat');
 });
 
-// "+11,6%" is 11.6.
-const percentIn = (text) => Number(text.replace(',', '.').replace('%', ''));
-const FOOD = /Makanan yang sama sekitar (\d+)% lebih (mahal|murah) di (.+) daripada di (.+?)\./;
-const WAGE = /Upah minimum di (.+) sekitar (\d+)% lebih (tinggi|rendah)\./;
+const TEXTS = {
+  id: {
+    prefix: '',
+    food: /Makanan yang sama sekitar (?<share>\d+)% lebih (?<word>\S+) di (?<second>.+) daripada di (?<first>.+?)\.( |$)/,
+    wage: /Upah minimum di (?<second>.+) sekitar (?<share>\d+)% lebih (?<word>\S+)\.$/,
+    more: ['mahal', 'tinggi'],
+    same: ['Harga makanan hampir sama', 'Upah minimumnya hampir sama'],
+    unsure: 'Kami tidak membandingkan makanannya',
+    rows: ['Makanan sehat', 'Upah minimum'],
+    // "Rp1.500" is 1500, and "+11,6%" is 11.6.
+    numberIn: (text) =>
+      Number(
+        text
+          .match(/[-+]?[\d.,]+/)[0]
+          .replaceAll('.', '')
+          .replace(',', '.'),
+      ),
+  },
+  en: {
+    prefix: '/en',
+    food: /The same food costs about (?<share>\d+)% (?<word>\S+) in (?<second>.+) than in (?<first>.+?)\.( |$)/,
+    wage: /The minimum wage in (?<second>.+) is about (?<share>\d+)% (?<word>\S+)\.$/,
+    more: ['more', 'higher'],
+    same: ['Food costs almost the same', 'The minimum wage is almost the same'],
+    unsure: 'We do not compare the food',
+    rows: ['Healthy food', 'Minimum wage'],
+    numberIn: (text) => Number(text.match(/[-+]?[\d.,]+/)[0].replaceAll(',', '')),
+  },
+};
 
 // New data comes each day, and a new year can take a difference away, so this reads what the page shows.
-for (const [first, second] of [
-  ['31.71', '33.74'],
-  ['32.73', '12.71'],
-  ['91.71', '35.78'],
+for (const [locale, first, second] of [
+  ['id', '31.71', '33.74'],
+  ['id', '32.73', '12.71'],
+  ['en', '91.71', '35.78'],
+  ['en', '35.78', '91.71'],
 ]) {
-  test(`the differences and the text of ${first} and ${second} follow from the numbers`, async ({ page }) => {
-    await page.goto(`${COMPARE}?kota=${first}&dengan=${second}`);
+  test(`the differences and the ${locale} text of ${first} and ${second} follow from the numbers`, async ({ page }) => {
+    const { prefix, numberIn, unsure, ...texts } = TEXTS[locale];
+
+    await page.goto(`${prefix}${COMPARE}?kota=${first}&dengan=${second}`);
     await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
 
+    const names = {
+      first: await page.locator('#first').inputValue(),
+      second: await page.locator('#second').inputValue(),
+    };
     const rows = await page
       .locator('tbody tr:not(.group)')
       .evaluateAll((items) => items.map((item) => [...item.cells].map((cell) => cell.innerText.trim())));
@@ -59,30 +91,25 @@ for (const [first, second] of [
     expect(differences.length).toBeGreaterThan(5);
 
     for (const [name, one, other, difference] of differences) {
-      const [from, to] = [one, other].map((text) => Number(text.match(/Rp([\d.]+)/)[1].replaceAll('.', '')));
-
-      expect(Math.abs(percentIn(difference) - (to / from - 1) * 100), name).toBeLessThan(0.06);
+      expect(Math.abs(numberIn(difference) - (numberIn(other) / numberIn(one) - 1) * 100), name).toBeLessThan(0.06);
     }
 
     const answer = await page.getByRole('status').innerText();
-    const shown = (start) => rows.find(([name]) => name.startsWith(start))[3];
-    const [food, wage] = [shown('Makanan sehat'), shown('Upah minimum')];
-    const [, foodShare, foodWord] = answer.match(FOOD) ?? [];
-    const [, , wageShare, wageWord] = answer.match(WAGE) ?? [];
 
-    if (foodShare) {
-      expect(Math.abs(Math.abs(percentIn(food)) - foodShare)).toBeLessThanOrEqual(0.56);
-      expect(foodWord).toBe(percentIn(food) > 0 ? 'mahal' : 'murah');
-    } else {
-      expect(answer).toContain(food ? 'Harga makanan hampir sama' : 'Kami tidak punya cukup harga');
+    for (const [index, sentence] of [texts.food, texts.wage].entries()) {
+      const difference = rows.find(([name]) => name.startsWith(texts.rows[index]))[3];
+      const found = answer.match(sentence)?.groups;
+
+      if (found) {
+        expect(names).toMatchObject(index ? { second: found.second } : { first: found.first, second: found.second });
+        expect(Math.abs(Math.abs(numberIn(difference)) - found.share)).toBeLessThanOrEqual(0.56);
+        expect(found.word === texts.more[index]).toBe(numberIn(difference) > 0);
+      } else {
+        expect(answer.includes(texts.same[index])).toBe(difference !== '');
+      }
     }
 
-    if (wageShare) {
-      expect(Math.abs(Math.abs(percentIn(wage)) - wageShare)).toBeLessThanOrEqual(0.56);
-      expect(wageWord).toBe(percentIn(wage) > 0 ? 'tinggi' : 'rendah');
-    } else {
-      expect(answer.includes('Upah minimumnya hampir sama')).toBe(wage !== '');
-    }
+    expect(answer.includes(unsure)).toBe(rows.find(([name]) => name.startsWith(texts.rows[0]))[3] === '');
   });
 }
 
@@ -99,23 +126,43 @@ test('two places of one province, without all numbers, say what is not known', a
   await expect(rowOf(page, 'Kontrak rumah').getByRole('cell').nth(2)).toHaveText('–');
 
   // Pertamina has one LPG price for Maluku, which is that of Ambon.
-  await page.goto(`${COMPARE}?kota=81.72`);
+  await page.goto(`${COMPARE}?kota=81.72&dengan=81.71`);
   await expect(page.locator('#first')).toHaveValue('Tual');
-  await expect(rowOf(page, 'LPG 12 kg').getByRole('cell').nth(1)).toContainText('Maluku (Ambon)');
+
+  const gas = rowOf(page, 'LPG 12 kg').getByRole('cell');
+
+  await expect(gas.nth(1)).toContainText('Maluku (Ambon)');
+  await expect(gas.nth(3)).toBeEmpty();
 });
 
-test('a food without enough prices of the city gets no difference', async ({ page, request }) => {
-  const rows = parseCsv(await (await request.get('/csv/upah/layak.csv')).text());
-  const { code, own_prices: own } = rows.toSorted((a, b) => a.own_prices - b.own_prices)[0];
+test('the page says why there is no price, and has the same prices as the page of a city', async ({ page }) => {
+  // Today, neither is sold in Manokwari. A price that comes later is fine too, but a dash says that we do not know.
+  await page.goto(`${COMPARE}?kota=92.02`);
+  await expect(page.locator('#first')).toHaveValue('Kab. Manokwari');
+  await expect(rowOf(page, 'LPG 12 kg').getByRole('cell').nth(1)).toHaveText(/^Tidak ada harga Pertamina\s*$|^Rp/);
+  await expect(rowOf(page, 'Pertamax Green 95').getByRole('cell').nth(1)).toHaveText(/^Tidak dijual\s*$|^Rp/);
 
-  test.skip(Number(own) > 5, 'All places have most of their prices');
+  await page.goto(`${COMPARE}?kota=12.71`);
+  await expect(page.locator('#first')).toHaveValue('Medan');
+
+  const price = await rowOf(page, 'Daging sapi paha belakang').getByRole('cell').nth(1).innerText();
+
+  await page.goto('/kota/medan/');
+  await expect(rowOf(page, 'Daging sapi paha belakang').first()).toContainText(price);
+});
+
+test('food with too many prices of the province gets no difference', async ({ page, request }) => {
+  const rows = parseCsv(await (await request.get('/csv/upah/layak.csv')).text());
+  const { code } = rows.toSorted((a, b) => a.own_prices - b.own_prices)[0];
+
   await page.goto(`${COMPARE}?kota=${code}`);
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
 
   const food = rowOf(page, 'Makanan sehat satu keluarga').getByRole('cell');
+  const share = Number((await food.nth(1).innerText()).match(/(\d+)% biayanya memakai harga provinsi/)?.[1] ?? 0);
 
-  await expect(food.nth(1)).toContainText(`${own} dari 11 harga dari tempat ini`);
+  test.skip(share <= 20, 'All places have most of their prices');
   await expect(food.nth(3)).toBeEmpty();
-  await expect(page.getByRole('status')).toContainText('Kami tidak punya cukup harga');
 });
 
 test('a part of the name in the box, typed before the scripts start, is searched', async ({ page }) => {

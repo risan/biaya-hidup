@@ -6,7 +6,7 @@ import { useUrlState } from '../lib/use-url-state.js';
 import { differenceOf, differenceText } from '../lib/versus.js';
 
 const { cities, groups, labels } = defineProps({
-  // Each city: { code, slug, name, province, values, minimum, hasFood, foodText, lpg }. `values` has a number, or null, for
+  // Each city: { code, slug, name, province, values, minimum, hasFood, foodText, hasLpg, lpg }. `values` has a number, or null, for
   // each row of the groups. `minimum` says which minimum wage it is: { text, year, isSure }. `lpg` is the area of its LPG price.
   cities: { type: Array, required: true },
   // Each group: { title, note, rows }, and each row: { id, name, scope, isPercent, hasDifference, missing }. `missing` is the

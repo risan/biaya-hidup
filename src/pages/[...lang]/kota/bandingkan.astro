@@ -2,7 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import CityComparison from '../../../components/CityComparison.vue';
 import '../../../styles/grid.css';
-import { formatDate, formatMonth, formatNumber, roundPrice } from '../../../lib/format.js';
+import { formatDate, formatMonth, formatNumber, formatShare, roundPrice } from '../../../lib/format.js';
 import { fuelPrice } from '../../../lib/fuel-prices.js';
 import { fuelRegionOf, fuels } from '../../../lib/fuel.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
@@ -11,10 +11,10 @@ import { inflationPlaceOf, latestInflation, month } from '../../../lib/inflation
 import { foodOptions, fuelDateText, incomeFacts, lpgDateText, versusLabels } from '../../../lib/labels.js';
 import { livingWage } from '../../../lib/living-wage-steps.js';
 import { dietFoods, livingMonth, livingWageOf } from '../../../lib/living-wage.js';
-import { lpgRegionOf } from '../../../lib/lpg.js';
+import { hasOwnLpg, lpgRegionOf } from '../../../lib/lpg.js';
 import { ministry, places } from '../../../lib/ministry.js';
 import { rentOf, rentYear } from '../../../lib/rent.js';
-import { hasEnoughPrices } from '../../../lib/versus.js';
+import { filledShare, LARGEST_FILLED } from '../../../lib/versus.js';
 import { minimumWageOf } from '../../../lib/wages.js';
 import * as m from '../../../paraglide/messages.js';
 
@@ -49,7 +49,7 @@ const groups = [
   },
   {
     title: m.food_prices_title(),
-    note: m.versus_food_note({ date: formatDate(ministry.date, locale) }),
+    note: m.versus_food_note({ limit: formatShare(LARGEST_FILLED, locale), date: formatDate(ministry.date, locale) }),
     rows: [
       { id: 'food', name: m.versus_family_food({ month: formatMonth(livingMonth, locale) }), scope: 'food', hasDifference: true, read: ({ code }) => familyFood(code).food },
       ...foodOptions(locale, ministry.foods).map(({ id, name }) => ({
@@ -105,13 +105,9 @@ function minimumOf(region) {
 }
 
 function foodOf(code) {
-  const { own } = livingWageOf(code);
-  const count = own.filter(Boolean).length;
+  const share = filledShare(familyFood(code).costs, livingWageOf(code).own);
 
-  return {
-    hasFood: hasEnoughPrices(familyFood(code).costs, own),
-    foodText: count === own.length ? '' : m.versus_food_own({ own: count, total: own.length }),
-  };
+  return { hasFood: share <= LARGEST_FILLED, foodText: share ? m.versus_food_filled({ share: formatShare(share, locale) }) : '' };
 }
 
 const cities = places.map((region) => ({
@@ -122,6 +118,7 @@ const cities = places.map((region) => ({
   values: readers.map((read) => read(region)),
   minimum: minimumOf(region),
   ...foodOf(region.code),
+  hasLpg: hasOwnLpg(region),
   lpg: lpgRegionOf(region).name,
 }));
 const labels = {
