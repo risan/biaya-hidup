@@ -90,7 +90,7 @@ if (sourceMaps.length > 0) {
 
 // See `older-phones` in astro.config.mjs.
 // Pages have scripts and styles inside too.
-const NEWER_CODE = /\bstatic\s*\{|@media[^{]*[<>]/;
+const NEWER_CODE = /(?<![\w.-])static\s*\{|@media[^{]*[<>]/;
 const untranslated = files.filter(
   (file) => /\.(js|css|html)$/.test(file) && NEWER_CODE.test(readFileSync(file, 'utf8')),
 );
