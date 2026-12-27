@@ -6,7 +6,7 @@ import { LOCALES, localizeHref } from './i18n.js';
 import { incomeOf, incomePeriod } from './income.js';
 import { inflationPlaceOf, latestInflation, month } from './inflation.js';
 import { ministry, places } from './ministry.js';
-import { cityWage, decisionsOf, provinceWageIn } from './wages.js';
+import { cityWage, decisionsOf, provinceWageIn, wageOf } from './wages.js';
 import * as m from '../paraglide/messages.js';
 
 const ORIGIN = 'https://biayahidup.risanb.com';
@@ -14,15 +14,24 @@ const RICE = 'beras-medium';
 
 const inEach = (textOf) => Object.fromEntries(LOCALES.map((locale) => [locale, textOf(locale)]));
 
-function wageFigure({ code, provinceCode, province }) {
+const provinceWageFigure = (province, { year, wage }) => [
+  (locale) => m.door_province_wage({ province, year }, { locale }),
+  wage,
+  formatRupiah,
+];
+
+// As on the page of the city: a decision of the governor can be newer than the numbers of the ministry.
+function cityWageFigure({ code, provinceCode, province }) {
   const { current } = decisionsOf(provinceCode);
   const own = current ? cityWage(code, current) : null;
-  const { year, wage } = provinceWageIn(provinceCode);
 
   return own === null
-    ? [(locale) => m.door_province_wage({ province, year }, { locale }), wage, formatRupiah]
+    ? provinceWageFigure(province, provinceWageIn(provinceCode))
     : [(locale) => m.door_city_wage({ year: current.year }, { locale }), own, formatRupiah];
 }
+
+// As on the map of the wages, which has only the numbers of the ministry.
+const mapWageFigure = (region) => provinceWageFigure(region.province, wageOf(region).history.at(-1));
 
 // BPS measures some cities. The others get the number of their province, and so do the cities of Jakarta.
 function inflationFigure(region) {
@@ -66,12 +75,12 @@ export const doorRegions = [
     provinceCode: code,
     province: name,
     href: `/upah/?provinsi=${code}`,
-    figuresOf: [wageFigure, averageWageFigure, inflationFigure, poorFigure],
+    figuresOf: [mapWageFigure, averageWageFigure, inflationFigure, poorFigure],
   })),
   ...places.map((region) => ({
     ...region,
     href: `/kota/${region.slug}/`,
-    figuresOf: [wageFigure, riceFigure, inflationFigure, poorFigure],
+    figuresOf: [cityWageFigure, riceFigure, inflationFigure, poorFigure],
   })),
 ];
 

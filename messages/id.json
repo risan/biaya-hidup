@@ -380,8 +380,8 @@
   "income_correction": "Satu angka tidak kami ambil dari tabel itu: untuk Jakarta pada Agustus 2025, tabelnya mengulang angka Februari 2025. Kami memakai angka dari {link}, tabel BPS lain dengan upah yang sama per lapangan usaha.",
   "income_other_table": "tabel upah per lapangan usaha",
   "door_city_wage": "UMK {year}",
-  "door_province_wage": "UMP {province} {year}",
+  "door_province_wage": "UMP Provinsi {province} {year}",
   "door_inflation": "Inflasi 1 tahun, {month}",
-  "door_province_inflation": "Inflasi {province}, {month}",
+  "door_province_inflation": "Inflasi 1 tahun Provinsi {province}, {month}",
   "door_rice": "Beras medium per kg, {date}"
 }
