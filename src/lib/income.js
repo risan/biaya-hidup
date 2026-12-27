@@ -1,0 +1,65 @@
+// What people earn and spend, and the poverty line, from Statistics Indonesia (BPS): wages and spending of each province,
+// and the poverty line and the share of poor people also of each city and regency.
+import { provinces, regencies } from './data.js';
+import { COUNTRY } from './inflation.js';
+import { changeOf } from './prices.js';
+import { load } from './survey.js';
+import { provinceWages } from './wages.js';
+
+const FILES = {
+  wage: 'wages',
+  spending: 'spending',
+  line: 'poverty-line',
+  poor: 'poor-share',
+};
+const read = (file) => load(`income/${file}`);
+const rows = Object.fromEntries(Object.entries(FILES).map(([measure, file]) => [measure, read(file)]));
+const food = read('spending-food').at(-1);
+const numberOf = (row, code) => (row?.[code] ? Number(row[code]) : null);
+
+// The periods of a measure, such as 2026, or 2026-02 for a wage.
+export const incomePeriods = (measure) => rows[measure].map(({ date }) => date);
+export const incomePeriod = (measure) => rows[measure].at(-1).date;
+export const incomeHistory = (measure, code) => rows[measure].map((row) => numberOf(row, code));
+export const incomeOf = (measure, code) => numberOf(rows[measure].at(-1), code);
+
+const yearBefore = (period) => period.replace(/^\d+/, (year) => year - 1);
+
+function measureOf(measure, code) {
+  const value = incomeOf(measure, code);
+  const before = rows[measure].find(({ date }) => date === yearBefore(incomePeriod(measure)));
+
+  return { value, change: changeOf(value, numberOf(before, code)), history: incomeHistory(measure, code) };
+}
+
+const measuresOf = (code) => Object.fromEntries(Object.keys(FILES).map((measure) => [measure, measureOf(measure, code)]));
+
+export const foodShareOf = (code) => numberOf(food, code) / incomeOf('spending', code);
+
+// The average wage next to the minimum wage (UMP) of the same year.
+export const minimumYear = Number(incomePeriod('wage').slice(0, 4));
+
+export function wageShareOf(code) {
+  const { history } = provinceWages.find((province) => province.code === code);
+
+  return incomeOf('wage', code) / history.find(({ year }) => year === minimumYear).wage;
+}
+
+export const incomeCountry = { code: COUNTRY, ...measuresOf(COUNTRY), foodShare: foodShareOf(COUNTRY) };
+
+export const incomeProvinces = provinces.map(({ code, name }) => ({
+  code,
+  name,
+  ...measuresOf(code),
+  foodShare: foodShareOf(code),
+  wageShare: wageShareOf(code),
+  cities: regencies
+    .filter(({ provinceCode }) => provinceCode === code)
+    .map((region) => ({
+      code: region.code,
+      name: region.name,
+      slug: region.slug,
+      line: incomeOf('line', region.code),
+      poor: incomeOf('poor', region.code),
+    })),
+}));
