@@ -160,7 +160,7 @@ so it is not a separate check.
   Kalimantan in February 2025. Two numbers are left out: the poverty line of
   Jember in 2004, which is Rp102 there, and the spending in West Nusa Tenggara in 2012, whose parts do not add up.
   The files keep the other old numbers of BPS: some poverty lines double from 2004 to 2005, and Nduga has the same one in
-  2014 and 2015, because BPS had no survey there.
+  2014 and 2015.
 - BPS counts employees with a regular employer, whatever their working hours, and not casual workers. So the average can be
   lower than the minimum wage.
 - Some provincial offices of BPS publish spending or wages by city, each in its own form. The site does not have these.
