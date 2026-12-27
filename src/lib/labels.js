@@ -150,8 +150,15 @@ export function versusLabels() {
     ...placeLabels(),
     first: m.versus_first(),
     second: m.versus_second(),
-    food: { more: m.versus_food_more(names), less: m.versus_food_less(names), same: m.versus_food_same(names) },
-    wage: { more: m.versus_wage_more(names), less: m.versus_wage_less(names), same: m.versus_wage_same() },
+    sentences: {
+      food: {
+        more: m.versus_food_more(names),
+        less: m.versus_food_less(names),
+        same: m.versus_food_same(names),
+        unsure: m.versus_food_unsure(),
+      },
+      minimum: { more: m.versus_wage_more(names), less: m.versus_wage_less(names), same: m.versus_wage_same() },
+    },
     choose: m.versus_choose(),
     number: m.versus_number(),
     difference: m.versus_difference(),

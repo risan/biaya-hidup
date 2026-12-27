@@ -18,3 +18,21 @@ export const test = base.extend({
 export const PHONE = { width: 390, height: 844 };
 
 export { expect };
+
+// Opens a page, and uses it before its scripts start, as on a slow phone.
+export async function useEarly(page, path, script, use) {
+  let start;
+  const held = new Promise((resolve) => {
+    start = resolve;
+  });
+
+  await page.route(script, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto(path, { waitUntil: 'commit' });
+  await use();
+  await expect(page.locator('astro-island[ssr]')).not.toHaveCount(0);
+  start();
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
+}

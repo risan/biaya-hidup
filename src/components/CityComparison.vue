@@ -1,15 +1,16 @@
 <script setup>
 import { computed, ref } from 'vue';
 import PlaceCombo from './PlaceCombo.vue';
-import { formatChange, formatPercent, formatRupiah, formatShare } from '../lib/format.js';
-import { changeOf } from '../lib/prices.js';
+import { formatChange, formatPercent, formatRupiah } from '../lib/format.js';
 import { useUrlState } from '../lib/use-url-state.js';
+import { differenceOf, differenceText } from '../lib/versus.js';
 
 const { cities, groups, labels } = defineProps({
-  // Each city: { code, slug, name, province, values, minimum }. `values` has a number, or null, for each row of the groups,
-  // and `minimum` says which minimum wage it is: { text, year, isSure }.
+  // Each city: { code, slug, name, province, values, minimum, hasFood, foodText, lpg }. `values` has a number, or null, for
+  // each row of the groups. `minimum` says which minimum wage it is: { text, year, isSure }. `lpg` is the area of its LPG price.
   cities: { type: Array, required: true },
-  // Each group: { title, note, rows }, and each row: { id, name, scope, isPercent, hasDifference }.
+  // Each group: { title, note, rows }, and each row: { id, name, scope, isPercent, hasDifference, missing }. `missing` is the
+  // text for a null, when we know the reason.
   groups: { type: Array, required: true },
   labels: { type: Object, required: true },
 });
@@ -17,72 +18,60 @@ const { cities, groups, labels } = defineProps({
 const CENTRAL_JAKARTA = '31.71';
 const SURABAYA = '35.78';
 const JAKARTA = '31';
-// A smaller difference is 0% in the text.
-const SMALLEST = 0.005;
 const { locale } = labels;
-const ids = groups.flatMap(({ rows }) => rows.map(({ id }) => id));
+const rows = groups.flatMap((group) => group.rows);
 const first = ref(CENTRAL_JAKARTA);
 const second = ref(SURABAYA);
 const pair = computed(() => [first, second].map(({ value }) => cities.find(({ code }) => code === value)));
-const valuesOf = (id) => pair.value.map(({ values }) => values[ids.indexOf(id)]);
-// The minimum wages of two different years say nothing about the two places.
-const isWageFair = computed(() => {
-  const [one, other] = pair.value.map(({ minimum }) => minimum);
 
-  return one.isSure && other.isSure && one.year === other.year;
-});
-
+// The text under a number, which says what it is about.
 const scopes = {
   minimum: ({ minimum }) => minimum.text,
+  food: ({ foodText }) => foodText,
+  lpg: ({ lpg }) => lpg,
   province: ({ province }) => province,
   jakarta: ({ code }) => (code.startsWith(JAKARTA) ? labels.allJakarta : ''),
 };
 
-function differenceOf({ id, hasDifference }) {
-  if (!hasDifference || (id === 'minimum' && !isWageFair.value)) {
-    return null;
-  }
+const read = computed(
+  () =>
+    new Map(
+      rows.map((row, index) => {
+        const values = pair.value.map((city) => city.values[index]);
 
-  const [one, other] = valuesOf(id);
+        return [row.id, { values, difference: differenceOf(row, pair.value, values) }];
+      }),
+    ),
+);
 
-  return changeOf(other, one);
-}
-
-function readRow(row) {
-  const difference = differenceOf(row);
+function showRow(row) {
+  const { values, difference } = read.value.get(row.id);
   const format = row.isPercent ? formatPercent : formatRupiah;
 
   return {
     ...row,
-    cells: valuesOf(row.id).map((value, index) => ({
-      text: value === null ? '–' : format(value, locale),
-      scope: value === null ? '' : scopes[row.scope]?.(pair.value[index]),
-    })),
+    cells: values.map((value, index) =>
+      value === null
+        ? { text: row.missing ?? '–' }
+        : { text: format(value, locale), scope: scopes[row.scope]?.(pair.value[index]) },
+    ),
     difference: difference === null ? '' : formatChange(difference, locale),
   };
 }
 
-const tables = computed(() => groups.map((group) => ({ ...group, rows: group.rows.map(readRow) })));
+const tables = computed(() => groups.map((group) => ({ ...group, rows: group.rows.map(showRow) })));
 
 const fillNames = (text) =>
-  text.replace('{first}', () => pair.value[0].name).replace('{second}', () => pair.value[1].name);
-
-function sentence({ more, less, same }, difference) {
-  if (Math.abs(difference) < SMALLEST) {
-    return fillNames(same);
-  }
-
-  return fillNames(difference > 0 ? more : less).replace('{share}', formatShare(Math.abs(difference), locale));
-}
+  text.replaceAll('{first}', () => pair.value[0].name).replaceAll('{second}', () => pair.value[1].name);
 
 const answer = computed(() => {
   if (first.value === second.value) {
     return labels.choose;
   }
 
-  const [food, wage] = ['food', 'minimum'].map((id) => differenceOf({ id, hasDifference: true }));
-
-  return [sentence(labels.food, food), wage === null ? '' : sentence(labels.wage, wage)].join(' ');
+  return ['food', 'minimum']
+    .map((id) => fillNames(differenceText(labels.sentences[id], read.value.get(id).difference, locale)))
+    .join(' ');
 });
 
 useUrlState({

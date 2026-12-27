@@ -48,6 +48,9 @@ const groups = computed(() => {
   return [...Map.groupBy(found, ({ province }) => province)];
 });
 
+// A required box always starts with a city, so a part of its name is a search too: "Jakarta" in "Jakarta Pusat".
+const wordsIn = (value, text) => typedWords(value, text) || (isRequired && value.trim() !== text ? value.trim() : '');
+
 function setOpen(value) {
   open.value = value;
 
@@ -58,14 +61,14 @@ function setOpen(value) {
 
 // A click before Vue starts does not open the list. Then the first letters come with the name that is in the box.
 function search(value) {
-  term.value = open.value ? value : typedWords(value, selected.value);
+  term.value = open.value ? value : wordsIn(value, selected.value);
 }
 
 onMounted(async () => {
   // The city of the address is there after the page has started. A browser can restore its name after a reload.
   await nextTick();
 
-  const words = typedWords(typed, first);
+  const words = wordsIn(typed, first);
 
   if (words && words !== selected.value) {
     open.value = true;

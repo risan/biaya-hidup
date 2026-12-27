@@ -2,7 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import CityComparison from '../../../components/CityComparison.vue';
 import '../../../styles/grid.css';
-import { formatDate, formatMonth, formatNumber } from '../../../lib/format.js';
+import { formatDate, formatMonth, formatNumber, roundPrice } from '../../../lib/format.js';
 import { fuelPrice } from '../../../lib/fuel-prices.js';
 import { fuelRegionOf, fuels } from '../../../lib/fuel.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
@@ -14,6 +14,7 @@ import { dietFoods, livingMonth, livingWageOf } from '../../../lib/living-wage.j
 import { lpgRegionOf } from '../../../lib/lpg.js';
 import { ministry, places } from '../../../lib/ministry.js';
 import { rentOf, rentYear } from '../../../lib/rent.js';
+import { hasEnoughPrices } from '../../../lib/versus.js';
 import { minimumWageOf } from '../../../lib/wages.js';
 import * as m from '../../../paraglide/messages.js';
 
@@ -22,6 +23,8 @@ export const getStaticPaths = () => localePaths();
 const locale = Astro.currentLocale ?? 'id';
 const facts = incomeFacts(locale);
 const size = (kg) => formatNumber(kg, locale);
+
+const familyFood = (code) => livingWage(dietFoods, livingWageOf(code).prices);
 
 // `read` gives the number of a city or regency, or null.
 const groups = [
@@ -48,17 +51,16 @@ const groups = [
     title: m.food_prices_title(),
     note: m.versus_food_note({ date: formatDate(ministry.date, locale) }),
     rows: [
-      {
-        id: 'food',
-        name: m.versus_family_food({ month: formatMonth(livingMonth, locale) }),
-        hasDifference: true,
-        read: ({ code }) => livingWage(dietFoods, livingWageOf(code).prices).food,
-      },
+      { id: 'food', name: m.versus_family_food({ month: formatMonth(livingMonth, locale) }), scope: 'food', hasDifference: true, read: ({ code }) => familyFood(code).food },
       ...foodOptions(locale, ministry.foods).map(({ id, name }) => ({
         id,
         name,
         hasDifference: true,
-        read: ({ code }) => ministry.foodSeries(id).filled.get(code).at(-1),
+        read({ code }) {
+          const price = ministry.foodSeries(id).filled.get(code).at(-1);
+
+          return price === null ? null : roundPrice(price);
+        },
       })),
     ],
   },
@@ -66,9 +68,9 @@ const groups = [
     title: m.versus_fuel(),
     note: m.versus_fuel_note({ fuel: fuelDateText(locale), lpg: lpgDateText(locale) }),
     rows: [
-      ...fuels.map(({ id, name, rows }) => ({ id, name, hasDifference: true, read: (region) => fuelPrice(rows, fuelRegionOf(region)) })),
-      { id: 'lpg-small', name: m.versus_lpg({ size: size(5.5) }), hasDifference: true, read: (region) => lpgRegionOf(region).small },
-      { id: 'lpg-large', name: m.versus_lpg({ size: size(12) }), hasDifference: true, read: (region) => lpgRegionOf(region).large },
+      ...fuels.map(({ id, name, rows }) => ({ id, name, hasDifference: true, missing: m.fuel_not_sold(), read: (region) => fuelPrice(rows, fuelRegionOf(region)) })),
+      { id: 'lpg-small', name: m.versus_lpg({ size: size(5.5) }), scope: 'lpg', missing: m.versus_no_lpg(), hasDifference: true, read: (region) => lpgRegionOf(region).small },
+      { id: 'lpg-large', name: m.versus_lpg({ size: size(12) }), scope: 'lpg', missing: m.versus_no_lpg(), hasDifference: true, read: (region) => lpgRegionOf(region).large },
     ],
   },
   {
@@ -102,6 +104,16 @@ function minimumOf(region) {
   return { text: isSure ? m.versus_minimum_province({ province, year }) : m.versus_minimum_unsure({ province, year }), year, isSure };
 }
 
+function foodOf(code) {
+  const { own } = livingWageOf(code);
+  const count = own.filter(Boolean).length;
+
+  return {
+    hasFood: hasEnoughPrices(familyFood(code).costs, own),
+    foodText: count === own.length ? '' : m.versus_food_own({ own: count, total: own.length }),
+  };
+}
+
 const cities = places.map((region) => ({
   code: region.code,
   slug: region.slug,
@@ -109,6 +121,8 @@ const cities = places.map((region) => ({
   province: region.province,
   values: readers.map((read) => read(region)),
   minimum: minimumOf(region),
+  ...foodOf(region.code),
+  lpg: lpgRegionOf(region).name,
 }));
 const labels = {
   ...versusLabels(),

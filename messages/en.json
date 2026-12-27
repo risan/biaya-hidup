@@ -485,12 +485,15 @@
   "versus_income_note": "Per month. BPS has the average wage and the spending only for provinces.",
   "versus_rent_note": "Per month. {size} That is why we do not calculate the difference.",
   "versus_family_food": "Healthy food for a family for a month, {month}",
-  "versus_food_note": "Market prices per kg, or per litre for cooking oil, until {date}. The food for a family is our estimate, with the same list of foods in all cities. For a food without a normal price in a city, we use the middle price of its province.",
+  "versus_food_note": "Market prices per kg, or per litre for cooking oil, until {date}. The food for a family is our estimate, with the same list of foods in all cities. For a food without a normal price in a city, we use the middle price of its province. When too many prices are from the province, we do not calculate the difference.",
   "versus_fuel": "Fuel and LPG",
-  "versus_fuel_note": "Pertamina fuel per litre, and a Bright Gas refill. A price counts for a whole province, but Batam and Sabang have their own fuel prices. Price list of the fuel: {fuel}. LPG: {lpg}.",
+  "versus_fuel_note": "Pertamina fuel per litre, and a Bright Gas refill. A fuel price counts for a whole province, but Batam and Sabang have their own. Under an LPG price is the name of its area. More than 60 km from a filling station, an agent may add the cost of transport. Price list of the fuel: {fuel}. LPG: {lpg}.",
   "versus_lpg": "LPG, {size} kg",
   "versus_inflation": "Rise of prices in the year until {month}",
   "versus_jakarta": "All of Jakarta",
   "versus_see": "Compare two cities",
-  "versus_city": "Compare with another city"
+  "versus_city": "Compare with another city",
+  "versus_food_unsure": "We do not have enough prices to compare the food.",
+  "versus_food_own": "{own} of {total} prices are from this place",
+  "versus_no_lpg": "No Pertamina price"
 }

@@ -20,8 +20,10 @@ export const formatShare = (value, locale) =>
   new Intl.NumberFormat(intlLocale(locale), { style: 'percent', maximumFractionDigits: 0 }).format(value);
 
 // The source rounds its prices to 50 rupiah, so an average must not look more exact.
+export const roundPrice = (value) => Math.round(value / 50) * 50;
+
 export const formatPrice = (value, locale) =>
-  value === null || value === undefined ? '–' : formatRupiah(Math.round(value / 50) * 50, locale);
+  value === null || value === undefined ? '–' : formatRupiah(roundPrice(value), locale);
 
 // 0.0123 is "+1,2%" in Indonesian.
 export const formatChange = (value, locale) =>

@@ -485,12 +485,15 @@
   "versus_income_note": "Per bulan. BPS hanya punya upah rata-rata dan pengeluaran untuk provinsi.",
   "versus_rent_note": "Per bulan. {size} Karena itu kami tidak menghitung selisihnya.",
   "versus_family_food": "Makanan sehat satu keluarga sebulan, {month}",
-  "versus_food_note": "Harga pasar per kg, atau per liter untuk minyak goreng, sampai {date}. Makanan satu keluarga adalah perkiraan kami, dengan daftar makanan yang sama di semua kota. Kalau sebuah kota tidak punya harga yang wajar untuk satu makanan, kami memakai harga tengah provinsinya.",
+  "versus_food_note": "Harga pasar per kg, atau per liter untuk minyak goreng, sampai {date}. Makanan satu keluarga adalah perkiraan kami, dengan daftar makanan yang sama di semua kota. Kalau sebuah kota tidak punya harga yang wajar untuk satu makanan, kami memakai harga tengah provinsinya. Kalau terlalu banyak harganya dari provinsi, kami tidak menghitung selisihnya.",
   "versus_fuel": "BBM dan LPG",
-  "versus_fuel_note": "BBM Pertamina per liter dan isi ulang Bright Gas. Harganya berlaku untuk satu provinsi, tetapi Batam dan Sabang punya harga BBM sendiri. Daftar harga BBM: {fuel}. LPG: {lpg}.",
+  "versus_fuel_note": "BBM Pertamina per liter dan isi ulang Bright Gas. Harga BBM berlaku untuk satu provinsi, tetapi Batam dan Sabang punya harga sendiri. Di bawah harga LPG ada nama daerahnya. Lebih dari 60 km dari stasiun pengisian, agen boleh menambah ongkos kirim. Daftar harga BBM: {fuel}. LPG: {lpg}.",
   "versus_lpg": "LPG {size} kg",
   "versus_inflation": "Kenaikan harga dalam 1 tahun sampai {month}",
   "versus_jakarta": "Seluruh Jakarta",
   "versus_see": "Bandingkan dua kota",
-  "versus_city": "Bandingkan dengan kota lain"
+  "versus_city": "Bandingkan dengan kota lain",
+  "versus_food_unsure": "Kami tidak punya cukup harga untuk membandingkan makanannya.",
+  "versus_food_own": "{own} dari {total} harga dari tempat ini",
+  "versus_no_lpg": "Tidak ada harga Pertamina"
 }
