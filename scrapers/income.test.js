@@ -138,13 +138,15 @@ const saved = new Map([
 ]);
 const merge = (found, isRupiah = true) => mergeNew(saved, new Map(Object.entries(found)), { isRupiah });
 
-test('a new period waits until every place has it, and the ones after it too', () => {
+test('a new period waits until every place has it, and the other ones stay', () => {
   const full = { '00': 3_200_000, 31: 4_900_000 };
   const later = { '00': 3_300_000, 31: 5_000_000 };
 
   assert.deepEqual([...merge({ '2026-02': full, '2026-08': later }).keys()].slice(2), ['2026-02', '2026-08']);
   assert.deepEqual([...merge({ '2026-02': full, '2026-08': { 31: 5_000_000 } }).keys()].slice(2), ['2026-02']);
-  assert.deepEqual([...merge({ '2026-02': { '00': 3_200_000 }, '2026-08': later }).keys()], [...saved.keys()]);
+  assert.deepEqual([...merge({ '2026-02': { '00': 3_200_000 }, '2026-08': later }).keys()].slice(2), ['2026-08']);
+  // BPS fills a period between two saved ones.
+  assert.deepEqual(merge({ '2025-05': { '00': 3_050_000 } }), saved);
   assert.deepEqual(merge({}), saved);
 });
 
@@ -158,6 +160,7 @@ test('a new number that repeats or jumps stops the update, in every period', () 
   // A correction of an old number.
   assert.deepEqual(merge({ '2025-08': { 31: 5_900_000 } }).get('2025-08'), { '00': 3_100_000, 31: 5_900_000 });
   assert.throws(() => merge({ '2025-08': { 31: 480_000 } }), /31 has 480000 in 2025-08/);
+  assert.throws(() => merge({ '2025-02': { '00': 3_100_000 } }), /00 has 3100000 in 2025-08, after 3100000/);
 });
 
 test('a share of poor people can stay the same, but not double', () => {

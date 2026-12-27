@@ -207,30 +207,32 @@ export function readSpending({ title, table }, codes) {
 }
 
 // The saved numbers with the new ones. A new period waits until it has every place of the one before: BPS is still filling
-// it. Each number that is new or changed is compared with the one before it, because BPS makes mistakes: twice as much or
-// as little stops the update, and in rupiah also the same number again.
+// it. Each number that is new or changed is compared with the ones before and after it, because BPS makes mistakes: twice
+// as much or as little stops the update, and in rupiah also the same number again.
 export function mergeNew(saved, found, { isRupiah }) {
   const merged = mergeDays(saved, found);
   const rows = new Map();
   const last = {};
+  const wasNew = {};
   let before = {};
 
   for (const period of [...merged.keys()].sort()) {
     const row = merged.get(period);
 
     if (!saved.has(period) && Object.keys(before).some((code) => !(code in row))) {
-      break;
+      continue;
     }
 
     for (const [code, value] of Object.entries(row)) {
       const isNew = saved.get(period)?.[code] !== value;
       const isJump = value > last[code] * MAX_JUMP || value < last[code] / MAX_JUMP;
 
-      if (isNew && (isJump || (isRupiah && value === last[code]))) {
+      if ((isNew || wasNew[code]) && (isJump || (isRupiah && value === last[code]))) {
         throw new Error(`${code} has ${value} in ${period}, after ${last[code]}`);
       }
 
       last[code] = value;
+      wasNew[code] = isNew;
     }
 
     rows.set(period, row);

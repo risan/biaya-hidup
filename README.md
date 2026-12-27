@@ -152,7 +152,8 @@ so it is not a separate check.
   each province, city and regency; `wage_name` is the other name of a province in the table of the wages.
 - Table 945 has no numbers for its cells, only HTML. The collector checks that food and other spending add up to the total.
 - It saves nothing when a table, place or column has another name, or when a new or changed number is twice as high or
-  low as the one before it, or the same in rupiah. When such a number is right, add it to the CSV by hand. A new year waits
+  low as the one before it, or the same in rupiah. When such a number is right, add it to the CSV by hand, and
+  run the workflow on that branch before the merge, so that the new row has every place. A new year waits
   until BPS has it for every place that the year before has. The run fails when BPS
   is months later than in 2026.
 - One number is not from table 583: it repeats the wage of February 2025 in Jakarta in August. Table 2475, by industry, has
