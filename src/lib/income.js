@@ -20,7 +20,6 @@ const numberOf = (row, code) => (row?.[code] ? Number(row[code]) : null);
 // The periods of a measure, such as 2026, or 2026-02 for a wage.
 export const incomePeriods = (measure) => rows[measure].map(({ date }) => date);
 export const incomePeriod = (measure) => rows[measure].at(-1).date;
-export const incomeHistory = (measure, code) => rows[measure].map((row) => numberOf(row, code));
 export const incomeOf = (measure, code) => numberOf(rows[measure].at(-1), code);
 
 const yearBefore = (period) => period.replace(/^\d+/, (year) => year - 1);
@@ -29,7 +28,11 @@ function measureOf(measure, code) {
   const value = incomeOf(measure, code);
   const before = rows[measure].find(({ date }) => date === yearBefore(incomePeriod(measure)));
 
-  return { value, change: changeOf(value, numberOf(before, code)), history: incomeHistory(measure, code) };
+  return {
+    value,
+    change: changeOf(value, numberOf(before, code)),
+    history: rows[measure].map((row) => numberOf(row, code)),
+  };
 }
 
 const measuresOf = (code) =>

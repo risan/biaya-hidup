@@ -5,8 +5,6 @@ on:
     # 13:40 WIB, once a month. BPS adds a year or a half year on no fixed day.
     - cron: "40 6 24 * *"
   workflow_dispatch:
-  push:
-    branches: [income]
 
 permissions:
   contents: write
@@ -31,7 +29,7 @@ jobs:
 
       # The collector has no dependencies.
       - run: node --test scrapers/income.test.js
-      - run: node scrapers/income.js --from 2004
+      - run: node scrapers/income.js
         env:
           BPS_API_KEY: ${{ secrets.BPS_API_KEY }}
 

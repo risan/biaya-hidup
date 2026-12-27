@@ -30,15 +30,14 @@ test('every province has all numbers, and every city and regency its poverty lin
 });
 
 test('the numbers are those of BPS', () => {
-  const at = (measure, code, period) => {
-    const index = incomePeriods(measure).indexOf(period);
-    const history = code === '00' ? incomeCountry[measure].history : null;
-
-    return (history ?? incomeProvinces.find((province) => province.code === code)[measure].history)[index];
-  };
+  const at = (measure, code, period) =>
+    [incomeCountry, ...incomeProvinces].find((item) => item.code === code)[measure].history[
+      incomePeriods(measure).indexOf(period)
+    ];
 
   assert.equal(at('wage', '00', '2026-02'), 3287675);
   assert.equal(at('spending', '34', '2026'), 1913817);
+  assert.equal(at('poor', '00', '2026'), 8.07);
   // The new provinces of Papua start in 2024.
   assert.equal(at('spending', '93', '2023'), null);
   // The table of BPS repeats the wage of February here.

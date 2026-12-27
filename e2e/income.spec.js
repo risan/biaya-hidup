@@ -18,7 +18,7 @@ test('a reader sees wages and spending by province, and the address keeps the ch
   // The national tables have no wage by city.
   await expect(page.locator('.cities')).toHaveCount(0);
   await page.getByRole('button', { name: 'Pengeluaran', exact: true }).click();
-  await expect(page).toHaveURL('/pendapatan/?peta=pengeluaran&wilayah=33');
+  await expect(page).toHaveURL('/pendapatan/?wilayah=33&peta=pengeluaran');
   await page.reload();
   await expect(rowOf(page, 'Jawa Tengah')).toContainText(/\d+% untuk makanan/);
   await expect(rowOf(page, 'Jawa Tengah').locator('.years > li').first()).toContainText(/^20\d\d/);

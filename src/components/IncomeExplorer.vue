@@ -266,6 +266,10 @@ onMounted(load);
 .income-list > li {
   flex-wrap: wrap;
 }
+/* The share of poor people has no change beside it. */
+.income-list button:not(:has(.change)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
 /* On a phone, the header and the menu cover the ends of the screen. */
 @media (max-width: 759px) {
   .income-list > li,

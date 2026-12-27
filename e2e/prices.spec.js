@@ -395,6 +395,6 @@ test('the prices of the ministry have their own dates', async ({ page, request }
   await expect(page.locator('.site-freshness')).toContainText(
     `Pangan: BI ${show(bank.date)}, Kemendag ${show(ministry.date)}.`,
   );
-  await expect(page.locator('.tbl tbody tr').first().locator('td').last()).toHaveText(show(date));
-  await expect(page.locator('.tbl tbody tr').first().locator('td').nth(-2)).toHaveText(show(since));
+  await expect(page.locator('.tbl').last().locator('tbody tr').first().locator('td').last()).toHaveText(show(date));
+  await expect(page.locator('.tbl').last().locator('tbody tr').first().locator('td').nth(-2)).toHaveText(show(since));
 });
