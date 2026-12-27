@@ -13,6 +13,7 @@ const NOT_SOLD = '*)';
 // In rupiah per kilogram.
 const [LOWEST, HIGHEST] = [8000, 50_000];
 const LARGEST_JUMP = 2;
+const MAX_DAYS_EARLY = 7;
 const MONTHS = 'januari februari maret april mei juni juli agustus september oktober november desember'.split(' ');
 
 export function readPrice(text, size) {
@@ -93,6 +94,8 @@ export function readList(answer, regions) {
   return { date: readDate(heading[0].text), prices };
 }
 
+const later = (...days) => days.sort().at(-1);
+
 // The rows with the new prices, when one changed. They start on the day `start`.
 export function addPrices(rows, prices, start) {
   const last = rows.slice(-SIZES.length);
@@ -102,10 +105,6 @@ export function addPrices(rows, prices, start) {
 
   if (isSame) {
     return rows;
-  }
-
-  if (start < last[0].from) {
-    throw new Error(`The new prices are of ${start}, and the last ones of ${last[0].from}`);
   }
 
   for (const row of last) {
@@ -120,9 +119,12 @@ export function addPrices(rows, prices, start) {
     }
   }
 
+  // A newer list can start before the day on which we saw a correction without a date.
+  const from = later(start, last[0].from);
+
   return [
-    ...(start === last[0].from ? rows.slice(0, -SIZES.length) : rows),
-    ...SIZES.map(({ size }) => ({ from: start, size, ...prices[size] })),
+    ...(from === last[0].from ? rows.slice(0, -SIZES.length) : rows),
+    ...SIZES.map(({ size }) => ({ from, size, ...prices[size] })),
   ];
 }
 
@@ -136,6 +138,13 @@ export async function update(directory, today) {
   const { date, prices } = readList(await loadJson('source/page'), regions);
   // The container writes this day with each new answer, and once a week without one.
   const checked = (await readFile(`${directory}source/checked.txt`, 'utf8')).trim();
+
+  // Pertamina publishes a list some hours before it starts.
+  if (date > today && Date.parse(date) - Date.parse(today) <= MAX_DAYS_EARLY * 86_400_000) {
+    console.log(`The list of ${date} waits for its first day`);
+
+    return;
+  }
 
   if (date < saved.date || date > today) {
     throw new Error(`The price list is of ${date}, and the last one was of ${saved.date}`);
@@ -155,7 +164,7 @@ export async function update(directory, today) {
     );
   }
 
-  await writeFile(`${directory}list.json`, `${JSON.stringify({ date, seen: checked })}\n`);
+  await writeFile(`${directory}list.json`, `${JSON.stringify({ date, seen: later(checked, date) })}\n`);
   console.log(`${newRows === rows ? 'The same' : 'New'} prices, list of ${date}`);
 
   if (isUnseen(checked, today)) {

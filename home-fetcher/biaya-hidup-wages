@@ -34,8 +34,8 @@ fi
 
 for attempt in 1 2 3; do
   # The files here always win, so this starts again from the newest main and has no conflicts to solve. Git only adds
-  # files in the folders that it knows.
-  if git sparse-checkout set "$wages" "$fuel" "$lpg" && git fetch --quiet origin main && git reset --quiet origin/main && git add "$wages" "$fuel" "$lpg" &&
+  # files in the folders that it knows. A file can be on GitHub and not here yet, and must then stay there.
+  if git sparse-checkout set "$wages" "$fuel" "$lpg" && git fetch --quiet origin main && git reset --quiet origin/main && git add --ignore-removal "$wages" "$fuel" "$lpg" &&
     { git diff --cached --quiet || git commit --quiet -m "Save the files from home $(date +%F)"; } &&
     git push --quiet origin HEAD:main; then
     echo "Pushed"

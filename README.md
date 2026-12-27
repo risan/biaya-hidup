@@ -271,7 +271,7 @@ so it is not a separate check.
   when the page has other parts, when a region has another name than in `data/lpg/regions.csv`, or when a price is gone,
   doubled or halved. When such a price is right, add the rows by hand. It fails when `checked.txt` is older than 15 days.
 - `data/lpg/list.json` has the date of the last good list, and the last day when it was seen. When that day is older than
-  15 days, the pages show it.
+  15 days, the pages show it. A list that Pertamina publishes before its first day waits until then.
 - We have no source for the subsidised cylinder of 3 kg. Its highest price is in decisions of governors, regents and
   mayors, and shops ask more.
 

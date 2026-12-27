@@ -37,7 +37,7 @@ const lede = m.lpg_lede({ date: lpgDateText(locale) });
   </div>
   <div class="notes">
     <p>{m.lpg_agent()}</p>
-    <p>{m.lpg_missing({ names: formatList(withoutLpg, locale) })}</p>
+    {withoutLpg.length > 0 && <p>{m.lpg_missing({ names: formatList(withoutLpg, locale) })}</p>}
     <p set:html={m.lpg_subsidy({ link: anchor(localizeHref('/sources/#lpg', locale), m.home_note_link()) })} />
     <p><a class="btn" href={localizeHref('/bbm/', locale)}>{m.see_fuel()}</a></p>
   </div>

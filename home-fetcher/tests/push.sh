@@ -105,31 +105,40 @@ change data/wages/files/list.json other
 echo four > new
 expect 'somebody else changed the same file' 0 four 9
 
+change data/lpg/source/other.json other
+rm repo/data/lpg/source/*
+touch lpg-down
+echo 15000 > new-fuel
+expect 'a file that is only on GitHub stays there' 1 four 11
+[ "$(lpg)" = '107000 2026-01-07' ]
+[ "$(git -C remote.git show main:data/lpg/source/other.json)" = other ]
+rm lpg-down
+
 echo 16000 > new-fuel
 echo 2026-01-08 > today
-expect 'new fuel prices are pushed' 0 four 10
+expect 'new fuel prices are pushed' 0 four 12
 [ "$(fuel)" = '16000 2026-01-08' ]
 
 echo 2026-01-09 > today
-expect 'the date alone is not pushed on other days' 0 four 10
+expect 'the date alone is not pushed on other days' 0 four 12
 
 echo 1 > weekday
 echo 2026-01-12 > today
-expect 'on Monday the date is pushed' 0 four 11
+expect 'on Monday the date is pushed' 0 four 13
 [ "$(fuel)" = '16000 2026-01-12' ]
 [ "$(lpg)" = '107000 2026-01-12' ]
 
 touch fuel-down
 echo five > new
 echo 2026-01-19 > today
-expect 'the wages arrive while Pertamina is down' 1 five 12
+expect 'the wages arrive while Pertamina is down' 1 five 14
 [ "$(fuel)" = '16000 2026-01-12' ]
 
 rm fuel-down
 touch down
 echo 17000 > new-fuel
 echo 2026-01-26 > today
-expect 'the fuel prices arrive while the ministry is down' 1 five 13
+expect 'the fuel prices arrive while the ministry is down' 1 five 15
 [ "$(fuel)" = '17000 2026-01-26' ]
 
 rm down
@@ -137,7 +146,7 @@ touch fuel-down
 echo 108000 > new-lpg
 echo 3 > weekday
 echo 2026-01-28 > today
-expect 'the LPG prices arrive while the fuel prices are down' 1 five 14
+expect 'the LPG prices arrive while the fuel prices are down' 1 five 16
 [ "$(lpg)" = '108000 2026-01-28' ]
 [ "$(fuel)" = '17000 2026-01-26' ]
 
@@ -145,6 +154,6 @@ rm fuel-down
 touch lpg-down
 echo 18000 > new-fuel
 echo 2026-01-29 > today
-expect 'the fuel prices arrive while the LPG prices are down' 1 five 15
+expect 'the fuel prices arrive while the LPG prices are down' 1 five 17
 [ "$(fuel)" = '18000 2026-01-29' ]
 [ "$(lpg)" = '108000 2026-01-28' ]

@@ -6,8 +6,8 @@ on:
     branches: [main]
     paths: [data/lpg/source/**]
   schedule:
-    # Every Wednesday, this fails when the container at home has stopped.
-    - cron: "35 6 * * 3"
+    # Every day, because a list can arrive before its first day. This fails when the container at home has stopped.
+    - cron: "35 6 * * *"
   workflow_dispatch:
 
 permissions:

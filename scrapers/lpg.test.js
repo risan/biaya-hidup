@@ -83,7 +83,6 @@ test('a changed price adds a row for each size, the same prices do not', () => {
   );
   assert.equal(addPrices(rows, prices(107_000), '2026-10-01'), rows);
   assert.equal(addPrices(rows, prices(108_000), '2026-09-16').length, 4);
-  assert.throws(() => addPrices(rows, prices(108_000), '2026-09-01'), /are of 2026-09-01/);
   assert.throws(() => addPrices(rows, prices(230_000, 500_000), '2026-10-01'), /from 107000 to 230000/);
   assert.throws(() => addPrices(rows, prices(null, null), '2026-10-01'), /to null/);
 });
@@ -124,10 +123,26 @@ test('the files change only with a good list, and the update fails when nothing 
     assert.deepEqual([await read('prices.csv'), await read('list.json')], before);
   }
 
+  // A list that starts tomorrow waits, and then nothing new has to arrive.
+  await arrive('6 Oktober 2026', '2026-10-05', dearer);
+  await update(directory, '2026-10-05');
+  assert.deepEqual([await read('prices.csv'), await read('list.json')], before);
+  await update(directory, '2026-10-06');
+  assert.match(await read('prices.csv'), /2026-10-06,5\.5,108000,/);
+  assert.equal(await read('list.json'), '{"date":"2026-10-06","seen":"2026-10-06"}\n');
+  await writeFile(`${directory}prices.csv`, before[0]);
+  await writeFile(`${directory}list.json`, before[1]);
+
   // Other prices with the same date count since the day when we saw them.
   await arrive('1 Oktober 2026', '2026-10-05', dearer);
   await update(directory, '2026-10-05');
   assert.match(await read('prices.csv'), /2026-10-05,5\.5,108000,/);
-  await assert.rejects(update(directory, '2026-10-21'), /last checked the prices on 2026-10-05/);
+
+  // Then Pertamina also changes the date, to one before that day.
+  await arrive('3 Oktober 2026', '2026-10-06');
+  await update(directory, '2026-10-06');
+  assert.match(await read('prices.csv'), /2026-10-05,5\.5,107000,\n2026-10-05,12,230000,\n$/);
+  assert.doesNotMatch(await read('prices.csv'), /108000/);
+  await assert.rejects(update(directory, '2026-10-22'), /last checked the prices on 2026-10-06/);
   await rm(directory, { recursive: true });
 });
