@@ -1,0 +1,58 @@
+name: Update income
+
+on:
+  schedule:
+    # 13:40 WIB, once a month. BPS adds a year or a half year on no fixed day.
+    - cron: "40 6 24 * *"
+  workflow_dispatch:
+  push:
+    branches: [income]
+    paths: ['.github/workflows/income.yml', 'scrapers/income.js']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-income
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # A repeated run must start from the numbers that the first one saved.
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+
+      # The collector has no dependencies.
+      - run: node --test scrapers/income.test.js
+      - run: node scrapers/income.js --from 2004
+        env:
+          BPS_API_KEY: ${{ secrets.BPS_API_KEY }}
+
+      # The collector writes only good numbers. It can still fail after that, when BPS is late.
+      - name: Commit data
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/income
+          if git diff --cached --quiet; then
+            echo "No data changes."
+            exit 0
+          fi
+          git commit -m "Update income $(TZ=Asia/Jakarta date +%Y-%m-%d)"
+          # Another workflow can push at the same moment.
+          for attempt in 1 2 3; do
+            if git pull --rebase && git push; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1

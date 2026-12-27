@@ -1,0 +1,131 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { checkNewest, duePeriod, readSpending, readTable } from './income.js';
+
+const names = new Map([
+  ['3400', { code: '34', names: ['D I YOGYAKARTA', 'DI YOGYAKARTA'] }],
+  ['9999', { code: '00', names: ['RATA-RATA'] }],
+]);
+const table = {
+  id: 583,
+  title: 'Upah',
+  column: 'Jumlah',
+  periods: { Februari: '-02', Agustus: '-08' },
+  range: { min: 50_000, max: 50_000_000 },
+  year: 2025,
+};
+const answer = (changes = {}) => ({
+  var: [{ val: 583, label: 'Upah' }],
+  turvar: [
+    { val: 744, label: 'Tenaga Produksi' },
+    { val: 752, label: 'Jumlah' },
+  ],
+  tahun: [{ val: 125, label: '2025' }],
+  turtahun: [
+    { val: 189, label: 'Februari ' },
+    { val: 190, label: 'Agustus' },
+    { val: 191, label: 'Tahunan' },
+  ],
+  vervar: [
+    { val: 3400, label: '<b>DI YOGYAKARTA</b>' },
+    { val: 9999, label: 'RATA-RATA' },
+  ],
+  // Yogyakarta in February, its production workers, the country in both months, and the whole year.
+  datacontent: {
+    '3400583752125189': 2914645,
+    '3400583744125189': 1,
+    '9999583752125189': 3094818,
+    '9999583752125190': 3331012,
+    '9999583752125191': 1,
+  },
+  ...changes,
+});
+
+test('a table becomes numbers by period and region code', () => {
+  assert.deepEqual(
+    [...readTable(answer(), names, table)],
+    [
+      ['2025-02', { 34: 2914645, '00': 3094818 }],
+      ['2025-08', { '00': 3331012 }],
+    ],
+  );
+});
+
+test('another table, year or place, and an impossible number stop the update', () => {
+  const read = (changes) => () => readTable(answer(changes), names, table);
+
+  assert.throws(read({ var: [{ val: 583, label: 'Upah per Jam' }] }), /is not "Upah" of 2025/);
+  assert.throws(read({ tahun: [{ val: 125, label: '2024' }] }), /of 2024/);
+  assert.throws(read({ turvar: [{ val: 752, label: 'Total' }] }), /is not/);
+  assert.throws(read({ vervar: [{ val: 3400, label: 'BALI' }] }), /is "BALI", not "D I YOGYAKARTA" or/);
+  assert.throws(read({ vervar: [{ val: 7, label: 'BALI' }] }), /is "BALI"/);
+  assert.throws(read({ datacontent: { '9999583752125189': 3094 } }), /Unexpected number 3094/);
+});
+
+const cell = (text) => `<td class="x">${text}</td>`;
+const row = (...cells) => `<tr>${cells.map(cell).join('')}</tr>`;
+const spendingTable = (rows, years = ['2025', '2026']) => ({
+  title:
+    'Rata\u2011Rata Pengeluaran per Kapita Sebulan Untuk Makanan dan Bukan Makanan di Daerah Perkotaan dan Perdesaan Menurut Provinsi (rupiah), 2025-2026',
+  table: [
+    row('Provinsi', 'Makanan', 'Bukan Makanan', 'Jumlah'),
+    row(...years, ...years, ...years),
+    ...rows,
+    row('Sumber : Publikasi Statistik Indonesia'),
+  ].join(''),
+});
+const codes = new Map([
+  ['Papua Selatan', '93'],
+  ['Kalimantan Utara', '65'],
+]);
+const papua = row('Papua Selatan', '-', '837.779', '-', '713.132', '-', '1.550.911');
+const borneo = row('Kalimantan Utara 1)', '838.916', '918.109', '887.535', '893.043', '1.726.451', '1.811.153');
+
+test('the spending has food and the total of each year, also as escaped HTML', () => {
+  const page = spendingTable([papua, borneo]);
+  const escaped = { ...page, table: page.table.replaceAll('<', '&lt;').replaceAll('>', '&gt;') };
+
+  for (const { food, total } of [readSpending(page, codes), readSpending(escaped, codes)]) {
+    assert.deepEqual(Object.fromEntries(food), { 2025: { 65: 838916 }, 2026: { 65: 918109, 93: 837779 } });
+    // BPS rounds each number on its own.
+    assert.deepEqual(Object.fromEntries(total), { 2025: { 65: 1726451 }, 2026: { 65: 1811153, 93: 1550911 } });
+  }
+});
+
+test('spending in another form stops the update', () => {
+  const read = (page) => () => readSpending(page, codes);
+
+  assert.throws(read({ ...spendingTable([papua, borneo]), title: 'Pengeluaran' }), /is "Pengeluaran"/);
+  assert.throws(read(spendingTable([papua, borneo], ['2025', '2027'])), /other columns/);
+  assert.throws(read(spendingTable([papua])), /does not have 65/);
+  assert.throws(
+    read(spendingTable([papua, borneo, row('Papua Utara', '1.000', '1.000', '1.000')])),
+    /unknown province "Papua Utara"/,
+  );
+  assert.throws(read(spendingTable([papua, borneo.replace('918.109', '981.109')])), /does not add up/);
+  assert.throws(read(spendingTable([papua, borneo.replace('918.109', '')])), /does not add up/);
+});
+
+test('a newest period waits until every place has it, and a number that repeats or jumps stops the update', () => {
+  const rows = (newest) =>
+    new Map([
+      ['2025-02', { '00': 3_000_000, 31: 4_800_000 }],
+      ['2025-08', newest],
+    ]);
+  const check = (newest, isRupiah = true) => [...checkNewest(rows(newest), { isRupiah }).keys()];
+
+  assert.deepEqual(check({ '00': 3_100_000, 31: 4_900_000 }), ['2025-02', '2025-08']);
+  assert.deepEqual(check({ '00': 3_100_000 }), ['2025-02']);
+  assert.throws(() => check({ '00': 3_100_000, 31: 4_800_000 }), /31 has 4800000 in 2025-08, after 4800000/);
+  assert.throws(() => check({ '00': 3_100_000, 31: 49_000_000 }), /31 has/);
+  // A share of poor people can stay the same.
+  assert.deepEqual(check({ '00': 3_000_000, 31: 4_800_000 }, false), ['2025-02', '2025-08']);
+});
+
+test('the update fails when BPS is much later than before', () => {
+  assert.equal(duePeriod('wages', '2027-03-24'), '2026-02');
+  assert.equal(duePeriod('wages', '2027-04-24'), '2026-08');
+  assert.equal(duePeriod('wages', '2027-10-24'), '2027-02');
+  assert.equal(duePeriod('spending', '2027-03-24'), '2025');
+  assert.equal(duePeriod('spending', '2027-04-24'), '2026');
+});
