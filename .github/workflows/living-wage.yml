@@ -5,6 +5,9 @@ on:
     # The 5th of each month at 09:20 WIB, because cities can report some days late.
     - cron: "20 2 5 * *"
   workflow_dispatch:
+    inputs:
+      accept:
+        description: A food whose large price change is right, such as tempe
 
 permissions:
   contents: write
@@ -29,7 +32,9 @@ jobs:
 
       # The collector has no dependencies, and writes only when every food is good.
       - run: node --test scrapers/living-wage.test.js
-      - run: node scrapers/living-wage.js
+      - run: node scrapers/living-wage.js ${ACCEPT:+--accept "$ACCEPT"}
+        env:
+          ACCEPT: ${{ inputs.accept }}
 
       - name: Commit data
         run: |

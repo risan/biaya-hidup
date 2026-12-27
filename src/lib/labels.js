@@ -117,6 +117,7 @@ export const livingWageLabels = () => ({
   cost: m.living_cost(),
   total: m.living_total(),
   notOwn: m.living_not_own(),
+  gramsNote: m.living_grams_note(),
   stepFamily: m.living_step_family(),
   stepShare: m.living_step_share(),
   openCity: m.open_cost({ name: '{name}' }),

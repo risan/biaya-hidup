@@ -165,7 +165,7 @@ test('our living wage has each step of a city, and its own number on the page of
   await page.goto('/upah/layak/');
   await expect(page.locator('.maplibregl-canvas')).toBeVisible();
   await expect(page.locator('.answer')).toContainText('di Indonesia');
-  await page.getByLabel('Pilih kota atau kabupaten').fill('bandung');
+  await page.locator('#place').fill('bandung');
   await page.getByRole('option', { name: 'Bandung', exact: true }).click();
   await expect(page).toHaveURL('/upah/layak/?kota=32.73');
   await expect(page.locator('.answer')).toContainText(rupiah(need));

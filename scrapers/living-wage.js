@@ -1,10 +1,10 @@
 // The price of the foods of the living wage in each city and regency in a month, from the survey of the Ministry of Trade.
-// `scrapers/sp2kp.js` has the daily prices of the other ones.
+// `scrapers/sp2kp.js` already saved the daily prices of some of them.
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { parseCsv, toCsv } from '../src/lib/csv.js';
-import { median } from '../src/lib/living-wage-steps.js';
-import { isoDay } from './pihps.js';
+import { fillPrices, median } from '../src/lib/living-wage-steps.js';
+import { isoDay, readDays } from './pihps.js';
 import { checkFoods, download, LEVELS, readAnswer } from './sp2kp.js';
 
 const DATA = new URL('../data/', import.meta.url).pathname;
@@ -23,25 +23,34 @@ export function rowOf(days, codes) {
   );
 }
 
-// `before` is the row of the same food in the last saved month.
-export function checkRow(food, row, before) {
+// `before` is the row of the same food in the last saved month. Somebody can accept a large change after a look at it.
+export function checkRow(food, row, before, isAccepted = false) {
   const prices = Object.values(row).filter(Boolean);
 
   if (prices.length < FEWEST_CITIES) {
     throw new Error(`Only ${prices.length} cities have a price of ${food}`);
   }
 
-  if (before) {
+  // Without a normal price in each province, some places would get no price at all.
+  fillPrices(
+    Object.entries(row).map(([code, price]) => ({ code, provinceCode: code.slice(0, 2), price: price || null })),
+  );
+
+  if (before && !isAccepted) {
     const change = median(prices) / median(Object.values(before).map(Number).filter(Boolean));
 
     if (change > LARGEST_JUMP || change < 1 / LARGEST_JUMP) {
-      throw new Error(`The middle price of ${food} is ${change.toFixed(2)} times that of the last month`);
+      throw new Error(
+        `The middle price of ${food} is ${change.toFixed(2)} times that of the last month. When it is right, run with --accept ${food}`,
+      );
     }
   }
 }
 
 async function main() {
-  const { values } = parseArgs({ options: { month: { type: 'string' } } });
+  const { values } = parseArgs({
+    options: { month: { type: 'string' }, accept: { type: 'string', multiple: true, default: [] } },
+  });
   // The first day of this month in Jakarta, and then the last day before it.
   const thisMonth = isoDay(Date.now() + 7 * 3_600_000).slice(0, 7);
   const month = values.month ?? isoDay(Date.parse(`${thisMonth}-01`) - 1).slice(0, 7);
@@ -52,7 +61,7 @@ async function main() {
   const [allFoods, dailyFoods, regencies, saved] = await Promise.all(
     ['living-wage/foods', 'sp2kp/foods', 'regencies', 'living-wage/prices'].map(read),
   );
-  const foods = allFoods.filter(({ id }) => !dailyFoods.some((food) => food.id === id));
+  const isDaily = ({ id }) => dailyFoods.some((food) => food.id === id);
   const codes = regencies.map(({ code }) => code);
   const names = new Map(regencies.map((row) => [row.code, row.source_name]));
   const provinces = [...new Set(codes.map((code) => code.slice(0, 2)))];
@@ -65,7 +74,7 @@ async function main() {
   }
 
   checkFoods(
-    foods,
+    allFoods,
     await download('export-area-daily-json', {
       ...dates,
       level: LEVELS.country,
@@ -76,7 +85,7 @@ async function main() {
     }),
   );
 
-  for (const { id, source_id: variant } of foods) {
+  async function collect(variant) {
     const days = new Map();
 
     for (const province of provinces) {
@@ -93,12 +102,19 @@ async function main() {
       }
     }
 
+    return days;
+  }
+
+  for (const food of allFoods) {
+    const { id } = food;
+    const days = isDaily(food) ? await readDays(`${DATA}sp2kp/${id}/${month}.csv`) : await collect(food.source_id);
     const row = rowOf(days, codes);
 
     checkRow(
       id,
       row,
       others.find((item) => item.month === lastMonth && item.food === id),
+      values.accept.includes(id),
     );
     rows.push({ month, food: id, ...row });
     console.log(`${id}: ${Object.values(row).filter(Boolean).length} cities`);

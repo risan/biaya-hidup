@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, shallowRef } from 'vue';
 import { formatNumber, formatRupiah, formatShort } from '../lib/format.js';
-import { FAMILY_ADULTS, FOOD_SHARE, gramsOf, livingWage, MONTH_DAYS } from '../lib/living-wage-steps.js';
+import { FAMILY_ADULTS, FOOD_SHARE, gramsOf, livingWage } from '../lib/living-wage-steps.js';
 import { priceColor, priceColors } from '../lib/map-colors.js';
 import { priceSteps } from '../lib/prices.js';
 import PlaceCombo from './PlaceCombo.vue';
@@ -11,7 +11,7 @@ import '../styles/explorer.css';
 
 const { country, cities, foods, labels } = defineProps({
   // Indonesia and each city: { code, name, prices, own, total }, with a price for each food, and whether it is of the city
-  // itself. A city also has { slug, province, others: [{ name, wage }] }, with the official numbers.
+  // itself. A city also has { slug, province, others: [{ name, wage, note }] }, with the official numbers.
   country: { type: Object, required: true },
   cities: { type: Array, required: true },
   foods: { type: Array, required: true },
@@ -133,6 +133,7 @@ onMounted(load);
             <span>{{ row.name }}</span>
             <b>{{ rupiah(row.wage) }}</b>
             <span class="bar" aria-hidden="true"><span :style="{ width: row.width }"></span></span>
+            <small v-if="row.note" class="muted">{{ row.note }}</small>
           </li>
         </ul>
         <p class="muted small">{{ labels.compareNote }}</p>
@@ -166,13 +167,13 @@ onMounted(load);
                 </tr>
               </tfoot>
             </table>
+            <p class="muted small">{{ labels.gramsNote }}</p>
             <p v-if="place.own.includes(false)" class="muted small">* {{ labels.notOwn }}</p>
           </li>
           <li>
             {{ labels.stepFamily }}
             <span class="sum"
-              >{{ rupiah(steps.day) }} × {{ FAMILY_ADULTS }} ×
-              {{ formatNumber(Number(MONTH_DAYS.toFixed(1)), locale) }} = <b>{{ rupiah(steps.food) }}</b></span
+              >{{ rupiah(steps.day) }} × {{ FAMILY_ADULTS }} × 365 ÷ 12 = <b>{{ rupiah(steps.food) }}</b></span
             >
           </li>
           <li>
@@ -222,7 +223,8 @@ onMounted(load);
 .compared .is-ours > :not(.bar) {
   font-weight: var(--fw-strong);
 }
-.bar {
+.bar,
+.compared small {
   grid-column: 1 / -1;
 }
 .bar > span {

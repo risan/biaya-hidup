@@ -7,6 +7,10 @@ export const FAMILY_ADULTS = 3;
 export const FOOD_SHARE = 0.45;
 export const MONTH_DAYS = 365 / 12;
 const ROUNDING = 10_000;
+// A price that is this many times higher or lower than the middle one of the province is a mistake, or another unit.
+const LARGEST_DIFFERENCE = 3;
+// With fewer prices, one mistake would decide what is normal in a province. Then the whole country decides.
+const FEWEST_PRICES = 3;
 
 export function median(values) {
   const sorted = values.toSorted((a, b) => a - b);
@@ -19,11 +23,40 @@ export function median(values) {
 export const gramsOf = ({ kcal, energy, edible }) =>
   ((((kcal * ADULT_KCAL) / DIET_KCAL) * 100) / energy) * (100 / edible);
 
-// `prices` has the price of each food per kg or litre, in the order of `foods`.
+// `items` has { code, provinceCode, price } for each place. Without a price, or with a strange one, a place gets the
+// middle one of the normal prices in its province: code -> { price, isOwn }.
+export function fillPrices(items) {
+  const pricesOf = (members) => members.map(({ price }) => price).filter((price) => price !== null);
+  const country = median(pricesOf(items));
+  const filled = new Map();
+
+  for (const [province, members] of Map.groupBy(items, ({ provinceCode }) => provinceCode)) {
+    const known = pricesOf(members);
+    const middle = known.length < FEWEST_PRICES ? country : median(known);
+    const isNormal = (price) =>
+      price !== null && price <= middle * LARGEST_DIFFERENCE && price >= middle / LARGEST_DIFFERENCE;
+    const normal = known.filter(isNormal);
+
+    if (!normal.length) {
+      throw new Error(`Province ${province} has no normal price`);
+    }
+
+    for (const { code, price } of members) {
+      const isOwn = isNormal(price);
+
+      filled.set(code, { price: isOwn ? price : Math.round(median(normal)), isOwn });
+    }
+  }
+
+  return filled;
+}
+
+// `prices` has the price of each food per kg or litre, in the order of `foods`. Each step starts from whole rupiah, so that a
+// reader who repeats it finds the same numbers.
 export function livingWage(foods, prices) {
-  const costs = foods.map((food, index) => ((gramsOf(food) / 1000) * prices[index]) / food.unitKg);
+  const costs = foods.map((food, index) => Math.round(((gramsOf(food) / 1000) * prices[index]) / food.unitKg));
   const day = costs.reduce((total, cost) => total + cost, 0);
-  const food = day * FAMILY_ADULTS * MONTH_DAYS;
+  const food = Math.round(day * FAMILY_ADULTS * MONTH_DAYS);
 
   return { costs, day, food, total: Math.round(food / FOOD_SHARE / ROUNDING) * ROUNDING };
 }

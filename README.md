@@ -245,11 +245,12 @@ The 3,000 kcal, the 3 adults and the 45% are those of the Asia Floor Wage Allian
   `table_code`. Chicken has the numbers of a thigh with its bone, because the market sells it with bones. A litre of oil
   weighs 0.9 kg.
 - `scrapers/living-wage.js` runs on the 5th of each month, and saves the middle price of the last month in each city in
-  `data/living-wage/prices.csv`. The prices of rice, eggs, chicken and oil are already in `data/sp2kp`, and the site takes
-  the middle price of the same month. The collector saves nothing when fewer than 350 cities have a price of a food, or when
-  the middle price of a food changed by more than 1.6 times in a month.
+  `data/living-wage/prices.csv`. For rice, eggs, chicken and oil it uses the daily prices in `data/sp2kp`. It saves nothing
+  when a food has a price in fewer than 350 cities, or no normal price in a province, or when its middle price changed by more
+  than 1.6 times. When such a change is right, run it with `--accept <food>`, or start the workflow by hand with that food.
 - A place without a price gets the middle price of its province, and so does one whose price is more than 3 times higher or
-  lower than that. The page marks these prices.
+  lower than that. In a province with fewer than 3 prices, the middle price of the country decides which ones are normal.
+  The page marks these prices.
 - `UNION_WAGE` in `src/lib/living-wage.js` has the number of the unions. They publish a new one every year or two: change it
   by hand.
 - We do not use the numbers of WageIndicator and the Anker Research Institute, because their terms do not allow it.
