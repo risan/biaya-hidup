@@ -96,6 +96,9 @@ export const livingWageCsv = () =>
     }),
   );
 
+// Two rows for each year, one for each kind of rent, and one column for each place.
+export const rentCsv = () => dataFile('rent/prices.csv').toString();
+
 // One row for each year and place, with the decision that has the number. No wage: the place has none of its own. A place
 // that the decision does not name has no row. News has no number: a reader could not find it on the linked page.
 export function cityWageCsv() {

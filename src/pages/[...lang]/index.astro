@@ -15,6 +15,7 @@ import { incomeCountry, worldBankShares } from '../../lib/income.js';
 import { calculatorLabels, cityOptions, foodOptions, fuelDateText, incomeFacts, inflationChartLabels, inflationMeasures, pickerLabels, powerName } from '../../lib/labels.js';
 import { places } from '../../lib/ministry.js';
 import { fuels, priceGroups } from '../../lib/fuel.js';
+import { rentPlaces, rentYear } from '../../lib/rent.js';
 import { provinceWages, wageYear } from '../../lib/wages.js';
 import * as m from '../../paraglide/messages.js';
 
@@ -49,6 +50,12 @@ const incomeItems = [
   { name: facts.poor, text: percent(incomeCountry.poor.value) },
   { name: facts.worldBank, text: percent(worldBankShares.at(-1).share) },
 ];
+// Large cities, from west to east.
+const rentItems = ['12.71', '31', '32.73', '34.71', '35.78', '51.71', '73.71'].map((code) => {
+  const { name, rent } = rentPlaces.find((place) => place.code === code);
+
+  return { name, text: formatRupiah(rent.kontrak, locale) };
+});
 const electricity = currentPrices();
 const electricityItems = POWERS.map((power) => ({
   name: powerName(power, locale),
@@ -127,6 +134,12 @@ const fuelItems = fuels.map((fuel) => {
       <p class="muted small">{m.income_home_note()}</p>
       <FuelPrices items={incomeItems} />
       <p><a class="btn" href={localizeHref('/pendapatan/', locale)}>{m.see_income()}</a></p>
+    </section>
+    <section class="card is-wide">
+      <h2>{m.rent_title()}</h2>
+      <p class="muted small">{m.rent_contract_name({ year: rentYear })}. {m.rent_home_note()}</p>
+      <FuelPrices items={rentItems} />
+      <p><a class="btn" href={localizeHref('/sewa/', locale)}>{m.rent_see()}</a></p>
     </section>
     <section class="card is-wide">
       <h2>{m.fuel_title()}</h2>

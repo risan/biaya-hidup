@@ -11,6 +11,7 @@ import {
   WORLD_BANK_LINE,
   worldBankShares,
 } from './income.js';
+import { minimumWageOf } from './wages.js';
 import * as m from '../paraglide/messages.js';
 
 export function decisionName({ number, isMinistry, isNews }, province) {
@@ -122,6 +123,35 @@ export const livingWageLabels = () => ({
   stepShare: m.living_step_share(),
   openCity: m.open_cost({ name: '{name}' }),
 });
+
+export const rentLabels = () => ({
+  ...loadLabels(),
+  ...placeLabels(),
+  ...mapLabels(),
+  place: m.living_place(),
+  allCities: m.living_country(),
+  mapLabel: m.rent_map_label(),
+  kindLabel: m.rent_kind(),
+  kinds: { kontrak: m.rent_contract(), sewa: m.rent_monthly() },
+  kindNotes: { kontrak: m.rent_contract_note(), sewa: m.rent_monthly_note() },
+  perMonth: m.wage_month(),
+  middle: m.rent_middle(),
+  compare: m.living_compare(),
+  highest: m.rent_highest(),
+  lowest: m.rent_lowest(),
+  openCity: m.open_cost({ name: '{name}' }),
+});
+
+// The minimum wage that counts in a city or regency, for a list with other numbers.
+export function minimumWageRow(region) {
+  const { year, wage, isOwn, isSure } = minimumWageOf(region);
+
+  return {
+    name: isOwn ? m.living_city_minimum({ year }) : m.living_province_minimum({ year }),
+    wage,
+    note: isSure ? null : m.living_unknown_minimum(),
+  };
+}
 
 // The name of each measure with its period, such as "Poverty line per person, 2026".
 export const incomeFacts = (locale) => ({

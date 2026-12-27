@@ -1,0 +1,162 @@
+// The rent of a house in 150 cities and regencies, from the yearly book with consumer prices of Statistics Indonesia (BPS).
+// It is a PDF file, and BPS has no table with these numbers.
+import { readFile, writeFile } from 'node:fs/promises';
+import { parseArgs } from 'node:util';
+import { extractText } from 'unpdf';
+import { parseCsv, toCsv } from '../src/lib/csv.js';
+import { ask } from './bps.js';
+
+const DATA = new URL('../data/', import.meta.url).pathname;
+const FILE = `${DATA}rent/prices.csv`;
+const KEYWORD = 'Harga Konsumen Beberapa Barang dan Jasa Kelompok Perumahan';
+const PLACES = 150;
+const PAGES_OF_TABLE = 5;
+const RUPIAH = { min: 50_000, max: 20_000_000 };
+// The books of 2024 and 2025 came in April and in June of the next year.
+const LATEST_MONTH = 9;
+export const TABLES = [
+  { kind: 'kontrak', title: 'Tarif Kontrak Rumah (Rp/bulan)' },
+  { kind: 'sewa', title: 'Tarif Sewa Rumah (Rp/bulan)' },
+];
+// A number, the name of a place, the price in each of the 12 months, and their average.
+const ROW = /^(\d{1,3}) (\p{Lu}[\p{L}.' -]*?)((?: \d{1,3}(?:\.\d{3})+){13})(?= |$)/gmu;
+
+const lettersOf = (name) => name.toUpperCase().replace(/[^A-Z]/g, '');
+
+export const titleOf = (year) =>
+  `${KEYWORD}, Air, Listrik, dan Bahan Bakar Rumah Tangga 150 Kabupaten/Kota di Indonesia ${year}`;
+
+// The code of each name that BPS uses for its 150 places. The book leaves out "Kota" or "Kab." where that is clear.
+export function namesOf(places) {
+  const codes = new Map();
+
+  for (const { code, monthly_name: monthly, yearly_id: id, yearly_name: yearly } of places) {
+    if (!id) {
+      continue;
+    }
+
+    for (const name of [monthly, yearly].flatMap((full) => [full, full.replace(/^(?:KOTA|KAB) /, '')])) {
+      const letters = lettersOf(name);
+
+      codes.set(letters, new Set([...(codes.get(letters) ?? []), code]));
+    }
+  }
+
+  return new Map([...codes].filter(([, found]) => found.size === 1).map(([name, [code]]) => [name, code]));
+}
+
+// The average of a year in each place: code -> rupiah per month.
+export function readTable(pages, names, { title, year }) {
+  // The list of tables has the title too, but no rows.
+  const first = pages.findIndex((page) => page.includes(`${title}, ${year}`) && /^1 \p{Lu}/mu.test(page));
+
+  if (first === -1) {
+    throw new Error(`The book has no table "${title}, ${year}"`);
+  }
+
+  const prices = {};
+  let count = 0;
+
+  for (const page of pages.slice(first, first + PAGES_OF_TABLE)) {
+    for (const [, number, name, cells] of page.matchAll(ROW)) {
+      const code = names.get(lettersOf(name));
+      const values = cells
+        .trim()
+        .split(' ')
+        .map((cell) => Number(cell.replaceAll('.', '')));
+      const average = values.pop();
+      const total = values.reduce((sum, value) => sum + value, 0);
+
+      count += 1;
+
+      if (Number(number) !== count || !code || code in prices) {
+        throw new Error(`Row ${count} of "${title}" is ${number} ${name}`);
+      }
+
+      if (values.some((value) => value < RUPIAH.min || value > RUPIAH.max) || Math.abs(total / 12 - average) > 1) {
+        throw new Error(`Unexpected prices of "${title}" in ${name}`);
+      }
+
+      prices[code] = average;
+    }
+  }
+
+  if (count !== PLACES) {
+    throw new Error(`"${title}" has ${count} places`);
+  }
+
+  return prices;
+}
+
+async function findBook(year) {
+  const answer = await ask(
+    `list/model/publication/lang/ind/domain/0000/keyword/${encodeURIComponent(KEYWORD)}/year/${year + 1}`,
+    `The books of ${year + 1}`,
+  );
+
+  return answer?.data[1].find(({ title }) => title.trim() === titleOf(year));
+}
+
+async function main() {
+  const { values } = parseArgs({ options: { year: { type: 'string' } } });
+
+  if (!process.env.BPS_API_KEY) {
+    throw new Error('BPS_API_KEY is empty');
+  }
+
+  const now = new Date(Date.now() + 7 * 3_600_000);
+  const year = Number(values.year ?? now.getUTCFullYear() - 1);
+  const [places, saved] = await Promise.all(
+    [`${DATA}inflation/places.csv`, FILE].map(async (file) => parseCsv(await readFile(file, 'utf8'))),
+  );
+
+  if (!values.year && saved.some((row) => row.year === String(year))) {
+    console.log(`We already have ${year}`);
+
+    return;
+  }
+
+  const book = await findBook(year);
+
+  if (!book) {
+    if (values.year || now.getUTCMonth() + 1 >= LATEST_MONTH) {
+      throw new Error(`BPS has no book of ${year}`);
+    }
+
+    console.log(`BPS has no book of ${year} yet`);
+
+    return;
+  }
+
+  // The address has a token, so no message has it.
+  const response = await fetch(book.pdf, { signal: AbortSignal.timeout(120_000) });
+
+  if (!response.ok) {
+    throw new Error(`The book of ${year}: HTTP ${response.status}`);
+  }
+
+  const { text } = await extractText(new Uint8Array(await response.arrayBuffer()));
+  const names = namesOf(places);
+  const rows = [
+    ...saved.filter((row) => row.year !== String(year)),
+    ...TABLES.map(({ kind, title }) => ({ year: String(year), kind, ...readTable(text, names, { title, year }) })),
+  ].sort((a, b) => a.year - b.year);
+  const header = [
+    'year',
+    'kind',
+    ...places.filter(({ yearly_id: id, code }) => id && code !== '00').map(({ code }) => code),
+  ];
+
+  await writeFile(
+    FILE,
+    toCsv(
+      header,
+      rows.map((row) => header.map((column) => row[column])),
+    ),
+  );
+  console.log(`Saved the rent of ${year}`);
+}
+
+if (import.meta.main) {
+  await main();
+}

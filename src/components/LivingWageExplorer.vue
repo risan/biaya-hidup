@@ -203,38 +203,11 @@ onMounted(load);
 .map-panel p {
   margin: 0 0 var(--s-2);
 }
-.compared,
 .steps {
   margin: 0 0 var(--s-2);
   padding: 0;
   list-style: none;
   font-size: var(--fs-sm);
-}
-.compared li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px var(--s-3);
-  margin-bottom: var(--s-2);
-}
-.compared b {
-  font-weight: var(--fw-body);
-  font-variant-numeric: tabular-nums;
-}
-.compared .is-ours > :not(.bar) {
-  font-weight: var(--fw-strong);
-}
-.bar,
-.compared small {
-  grid-column: 1 / -1;
-}
-.bar > span {
-  display: block;
-  height: 8px;
-  border-radius: 0 3px 3px 0;
-  background: var(--muted);
-}
-.is-ours .bar > span {
-  background: var(--accent);
 }
 .steps {
   counter-reset: step;

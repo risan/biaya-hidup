@@ -193,3 +193,24 @@ test('our living wage says what we do not know about a place', async ({ page, re
   await expect(page.locator('.answer')).toContainText('Jakarta Pusat');
   await expect(page.locator('.compared')).not.toContainText('Kami belum tahu');
 });
+
+test('a reader compares the rent of cities, and finds it on the page of a city', async ({ page, request }) => {
+  const [contract, monthly] = parseCsv(await (await request.get('/csv/sewa.csv')).text()).slice(-2);
+  const rupiah = (value) => `Rp${Number(value).toLocaleString('id-ID')}`;
+  const answer = page.locator('.map-panel [role="status"]');
+
+  await page.goto('/sewa/');
+  await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+  await expect(answer).toContainText('Angka tengah 150 kota');
+  await page.locator('#place').fill('bandung');
+  await page.getByRole('option', { name: 'Bandung', exact: true }).click();
+  await expect(answer).toContainText(rupiah(contract['32.73']));
+  await expect(answer).toContainText('Upah minimum kota/kabupaten (UMK)');
+  await page.getByRole('button', { name: 'Sewa', exact: true }).click();
+  await expect(page).toHaveURL('/sewa/?kota=32.73&jenis=sewa');
+  await expect(answer.locator('.is-ours')).toContainText(rupiah(monthly['32.73']));
+  await page.getByRole('link', { name: 'Biaya hidup di Bandung' }).click();
+  await expect(page.locator('main')).toContainText(`kontrak rumah ${rupiah(contract['32.73'])}`);
+  await page.goto('/kota/jakarta-selatan/');
+  await expect(page.locator('main')).toContainText(`kontrak rumah ${rupiah(contract['31'])}`);
+});

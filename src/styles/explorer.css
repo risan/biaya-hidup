@@ -123,6 +123,38 @@
   margin: 0 0 var(--s-2);
   font-size: var(--fs-sm);
 }
+/* Numbers with a bar, and one of them is the subject of the page. */
+.compared {
+  margin: 0 0 var(--s-2);
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+}
+.compared li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--s-3);
+  margin-bottom: var(--s-2);
+}
+.compared b {
+  font-weight: var(--fw-body);
+  font-variant-numeric: tabular-nums;
+}
+.compared .is-ours > :not(.bar) {
+  font-weight: var(--fw-strong);
+}
+.compared :is(.bar, small) {
+  grid-column: 1 / -1;
+}
+.compared .bar > span {
+  display: block;
+  height: 8px;
+  border-radius: 0 3px 3px 0;
+  background: var(--muted);
+}
+.compared .is-ours .bar > span {
+  background: var(--accent);
+}
 .food-list {
   margin: 0;
   padding: 0;
