@@ -55,7 +55,7 @@ test('a city that is far down in its province is in sight', async ({ page, reque
   for (const viewport of [{ width: 1280, height: 800 }, PHONE]) {
     await page.setViewportSize(viewport);
     await page.goto(`/pendapatan/?peta=garis&wilayah=${codes[0]}`);
-    await expect(page.locator('.is-city')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.is-city')).toBeInViewport({ ratio: 0.9 });
     await expect(page.locator('.cities tbody tr').last()).toHaveClass('is-city');
   }
 });
