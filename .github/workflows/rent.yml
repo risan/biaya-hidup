@@ -1,0 +1,56 @@
+name: Update rent
+
+on:
+  schedule:
+    # 13:20 WIB, once a month. The book of a year comes in the next one, on no fixed day.
+    - cron: "20 6 21 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-rent
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # A repeated run must start from the numbers that the first one saved.
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+
+      # The collector reads a PDF file, so it needs a package.
+      - run: npm ci --ignore-scripts
+      - run: node --test scrapers/rent.test.js
+      - run: node scrapers/rent.js
+        env:
+          BPS_API_KEY: ${{ secrets.BPS_API_KEY }}
+      # A push from here does not start the checks of the site.
+      - run: node --test src/lib/rent.test.js
+
+      - name: Commit data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/rent
+          if git diff --cached --quiet; then
+            echo "No data changes."
+            exit 0
+          fi
+          git commit -m "Update rent $(TZ=Asia/Jakarta date +%Y-%m-%d)"
+          # Another workflow can push at the same moment.
+          for attempt in 1 2 3; do
+            if git pull --rebase && git push; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1

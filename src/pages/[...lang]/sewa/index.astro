@@ -1,0 +1,36 @@
+---
+import Base from '../../../layouts/Base.astro';
+import RentExplorer from '../../../components/RentExplorer.vue';
+import '../../../styles/grid.css';
+import { formatRupiah } from '../../../lib/format.js';
+import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
+import { minimumWageRow, rentLabels } from '../../../lib/labels.js';
+import { rentMiddle, rentPlaces, rentYear as year } from '../../../lib/rent.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'id';
+const about = (rent) => formatRupiah(Math.round(rent / 1000) * 1000, locale);
+const lede = m.rent_lede({ contract: about(rentMiddle.kontrak), monthly: about(rentMiddle.sewa), year });
+const names = { kontrak: m.rent_contract_name({ year }), sewa: m.rent_monthly_name({ year }) };
+const labels = {
+  ...rentLabels(),
+  locale,
+  title: m.rent_title(),
+  lede,
+  names,
+  legends: { kontrak: m.rent_legend({ name: names.kontrak }), sewa: m.rent_legend({ name: names.sewa }) },
+  cityHref: localizeHref('/kota/x/', locale).replace('x/', ''),
+  note: m.rent_note({ link: anchor(localizeHref('/sources/#sewa', locale), m.home_note_link()) }),
+};
+const places = rentPlaces.map((place) => {
+  const { code, name, province, point, page, rent } = place;
+
+  return { code, name, province, point, page, rent, minimum: minimumWageRow(place) };
+});
+---
+
+<Base title={m.rent_title()} description={lede} section="cities" isWide>
+  <RentExplorer client:load places={places} middle={rentMiddle} labels={labels} />
+</Base>

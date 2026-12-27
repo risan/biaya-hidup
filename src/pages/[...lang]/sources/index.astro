@@ -4,6 +4,7 @@ import { cities, provinces } from '../../../lib/data.js';
 import { decisionName } from '../../../lib/labels.js';
 import { costYear, decisions } from '../../../lib/wages.js';
 import { UNION_WAGE } from '../../../lib/living-wage.js';
+import { rentBook } from '../../../lib/rent.js';
 import { WORLD_BANK_LINE } from '../../../lib/income.js';
 import { inMinistry, ministry } from '../../../lib/ministry.js';
 import { formatList } from '../../../lib/format.js';
@@ -91,6 +92,10 @@ const ministryPlaces = ministry.regions.filter(inMinistry).length;
     <p set:html={m.world_bank_source({ link: anchor('https://pip.worldbank.org', 'Poverty and Inequality Platform'), statement: anchor(WORLD_BANK_LINE.url, m.world_bank_statement()) })} />
     <p>{m.income_method()}</p>
     <p set:html={m.income_correction({ link: bpsTable('2/MjQ3NSMy', m.income_other_table()) })} />
+
+    <h2 id="sewa">{m.rent_title()}</h2>
+    <p set:html={m.rent_source({ link: anchor(rentBook, '<cite>Harga Konsumen Beberapa Barang dan Jasa Kelompok Perumahan, Air, Listrik, dan Bahan Bakar Rumah Tangga</cite>') })} />
+    <p>{m.rent_method()}</p>
 
     <h2 id="bbm">{m.fuel_title()}</h2>
     <p set:html={m.fuel_source({ link: fuelLink })} />

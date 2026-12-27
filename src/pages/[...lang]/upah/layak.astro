@@ -5,26 +5,16 @@ import '../../../styles/grid.css';
 import { foodName } from '../../../lib/data.js';
 import { formatMonth, formatRupiah } from '../../../lib/format.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
-import { livingWageLabels } from '../../../lib/labels.js';
+import { livingWageLabels, minimumWageRow } from '../../../lib/labels.js';
 import { dietFoods, livingCountry, livingMonth, livingWageOf, UNION_WAGE } from '../../../lib/living-wage.js';
 import { places } from '../../../lib/ministry.js';
-import { costYear, minimumWageOf, wageOf } from '../../../lib/wages.js';
+import { costYear, wageOf } from '../../../lib/wages.js';
 import * as m from '../../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths();
 
 const locale = Astro.currentLocale ?? 'id';
 const lede = m.living_lede({ total: formatRupiah(livingCountry.total, locale), month: formatMonth(livingMonth, locale) });
-
-function minimumOf(region) {
-  const { year, wage, isOwn, isSure } = minimumWageOf(region);
-
-  return {
-    name: isOwn ? m.living_city_minimum({ year }) : m.living_province_minimum({ year }),
-    wage,
-    note: isSure ? null : m.living_unknown_minimum(),
-  };
-}
 
 const cities = places.map((region) => {
   const { code, slug, name, province } = region;
@@ -34,7 +24,7 @@ const cities = places.map((region) => {
     slug,
     name,
     province,
-    others: [minimumOf(region), { name: m.living_khl({ province, year: costYear }), wage: wageOf(region).cost }],
+    others: [minimumWageRow(region), { name: m.living_khl({ province, year: costYear }), wage: wageOf(region).cost }],
   };
 });
 const labels = {
