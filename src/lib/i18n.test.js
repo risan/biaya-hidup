@@ -10,6 +10,7 @@ test('page links get the locale prefix and file links do not', () => {
   assert.equal(localizeHref('/perbandingan/', 'en'), '/en/perbandingan/');
   assert.equal(localizeHref('/bbm/spbu/', 'en'), '/en/bbm/spbu/');
   assert.equal(localizeHref('/upah/layak/?kota=31.71', 'en'), '/en/upah/layak/?kota=31.71');
+  assert.equal(localizeHref('/kota/bandingkan/?kota=32.73', 'en'), '/en/kota/bandingkan/?kota=32.73');
   assert.equal(localizeHref('/sewa/?kota=31', 'en'), '/en/sewa/?kota=31');
   assert.equal(localizeHref('/bbm/lpg/', 'en'), '/en/bbm/lpg/');
   assert.equal(localizeHref('/?kota=bandung', 'en'), '/en/?kota=bandung');

@@ -1,0 +1,125 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CityComparison from '../../../components/CityComparison.vue';
+import '../../../styles/grid.css';
+import { formatDate, formatMonth, formatNumber } from '../../../lib/format.js';
+import { fuelPrice } from '../../../lib/fuel-prices.js';
+import { fuelRegionOf, fuels } from '../../../lib/fuel.js';
+import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
+import { incomeOf } from '../../../lib/income.js';
+import { inflationPlaceOf, latestInflation, month } from '../../../lib/inflation.js';
+import { foodOptions, fuelDateText, incomeFacts, lpgDateText, versusLabels } from '../../../lib/labels.js';
+import { livingWage } from '../../../lib/living-wage-steps.js';
+import { dietFoods, livingMonth, livingWageOf } from '../../../lib/living-wage.js';
+import { lpgRegionOf } from '../../../lib/lpg.js';
+import { ministry, places } from '../../../lib/ministry.js';
+import { rentOf, rentYear } from '../../../lib/rent.js';
+import { minimumWageOf } from '../../../lib/wages.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'id';
+const facts = incomeFacts(locale);
+const size = (kg) => formatNumber(kg, locale);
+
+// `read` gives the number of a city or regency, or null.
+const groups = [
+  {
+    title: m.income_title(),
+    note: m.versus_income_note(),
+    rows: [
+      { id: 'minimum', name: m.versus_minimum(), scope: 'minimum', hasDifference: true, read: (region) => minimumWageOf(region).wage },
+      { id: 'wage', name: facts.wage, scope: 'province', hasDifference: true, read: ({ provinceCode }) => incomeOf('wage', provinceCode) },
+      { id: 'spending', name: facts.spending, scope: 'province', hasDifference: true, read: ({ provinceCode }) => incomeOf('spending', provinceCode) },
+      { id: 'line', name: facts.line, hasDifference: true, read: ({ code }) => incomeOf('line', code) },
+      { id: 'poor', name: facts.poor, isPercent: true, read: ({ code }) => incomeOf('poor', code) },
+    ],
+  },
+  {
+    title: m.rent_heading(),
+    note: m.versus_rent_note({ size: m.rent_size() }),
+    rows: [
+      { id: 'kontrak', name: m.rent_contract_name({ year: rentYear }), scope: 'jakarta', read: (region) => rentOf(region)?.kontrak ?? null },
+      { id: 'sewa', name: m.rent_monthly_name({ year: rentYear }), scope: 'jakarta', read: (region) => rentOf(region)?.sewa ?? null },
+    ],
+  },
+  {
+    title: m.food_prices_title(),
+    note: m.versus_food_note({ date: formatDate(ministry.date, locale) }),
+    rows: [
+      {
+        id: 'food',
+        name: m.versus_family_food({ month: formatMonth(livingMonth, locale) }),
+        hasDifference: true,
+        read: ({ code }) => livingWage(dietFoods, livingWageOf(code).prices).food,
+      },
+      ...foodOptions(locale, ministry.foods).map(({ id, name }) => ({
+        id,
+        name,
+        hasDifference: true,
+        read: ({ code }) => ministry.foodSeries(id).filled.get(code).at(-1),
+      })),
+    ],
+  },
+  {
+    title: m.versus_fuel(),
+    note: m.versus_fuel_note({ fuel: fuelDateText(locale), lpg: lpgDateText(locale) }),
+    rows: [
+      ...fuels.map(({ id, name, rows }) => ({ id, name, hasDifference: true, read: (region) => fuelPrice(rows, fuelRegionOf(region)) })),
+      { id: 'lpg-small', name: m.versus_lpg({ size: size(5.5) }), hasDifference: true, read: (region) => lpgRegionOf(region).small },
+      { id: 'lpg-large', name: m.versus_lpg({ size: size(12) }), hasDifference: true, read: (region) => lpgRegionOf(region).large },
+    ],
+  },
+  {
+    title: m.inflation_title(),
+    note: '',
+    rows: [
+      {
+        id: 'inflation',
+        name: m.versus_inflation({ month: formatMonth(month, locale) }),
+        scope: 'jakarta',
+        isPercent: true,
+        read(region) {
+          const place = inflationPlaceOf(region);
+
+          return place ? latestInflation(place.code).yearly : null;
+        },
+      },
+    ],
+  },
+];
+const readers = groups.flatMap(({ rows }) => rows.map(({ read }) => read));
+
+function minimumOf(region) {
+  const { year, isOwn, isSure } = minimumWageOf(region);
+  const { province } = region;
+
+  if (isOwn) {
+    return { text: m.versus_minimum_city({ year }), year, isSure };
+  }
+
+  return { text: isSure ? m.versus_minimum_province({ province, year }) : m.versus_minimum_unsure({ province, year }), year, isSure };
+}
+
+const cities = places.map((region) => ({
+  code: region.code,
+  slug: region.slug,
+  name: region.name,
+  province: region.province,
+  values: readers.map((read) => read(region)),
+  minimum: minimumOf(region),
+}));
+const labels = {
+  ...versusLabels(),
+  locale,
+  cityHref: localizeHref('/kota/x/', locale).replace('x/', ''),
+  note: m.versus_note({ first: '{first}', second: '{second}', link: anchor(localizeHref('/sources/', locale), m.home_note_link()) }),
+};
+---
+
+<Base title={m.versus_title()} description={m.versus_lede()} section="cities">
+  <h1 class="page-title">{m.versus_title()}</h1>
+  <p class="lede">{m.versus_lede()}</p>
+  <CityComparison client:load cities={cities} groups={groups.map(({ rows, ...group }) => ({ ...group, rows: rows.map(({ read, ...row }) => row) }))} labels={labels} />
+</Base>

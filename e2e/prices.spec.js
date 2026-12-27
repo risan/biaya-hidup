@@ -259,6 +259,8 @@ test('no page is wider than a small phone', async ({ page }) => {
     '/kota/',
     '/kota/kab-polewali-mandar/',
     '/kota/jakarta-selatan/',
+    '/kota/bandingkan/?kota=71.09&dengan=75.71',
+    '/en/kota/bandingkan/',
     '/perbandingan/',
     '/download/',
     '/en/sources/',
