@@ -143,6 +143,30 @@ export const rentLabels = () => ({
   openCity: m.open_cost({ name: '{name}' }),
 });
 
+export function versusLabels() {
+  const names = { first: '{first}', second: '{second}', share: '{share}' };
+
+  return {
+    ...placeLabels(),
+    first: m.versus_first(),
+    second: m.versus_second(),
+    sentences: {
+      food: {
+        more: m.versus_food_more(names),
+        less: m.versus_food_less(names),
+        same: m.versus_food_same(names),
+        unsure: m.versus_food_unsure(),
+      },
+      minimum: { more: m.versus_wage_more(names), less: m.versus_wage_less(names), same: m.versus_wage_same() },
+    },
+    choose: m.versus_choose(),
+    number: m.versus_number(),
+    difference: m.versus_difference(),
+    allJakarta: m.versus_jakarta(),
+    openCity: m.open_cost({ name: '{name}' }),
+  };
+}
+
 // The minimum wage that counts in a city or regency, for a list with other numbers.
 export function minimumWageRow(region) {
   const { year, wage, isOwn, isSure } = minimumWageOf(region);

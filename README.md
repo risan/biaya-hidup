@@ -21,6 +21,8 @@ gaps.
 The rent of a house comes from BPS, for 150 cities and regencies: the average of each year since 2025, with a contract (kontrak) and
 without an end date (sewa).
 
+[Two cities](https://biayahidup.risanb.com/kota/bandingkan/) can be compared, with all these numbers side by side.
+
 The fuel prices are those of Pertamina, for seven fuels in each province and in the free trade zones of Batam and Sabang,
 since March 2022 with some gaps. Those of Shell, BP and Vivo in and around Jakarta start in September 2026 or later.
 

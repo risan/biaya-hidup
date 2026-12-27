@@ -81,7 +81,10 @@ const fuelItems = fuels.map((fuel) => {
       <h1 class="page-title">{m.home_heading()}</h1>
       <p class="lede">{m.home_lede()}</p>
     </div>
-    <CityPicker client:load cities={cityOptions(places)} labels={{ ...pickerLabels(), cityHref: localizeHref('/kota/x/', locale).replace('x/', '') }} />
+    <div>
+      <CityPicker client:load cities={cityOptions(places)} labels={{ ...pickerLabels(), cityHref: localizeHref('/kota/x/', locale).replace('x/', '') }} />
+      <p class="actions"><a class="btn" href={localizeHref('/kota/bandingkan/', locale)}>{m.versus_see()}</a></p>
+    </div>
   </div>
 
   <div class="overview">
@@ -168,7 +171,7 @@ const fuelItems = fuels.map((fuel) => {
   .intro {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 340px;
-    align-items: end;
+    align-items: start;
     gap: var(--s-5);
     margin-bottom: var(--s-5);
   }

@@ -1,4 +1,4 @@
-import { PHONE, expect, test } from './fixtures.js';
+import { PHONE, expect, test, useEarly } from './fixtures.js';
 
 // The tests never reach the base map, so they also prove that the map works without it.
 const foodRow = (page, name) => page.locator('.food-list li').filter({ hasText: name });
@@ -38,24 +38,6 @@ test('a reader chooses a city and a food, and the address keeps the choice', asy
   await expect(price).toHaveText(average);
   await expect(page).not.toHaveURL(/kota=/);
 });
-
-// Opens a page, and uses it before its scripts start, as on a slow phone.
-async function useEarly(page, path, script, use) {
-  let start;
-  const held = new Promise((resolve) => {
-    start = resolve;
-  });
-
-  await page.route(script, async (route) => {
-    await held;
-    await route.continue();
-  });
-  await page.goto(path, { waitUntil: 'commit' });
-  await use();
-  await expect(page.locator('astro-island[ssr]')).not.toHaveCount(0);
-  start();
-  await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
-}
 
 test('words typed before the scripts start are searched', async ({ page }) => {
   await useEarly(page, '/pangan/', /\/_astro\/PriceExplorer[^/]*\.js$/, async () => {
@@ -259,6 +241,8 @@ test('no page is wider than a small phone', async ({ page }) => {
     '/kota/',
     '/kota/kab-polewali-mandar/',
     '/kota/jakarta-selatan/',
+    '/kota/bandingkan/?kota=71.09&dengan=75.71',
+    '/en/kota/bandingkan/',
     '/perbandingan/',
     '/download/',
     '/en/sources/',

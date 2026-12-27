@@ -18,6 +18,7 @@ const regions = load('lpg/regions').map(({ code, city }) => {
 
   return {
     code,
+    city,
     name: city ? `${name} (${city})` : name,
     small: Number(smallPrices[code]) || null,
     large: Number(largePrices[code]) || null,
@@ -27,6 +28,13 @@ const regions = load('lpg/regions').map(({ code, city }) => {
 // The region whose price counts in a city or regency.
 export const lpgRegionOf = ({ code, provinceCode }) =>
   regions.find((region) => region.code === code) ?? regions.find((region) => region.code === provinceCode);
+
+// Whether that price is for the place itself, and not only for another city of its province.
+export function hasOwnLpg(place) {
+  const { city } = lpgRegionOf(place);
+
+  return !city || city === place.name;
+}
 
 // From the lowest price to the highest: { small, large, names }.
 export const groupPrices = (items) =>
