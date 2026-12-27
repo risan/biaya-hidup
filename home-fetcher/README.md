@@ -1,13 +1,13 @@
 # Home fetcher
 
-The data site of the Ministry of Manpower and the price list of Pertamina do not answer GitHub's runners, but they do
+The data site of the Ministry of Manpower and the price lists of Pertamina do not answer GitHub's runners, but they do
 answer a home connection. This program saves the ministry's list and its Excel files in `data/wages/files`, and the
-answer of Pertamina in `data/fuel/source`. The workflows `wages.yml` and `fuel.yml` start when they arrive, check the
-numbers and update the site.
+answers of Pertamina in `data/fuel/source` and `data/lpg/source`. The workflows `wages.yml`, `fuel.yml` and `lpg.yml`
+start when they arrive, check the numbers and update the site.
 
 It is one static file of 1.7 MB and needs less than 2 MB of memory for less than a minute a day. It opens only addresses of the
 ministry and of Pertamina, and does nothing when they have nothing new. Every Monday it also pushes the date, so that
-`fuel.yml` can see that it still runs.
+`fuel.yml` and `lpg.yml` can see that it still runs.
 
 ## Build
 
@@ -46,7 +46,7 @@ Add the printed line to the repository as a deploy key that can write. Then, sti
 ```sh
 git clone --depth 1 --filter=blob:none --sparse git@github.com:risan/biaya-hidup.git repo
 cd repo
-git sparse-checkout set data/wages/files data/fuel/source
+git sparse-checkout set data/wages/files data/fuel/source data/lpg/source
 git config user.name 'biaya-hidup home'
 git config user.email 'home@biaya-hidup.invalid'
 /usr/local/bin/biaya-hidup-wages
@@ -62,7 +62,7 @@ printf '/var/log/biaya-hidup/*.log {\n\tmonthly\n\trotate 3\n\tcompress\n\tmissi
 ## Update
 
 Install both files again, together: the script and the program must fit. The schedule and the clone stay as they are.
-Then run the script once as that user, and check that it says `Pushed` or nothing after the two lines of the program.
+Then run the script once as that user, and check that it says `Pushed` or nothing after the three lines of the program.
 
 ```sh
 install -m 755 biaya-hidup-fetch biaya-hidup-wages /usr/local/bin/

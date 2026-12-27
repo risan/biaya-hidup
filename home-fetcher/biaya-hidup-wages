@@ -1,36 +1,41 @@
 #!/bin/sh
-# Cron runs this once a day in the container at home. It saves the wage files of the ministry and the fuel prices of
-# Pertamina, and pushes them when they changed. Git uses more memory than the program, so the slow part of it runs only
+# Cron runs this once a day in the container at home. It saves the wage files of the ministry and the prices of fuel and
+# LPG of Pertamina, and pushes them when they changed. Git uses more memory than the program, so the slow part of it runs only
 # then.
 cd /srv/biaya-hidup/repo || exit 1
 
 wages=data/wages/files
 fuel=data/fuel/source
+lpg=data/lpg/source
 status=0
 
 date '+%F %T'
-mkdir -p "$wages" "$fuel"
+mkdir -p "$wages" "$fuel" "$lpg"
 /usr/local/bin/biaya-hidup-fetch wages "$wages" || status=1
 
-if /usr/local/bin/biaya-hidup-fetch fuel "$fuel/prices.json"; then
+# save_prices <source> <folder> <file>
+save_prices() {
+  /usr/local/bin/biaya-hidup-fetch "$1" "$2/$3" || return 1
+
   # The day of new prices. Prices can stay the same for months, so once a week the date tells GitHub that they are still
   # checked here.
-  if [ "$(date +%u)" = 1 ] || [ ! -f "$fuel/checked.txt" ] || [ -n "$(git status --porcelain -- "$fuel/prices.json")" ]; then
-    date +%F > "$fuel/checked.txt"
+  if [ "$(date +%u)" = 1 ] || [ ! -f "$2/checked.txt" ] || [ -n "$(git status --porcelain -- "$2/$3")" ]; then
+    date +%F > "$2/checked.txt"
   fi
-else
-  status=1
-fi
+}
+
+save_prices fuel "$fuel" prices.json || status=1
+save_prices lpg "$lpg" page.json || status=1
 
 # The second one is a commit that an earlier run could not push.
-if [ -z "$(git status --porcelain -- "$wages" "$fuel")" ] && [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
+if [ -z "$(git status --porcelain -- "$wages" "$fuel" "$lpg")" ] && [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
   exit "$status"
 fi
 
 for attempt in 1 2 3; do
   # The files here always win, so this starts again from the newest main and has no conflicts to solve. Git only adds
-  # files in the folders that it knows.
-  if git sparse-checkout set "$wages" "$fuel" && git fetch --quiet origin main && git reset --quiet origin/main && git add "$wages" "$fuel" &&
+  # files in the folders that it knows. A file can be on GitHub and not here yet, and must then stay there.
+  if git sparse-checkout set "$wages" "$fuel" "$lpg" && git fetch --quiet origin main && git reset --quiet origin/main && git add --ignore-removal "$wages" "$fuel" "$lpg" &&
     { git diff --cached --quiet || git commit --quiet -m "Save the files from home $(date +%F)"; } &&
     git push --quiet origin HEAD:main; then
     echo "Pushed"

@@ -1,6 +1,7 @@
-//! Downloads the Excel files with the minimum wages from the Ministry of Manpower, and the fuel prices of Pertamina.
-//! Their sites do not answer GitHub. It only saves the files: `scrapers/kemnaker.js` and `scrapers/pertamina.js` read
-//! and check the numbers on GitHub.
+//! Downloads the Excel files with the minimum wages from the Ministry of Manpower, and the prices of fuel and LPG of
+//! Pertamina. Their sites do not answer GitHub. It only saves the files: `scrapers/kemnaker.js`, `scrapers/pertamina.js`
+//! and `scrapers/lpg.js` read and check the numbers on GitHub.
+use std::collections::HashMap;
 use std::error::Error;
 use std::io::ErrorKind;
 use std::path::Path;
@@ -16,7 +17,9 @@ type Result<T> = std::result::Result<T, Box<dyn Error>>;
 const LIST: &str = "https://satudata.kemnaker.go.id/api/v1/data/list_data?page=1&limit=100&search=UMP";
 /// The page https://mypertamina.id/about/product-price shows this.
 const PRICES: &str = "https://api.web.mypertamina.id/price";
-const USAGE: &str = "usage: biaya-hidup-fetch wages <directory> | fuel <file>";
+/// The page https://pertaminapatraniaga.com/page/harga-terbaru-lpg shows this.
+const LPG: &str = "https://pertaminapatraniaga.com/api/api/v1/post/get-by-slug/page/harga-terbaru-lpg";
+const USAGE: &str = "usage: biaya-hidup-fetch wages <directory> | fuel <file> | lpg <file>";
 const ATTEMPTS: u64 = 4;
 const LARGEST_FILE: u64 = 2_000_000;
 // The default of 128 kB for each is for large downloads.
@@ -31,6 +34,16 @@ struct Answer<T> {
 struct List<T> {
     total: usize,
     data: Vec<T>,
+}
+
+#[derive(Deserialize)]
+struct Page {
+    data: Content,
+}
+
+#[derive(Deserialize)]
+struct Content {
+    content: HashMap<String, IgnoredAny>,
 }
 
 #[derive(Deserialize)]
@@ -161,9 +174,19 @@ fn save(directory: &Path, entries: &[Entry], download: impl Fn(&str) -> Result<V
     Ok(files.len())
 }
 
+fn has_fuel(answer: &[u8]) -> Result<bool> {
+    Ok(!read_answer::<IgnoredAny>(answer)?.is_empty())
+}
+
+fn has_page(answer: &[u8]) -> Result<bool> {
+    let Page { data } = serde_json::from_slice(answer)?;
+
+    Ok(!data.content.is_empty())
+}
+
 /// Saves the answer of Pertamina as it is. Returns whether it is another one than before.
-fn save_prices(file: &Path, answer: &[u8]) -> Result<bool> {
-    if read_answer::<IgnoredAny>(answer)?.is_empty() {
+fn save_prices(file: &Path, answer: &[u8], has_prices: impl Fn(&[u8]) -> Result<bool>) -> Result<bool> {
+    if !has_prices(answer)? {
         return Err("The answer has no prices".into());
     }
 
@@ -201,9 +224,14 @@ fn run(source: &str, path: &Path) -> Result<()> {
             println!("{} wage files, {count} new", entries.len());
         }
         "fuel" => {
-            let is_new = save_prices(path, &download(&agent, PRICES)?)?;
+            let is_new = save_prices(path, &download(&agent, PRICES)?, has_fuel)?;
 
             println!("{} fuel prices", if is_new { "New" } else { "The same" });
+        }
+        "lpg" => {
+            let is_new = save_prices(path, &download(&agent, LPG)?, has_page)?;
+
+            println!("{} LPG prices", if is_new { "New" } else { "The same" });
         }
         _ => return Err(USAGE.into()),
     }
@@ -309,19 +337,27 @@ mod tests {
         let file = directory.join("prices.json");
         let old = br#"{"data":{"total":1,"data":[{"province":"Prov. Aceh"}]}}"#;
 
-        assert!(save_prices(&file, old).unwrap());
-        assert!(!save_prices(&file, old).unwrap());
+        assert!(save_prices(&file, old, has_fuel).unwrap());
+        assert!(!save_prices(&file, old, has_fuel).unwrap());
 
         for bad in [
             &b"<html>"[..],
             br#"{"data":{"total":0,"data":[]}}"#,
             br#"{"data":{"total":2,"data":[{"province":"Prov. Aceh"}]}}"#,
         ] {
-            assert!(save_prices(&file, bad).is_err());
+            assert!(save_prices(&file, bad, has_fuel).is_err());
             assert_eq!(fs::read(&file).unwrap(), old);
         }
 
         fs::remove_dir_all(&directory).unwrap();
+    }
+
+    #[test]
+    fn a_page_without_content_has_no_prices() {
+        assert!(has_page(br#"{"data":{"title":"LPG","content":{"a":{"props":{}}}}}"#).unwrap());
+        assert!(!has_page(br#"{"data":{"content":{}}}"#).unwrap());
+        // The answer for a page that is gone.
+        assert!(has_page(br#"{"succeeded":false,"data":null}"#).is_err());
     }
 
     #[test]
