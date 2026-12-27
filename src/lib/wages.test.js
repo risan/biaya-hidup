@@ -10,6 +10,7 @@ import {
   decisions,
   decisionsOf,
   fileOf,
+  minimumWageOf,
   provinceWageIn,
   wageOf,
   provinceWages,
@@ -200,4 +201,16 @@ test('every province has the cost of a decent life, compared with the wage of th
 
   assert.equal(costShare, history.find(({ year }) => year === costYear + 1).wage / cost);
   assert.equal(costYear === 2025 ? cost : 4_604_982, 4_604_982);
+});
+
+test('the minimum wage of a place is its own, or that of the province, and we say when we are not sure', () => {
+  const read = (code) => minimumWageOf({ code, provinceCode: code.slice(0, 2) }, 2026);
+  const unknown = decisions.find((decision) => decision.year === 2026 && decision.unknown?.length).unknown[0];
+  const ump = (code) => provinceWageIn(code.slice(0, 2), 2026).wage;
+
+  assert.deepEqual(read('32.73'), { year: 2026, wage: 4737678, isOwn: true, isSure: true });
+  // The decision says that Aceh Selatan has none of its own.
+  assert.deepEqual(read('11.01'), { year: 2026, wage: ump('11.01'), isOwn: false, isSure: true });
+  assert.deepEqual(read(unknown), { year: 2026, wage: ump(unknown), isOwn: false, isSure: false });
+  assert.deepEqual(read('31.71'), { year: 2026, wage: ump('31.71'), isOwn: false, isSure: true });
 });

@@ -1,0 +1,12 @@
+id,name,name_en,kcal,energy,edible,table_code,table_name,source_id,source_name,unit,unit_kg
+beras-medium,Beras medium,Medium rice,580,359,100,AR0001,"Beras giling, mentah",52,Beras Medium,kg,1
+terigu,Tepung terigu,Wheat flour,580,333,100,AP0025,Tepung terigu,26,Tepung Terigu,kg,1
+kangkung,Kangkung,Water spinach,36.67,35,62,DR0100,"Kangkung, segar",58,Kangkung,kg,1
+kacang-panjang,Kacang panjang,Long beans,36.67,31,97,DR0097,"Kacang panjang, segar",4,Kacang Panjang,kg,1
+sawi-hijau,Sawi hijau,Mustard greens,36.67,28,87,DR0141,"Sawi, segar",5,Sawi Hijau,kg,1
+pisang,Pisang lokal,Local bananas,80,108,60,ER0074,"Pisang ambon, segar",54,Pisang Lokal,kg,1
+jeruk,Jeruk lokal,Local oranges,80,50,72,ER0039,Jeruk manis,55,Jeruk Lokal,kg,1
+telur-ayam,Telur ayam ras,Chicken eggs,150,154,89,HR0002,"Telur ayam ras, segar",25,Telur Ayam Ras,kg,1
+daging-ayam,Daging ayam ras,Chicken,150,212,58,FR0044,"Ayam, daging, bagian paha, segar",27,Daging Ayam Ras,kg,1
+tempe,Tempe,Tempeh,300,201,100,CP0077,"Tempe kedelai murni, mentah",36,Tempe Bungkus,kg,1
+minyakita,Minyakita,Minyakita cooking oil,300,884,100,KR0012,Minyak kelapa sawit,18,Minyakita,lt,0.9

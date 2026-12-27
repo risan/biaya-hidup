@@ -12,7 +12,7 @@ const PAUSE = 1000;
 // A year of one food in a large province takes the server 8 seconds.
 const MAX_DAYS = 366;
 const STAPLE_FOODS = 1;
-const LEVELS = { country: 0, cities: 2 };
+export const LEVELS = { country: 0, cities: 2 };
 
 const isDay = (text) => /^\d{4}-\d\d-\d\d$/.test(text) && isoDay(Date.parse(text) || 0) === text;
 
@@ -62,7 +62,7 @@ export function checkFoods(foods, rows) {
   }
 }
 
-async function download(path, fields) {
+export async function download(path, fields) {
   const body = new FormData();
 
   for (const [name, value] of Object.entries({ skip_sat_sun: true, tipe_komoditas: STAPLE_FOODS, ...fields })) {

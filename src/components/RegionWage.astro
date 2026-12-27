@@ -1,9 +1,10 @@
 ---
 // The minimum wage on the page of a city or regency: its own, when we have it, and the one of its province.
-import { formatChange, formatList, formatRupiah, formatShare } from '../lib/format.js';
+import { formatChange, formatList, formatMonth, formatRupiah, formatShare } from '../lib/format.js';
 import { anchor, localizeHref } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
 import { decisionName } from '../lib/labels.js';
+import { livingMonth, livingWageOf } from '../lib/living-wage.js';
 import { cityWage, cityWageChange, costYear, decisionsOf, fileOf, isUnknown, provinceWageIn, wageOf } from '../lib/wages.js';
 import * as m from '../paraglide/messages.js';
 
@@ -69,6 +70,7 @@ const JAKARTA = '31';
   {region.provinceCode === JAKARTA ? m.wage_jakarta() : !sentences.length && m.wage_higher()}
 </p>
 <p>{m.khl_city({ province: region.province, costYear, cost: formatRupiah(cost, locale), year: costYear + 1, share: formatShare(costShare, locale) })}</p>
+<p set:html={m.living_city({ region: region.region, total: `<strong>${formatRupiah(livingWageOf(region.code).total, locale)}</strong>`, month: formatMonth(livingMonth, locale), link: anchor(localizeHref(`/upah/layak/?kota=${region.code}`, locale), m.living_city_link()) })} />
 {links.length > 0 && <p class="muted small" set:html={m.city_wage_source({ links: formatList(links, locale) })} />}
 <p class="actions">
   <a class="btn" href={localizeHref(`/upah/?provinsi=${region.provinceCode}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>

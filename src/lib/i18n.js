@@ -9,7 +9,7 @@ export const intlLocale = (locale) => INTL_LOCALES[locale] ?? INTL_LOCALES[DEFAU
 // The pages of this site. JSON, CSV, and zip files are the same in every language, so their paths stay as they are.
 // A food and a city have their own page: /harga/telur-ayam/ and /kota/bandung/.
 const PAGE_HREF =
-  /^\/(?:[?#].*)?$|^\/(?:harga\/[a-z0-9-]+|kota(?:\/[a-z-]+)?|pangan|inflasi|upah|pendapatan|bbm(?:\/(?:spbu|lpg))?|listrik|perbandingan|download|sources)\/(?:[?#].*)?$/;
+  /^\/(?:[?#].*)?$|^\/(?:harga\/[a-z0-9-]+|kota(?:\/[a-z-]+)?|pangan|inflasi|upah(?:\/layak)?|pendapatan|bbm(?:\/(?:spbu|lpg))?|listrik|perbandingan|download|sources)\/(?:[?#].*)?$/;
 
 export function localizeHref(href, locale) {
   if (locale === DEFAULT_LOCALE || !PAGE_HREF.test(href)) {

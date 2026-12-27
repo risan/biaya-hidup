@@ -152,3 +152,44 @@ test('a place without a wage of its own shows the one of the province in the sam
   await expect(page.locator('.wage-details')).toContainText('Tidak ada kota atau kabupaten di provinsi ini');
   await expect(page.locator('.city-wages')).toHaveCount(0);
 });
+
+test('our living wage has each step of a city, and its own number on the page of the city', async ({
+  page,
+  request,
+}) => {
+  const rows = parseCsv(await (await request.get('/csv/upah/layak.csv')).text());
+  const { family_need: need, tempe } = rows.find(({ code }) => code === '32.73');
+  const rupiah = (value) => `Rp${Number(value).toLocaleString('id-ID')}`;
+
+  expect(rows.length).toBeGreaterThan(500);
+  await page.goto('/upah/layak/');
+  await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+  await expect(page.locator('.answer')).toContainText('di Indonesia');
+  await page.locator('#place').fill('bandung');
+  await page.getByRole('option', { name: 'Bandung', exact: true }).click();
+  await expect(page).toHaveURL('/upah/layak/?kota=32.73');
+  await expect(page.locator('.answer')).toContainText(rupiah(need));
+  await expect(page.locator('.steps tr').filter({ hasText: 'Tempe' })).toContainText(rupiah(tempe));
+  await expect(page.locator('.steps > li').last()).toContainText(`÷ 0,45 ≈ ${rupiah(need)}`);
+  await expect(page.locator('.compared')).toContainText(/Upah minimum kota\/kabupaten \(UMK\) \d{4}/);
+  await page.getByRole('link', { name: 'Biaya hidup di Bandung' }).click();
+  await expect(page.locator('main')).toContainText(`di Kota Bandung perlu sekitar ${rupiah(need)} per bulan`);
+  await page.getByRole('link', { name: 'Lihat cara menghitungnya' }).click();
+  await expect(page).toHaveURL('/upah/layak/?kota=32.73');
+});
+
+test('our living wage says what we do not know about a place', async ({ page, request }) => {
+  const rows = parseCsv(await (await request.get('/csv/upah/layak.csv')).text());
+  const known = new Set(parseCsv(await (await request.get('/csv/upah/kota.csv')).text()).map(({ code }) => code));
+  const incomplete = rows.find(({ own_prices: own }) => own !== '11');
+  const unknown = rows.find(({ code }) => !known.has(code) && !code.startsWith('31.'));
+
+  await page.goto(`/upah/layak/?kota=${incomplete.code}`);
+  await expect(page.locator('.steps td').filter({ hasText: '*' })).toHaveCount(11 - Number(incomplete.own_prices));
+  await expect(page.locator('.steps')).toContainText('* Kota ini tidak punya harga yang wajar');
+  await page.goto(`/upah/layak/?kota=${unknown.code}`);
+  await expect(page.locator('.compared')).toContainText('Kami belum tahu apakah tempat ini punya upah minimum sendiri');
+  await page.goto('/upah/layak/?kota=31.71');
+  await expect(page.locator('.answer')).toContainText('Jakarta Pusat');
+  await expect(page.locator('.compared')).not.toContainText('Kami belum tahu');
+});

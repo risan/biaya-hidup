@@ -119,6 +119,25 @@ export const isUnknown = (code, { unknown = [] }) => unknown.includes(code);
 export const cityWageChange = (code, decision) =>
   changeOf(cityWage(code, decision), cityWage(code, { year: decision.year - 1 }));
 
+// The minimum wage that counts in a city or regency: { year, wage, isOwn, isSure }. It is not sure when the place can have a
+// higher one of its own in that year, which we do not know.
+export function minimumWageOf({ code, provinceCode }, year = thisYear) {
+  const { current } = decisionsOf(provinceCode, year);
+  const province = provinceWageIn(provinceCode, year);
+  const isNew = current?.year === province.year;
+  const own = isNew ? cityWage(code, current) : null;
+
+  return own === null
+    ? {
+        year: province.year,
+        wage: province.wage,
+        isOwn: false,
+        // The cities of Jakarta may not have a minimum wage of their own.
+        isSure: provinceCode === '31' || (isNew && !isUnknown(code, current)),
+      }
+    : { year: current.year, wage: own, isOwn: true, isSure: true };
+}
+
 // The wage of a province in a year. In the first weeks of a year the ministry does not have it yet, but the decision about
 // the cities does.
 export function provinceWageIn(province, year = thisYear) {

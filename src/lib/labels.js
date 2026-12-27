@@ -95,6 +95,34 @@ export const wageLabels = (year, costYear, locale) => ({
   cost: m.khl_province({ costYear, cost: '{cost}', year: costYear + 1, share: '{share}' }),
 });
 
+export const livingWageLabels = () => ({
+  ...loadLabels(),
+  ...placeLabels(),
+  ...mapLabels(),
+  place: m.living_place(),
+  allCities: m.living_country(),
+  mapLabel: m.living_map_label(),
+  perFamily: m.living_per_family(),
+  perMonth: m.wage_month(),
+  need: m.living_need({ place: '{place}' }),
+  twoEarners: m.living_two({ wage: '{wage}' }),
+  compare: m.living_compare(),
+  ours: m.living_ours(),
+  compareNote: m.living_compare_note(),
+  steps: m.living_steps(),
+  stepFood: m.living_step_food(),
+  food: m.living_food(),
+  grams: m.living_grams(),
+  price: m.living_price(),
+  cost: m.living_cost(),
+  total: m.living_total(),
+  notOwn: m.living_not_own(),
+  gramsNote: m.living_grams_note(),
+  stepFamily: m.living_step_family(),
+  stepShare: m.living_step_share(),
+  openCity: m.open_cost({ name: '{name}' }),
+});
+
 // The name of each measure with its period, such as "Poverty line per person, 2026".
 export const incomeFacts = (locale) => ({
   wage: m.income_wage_fact({ period: formatMonth(incomePeriod('wage'), locale) }),

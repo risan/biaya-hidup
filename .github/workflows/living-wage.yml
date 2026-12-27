@@ -1,0 +1,56 @@
+name: Update living wage prices
+
+on:
+  schedule:
+    # The 5th of each month at 09:20 WIB, because cities can report some days late.
+    - cron: "20 2 5 * *"
+  workflow_dispatch:
+    inputs:
+      accept:
+        description: Foods whose large price change is right, such as tempe,kangkung
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-living-wage
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # A repeated run must start from the prices that the first one saved.
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+
+      # The collector has no dependencies, and writes only when every food is good.
+      - run: node --test scrapers/living-wage.test.js
+      - run: node scrapers/living-wage.js ${ACCEPT:+--accept "$ACCEPT"}
+        env:
+          ACCEPT: ${{ inputs.accept }}
+
+      - name: Commit data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/living-wage
+          if git diff --cached --quiet; then
+            echo "No data changes."
+            exit 0
+          fi
+          git commit -m "Update living wage prices $(TZ=Asia/Jakarta date +%Y-%m-%d)"
+          # Another workflow can push at the same moment.
+          for attempt in 1 2 3; do
+            if git pull --rebase && git push; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1

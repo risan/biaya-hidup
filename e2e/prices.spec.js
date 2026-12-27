@@ -248,6 +248,7 @@ test('no page is wider than a small phone', async ({ page }) => {
     '/pangan/',
     '/inflasi/',
     '/upah/?provinsi=35',
+    '/upah/layak/?kota=31.71',
     '/pendapatan/?peta=miskin&wilayah=35.78',
     '/bbm/?bbm=pertamax',
     '/bbm/spbu/',
