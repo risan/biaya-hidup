@@ -7,8 +7,9 @@ export const FAMILY_ADULTS = 3;
 export const FOOD_SHARE = 0.45;
 export const MONTH_DAYS = 365 / 12;
 const ROUNDING = 10_000;
-// A price that is this many times higher or lower than the middle one of the province is a mistake, or another unit.
-const LARGEST_DIFFERENCE = 3;
+// A price that is this many times higher or lower than the middle one of the province is a mistake, such as a zero too many.
+// Real prices in the mountains of Papua are up to 5 times those of the country.
+const LARGEST_DIFFERENCE = 5;
 // With fewer prices, one mistake would decide what is normal in a province. Then the whole country decides.
 const FEWEST_PRICES = 3;
 
@@ -21,7 +22,7 @@ export function median(values) {
 
 // How many grams of a food an adult buys for each day, with the parts that nobody eats, such as bones and skins.
 export const gramsOf = ({ kcal, energy, edible }) =>
-  ((((kcal * ADULT_KCAL) / DIET_KCAL) * 100) / energy) * (100 / edible);
+  Math.round((((kcal * ADULT_KCAL) / DIET_KCAL) * 100 * 100) / (energy * edible));
 
 // `items` has { code, provinceCode, price } for each place. Without a price, or with a strange one, a place gets the
 // middle one of the normal prices in its province: code -> { price, isOwn }.
@@ -51,7 +52,7 @@ export function fillPrices(items) {
   return filled;
 }
 
-// `prices` has the price of each food per kg or litre, in the order of `foods`. Each step starts from whole rupiah, so that a
+// `prices` has the price of each food per kg or litre, in the order of `foods`. Each step starts from whole grams and rupiah, so that a
 // reader who repeats it finds the same numbers.
 export function livingWage(foods, prices) {
   const costs = foods.map((food, index) => Math.round(((gramsOf(food) / 1000) * prices[index]) / food.unitKg));

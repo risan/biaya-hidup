@@ -8,30 +8,22 @@ import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
 import { livingWageLabels } from '../../../lib/labels.js';
 import { dietFoods, livingCountry, livingMonth, livingWageOf, UNION_WAGE } from '../../../lib/living-wage.js';
 import { places } from '../../../lib/ministry.js';
-import { cityWage, costYear, decisionsOf, isUnknown, provinceWageIn, wageOf } from '../../../lib/wages.js';
+import { costYear, minimumWageOf, wageOf } from '../../../lib/wages.js';
 import * as m from '../../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths();
 
-const JAKARTA = '31';
 const locale = Astro.currentLocale ?? 'id';
 const lede = m.living_lede({ total: formatRupiah(livingCountry.total, locale), month: formatMonth(livingMonth, locale) });
 
-function minimumOf({ code, provinceCode }) {
-  const { current } = decisionsOf(provinceCode);
-  const own = current ? cityWage(code, current) : null;
-  const province = provinceWageIn(provinceCode);
+function minimumOf(region) {
+  const { year, wage, isOwn, isSure } = minimumWageOf(region);
 
-  // The cities of Jakarta may not have a minimum wage of their own.
-  const isSure = provinceCode === JAKARTA || (current && !isUnknown(code, current));
-
-  return own === null
-    ? {
-        name: m.living_province_minimum({ year: province.year }),
-        wage: province.wage,
-        note: isSure ? null : m.living_unknown_minimum(),
-      }
-    : { name: m.living_city_minimum({ year: current.year }), wage: own };
+  return {
+    name: isOwn ? m.living_city_minimum({ year }) : m.living_province_minimum({ year }),
+    wage,
+    note: isSure ? null : m.living_unknown_minimum(),
+  };
 }
 
 const cities = places.map((region) => {

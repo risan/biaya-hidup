@@ -55,7 +55,7 @@ const compared = computed(() => {
 
   return rows.map((row) => ({ ...row, width: `${(row.wage / highest) * 100}%` }));
 });
-const grams = foods.map((food) => formatNumber(Math.round(gramsOf(food)), locale));
+const grams = foods.map((food) => formatNumber(gramsOf(food), locale));
 
 async function load() {
   hasFailed.value = false;

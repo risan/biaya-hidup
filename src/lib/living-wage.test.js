@@ -13,7 +13,8 @@ test('the foods have the energy of the healthy diet', () => {
   );
 
   assert.equal(Math.round(kcal), DIET_KCAL);
-  assert.equal(Math.round(eaten), ADULT_KCAL);
+  // The page shows whole grams.
+  assert.ok(Math.abs(eaten - ADULT_KCAL) < 10, `${eaten} kcal`);
 });
 
 test('a family needs the food of 3 adults for a month, and that is 45% of all', () => {
@@ -35,7 +36,7 @@ test('a place without a normal price gets the middle price of its province', () 
     place('11.02', 12_000),
     place('11.03', 11_000),
     place('11.04', null),
-    place('11.05', 40_000),
+    place('11.05', 110_000),
     place('11.06', 1_100),
   ]);
 
@@ -57,6 +58,14 @@ test('a mistake does not decide what is normal in a province with few prices', (
   assert.deepEqual(filled.get('21.03'), { price: 13_400, isOwn: false });
   assert.throws(() => fillPrices([...others, place('21.02', 134_000)]), /Province 21 has no normal price/);
   assert.throws(() => fillPrices([...others, place('21.02', null)]), /Province 21 has no normal price/);
+});
+
+test('real high prices in a province with few prices are normal', () => {
+  const others = [place('11.01', 11_000), place('11.02', 10_000), place('11.03', 10_000)];
+  const filled = fillPrices([...others, place('95.01', 50_000), place('95.02', 45_000), place('95.03', null)]);
+
+  assert.deepEqual(filled.get('95.01'), { price: 50_000, isOwn: true });
+  assert.deepEqual(filled.get('95.03'), { price: 47_500, isOwn: false });
 });
 
 test('each place has a number that can be true', () => {

@@ -177,3 +177,19 @@ test('our living wage has each step of a city, and its own number on the page of
   await page.getByRole('link', { name: 'Lihat cara menghitungnya' }).click();
   await expect(page).toHaveURL('/upah/layak/?kota=32.73');
 });
+
+test('our living wage says what we do not know about a place', async ({ page, request }) => {
+  const rows = parseCsv(await (await request.get('/csv/upah/layak.csv')).text());
+  const known = new Set(parseCsv(await (await request.get('/csv/upah/kota.csv')).text()).map(({ code }) => code));
+  const incomplete = rows.find(({ own_prices: own }) => own !== '11');
+  const unknown = rows.find(({ code }) => !known.has(code) && !code.startsWith('31.'));
+
+  await page.goto(`/upah/layak/?kota=${incomplete.code}`);
+  await expect(page.locator('.steps td').filter({ hasText: '*' })).toHaveCount(11 - Number(incomplete.own_prices));
+  await expect(page.locator('.steps')).toContainText('* Kota ini tidak punya harga yang wajar');
+  await page.goto(`/upah/layak/?kota=${unknown.code}`);
+  await expect(page.locator('.compared')).toContainText('Kami belum tahu apakah tempat ini punya upah minimum sendiri');
+  await page.goto('/upah/layak/?kota=31.71');
+  await expect(page.locator('.answer')).toContainText('Jakarta Pusat');
+  await expect(page.locator('.compared')).not.toContainText('Kami belum tahu');
+});

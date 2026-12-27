@@ -23,6 +23,36 @@ export function rowOf(days, codes) {
   );
 }
 
+// The month before the one of `day`.
+export const monthBefore = (day) => isoDay(Date.parse(`${day.slice(0, 7)}-01`) - 1).slice(0, 7);
+
+// The foods of `--accept tempe,kangkung`. A typing error must not look like a change that nobody accepted.
+export function readAccepted(text, ids) {
+  const accepted = text
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean);
+  const unknown = accepted.filter((id) => !ids.includes(id));
+
+  if (unknown.length) {
+    throw new Error(`There is no food ${unknown.join(', ')}. The foods are ${ids.join(', ')}`);
+  }
+
+  return accepted;
+}
+
+// The saved rows without those of `month`, which a second run replaces.
+export function rowsBefore(saved, month) {
+  const others = saved.filter((row) => row.month !== month);
+  const last = others.at(-1)?.month;
+
+  if (last && month < last) {
+    throw new Error(`We already have ${last}, which is after ${month}`);
+  }
+
+  return others;
+}
+
 // `before` is the row of the same food in the last saved month. Somebody can accept a large change after a look at it.
 export function checkRow(food, row, before, isAccepted = false) {
   const prices = Object.values(row).filter(Boolean);
@@ -49,11 +79,11 @@ export function checkRow(food, row, before, isAccepted = false) {
 
 async function main() {
   const { values } = parseArgs({
-    options: { month: { type: 'string' }, accept: { type: 'string', multiple: true, default: [] } },
+    options: { month: { type: 'string' }, accept: { type: 'string', default: '' } },
   });
-  // The first day of this month in Jakarta, and then the last day before it.
-  const thisMonth = isoDay(Date.now() + 7 * 3_600_000).slice(0, 7);
-  const month = values.month ?? isoDay(Date.parse(`${thisMonth}-01`) - 1).slice(0, 7);
+  // Jakarta is 7 hours ahead, and the runner has UTC.
+  const today = isoDay(Date.now() + 7 * 3_600_000);
+  const month = values.month ?? monthBefore(today);
   const [year, number] = month.split('-').map(Number);
   const range = { from: `${month}-01`, to: isoDay(Date.UTC(year, number, 0)) };
   const dates = { start_date: range.from, end_date: range.to };
@@ -65,12 +95,17 @@ async function main() {
   const codes = regencies.map(({ code }) => code);
   const names = new Map(regencies.map((row) => [row.code, row.source_name]));
   const provinces = [...new Set(codes.map((code) => code.slice(0, 2)))];
-  const others = saved.filter((row) => row.month !== month);
+  const accepted = readAccepted(
+    values.accept,
+    allFoods.map(({ id }) => id),
+  );
+  const others = rowsBefore(saved, month);
   const lastMonth = others.at(-1)?.month;
   const rows = [];
+  const problems = [];
 
-  if (month >= thisMonth || (lastMonth && month < lastMonth)) {
-    throw new Error(`Ask for a month that is over, and not before ${lastMonth}`);
+  if (month > monthBefore(today)) {
+    throw new Error(`${month} is not over yet`);
   }
 
   checkFoods(
@@ -110,14 +145,24 @@ async function main() {
     const days = isDaily(food) ? await readDays(`${DATA}sp2kp/${id}/${month}.csv`) : await collect(food.source_id);
     const row = rowOf(days, codes);
 
-    checkRow(
-      id,
-      row,
-      others.find((item) => item.month === lastMonth && item.food === id),
-      values.accept.includes(id),
-    );
+    // One run shows the problems of all foods.
+    try {
+      checkRow(
+        id,
+        row,
+        others.find((item) => item.month === lastMonth && item.food === id),
+        accepted.includes(id),
+      );
+    } catch (error) {
+      problems.push(`${id}: ${error.message}`);
+    }
+
     rows.push({ month, food: id, ...row });
     console.log(`${id}: ${Object.values(row).filter(Boolean).length} cities`);
+  }
+
+  if (problems.length) {
+    throw new Error(problems.join('\n'));
   }
 
   const header = ['month', 'food', ...codes];

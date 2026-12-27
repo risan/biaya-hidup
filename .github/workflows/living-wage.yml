@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       accept:
-        description: A food whose large price change is right, such as tempe
+        description: Foods whose large price change is right, such as tempe,kangkung
 
 permissions:
   contents: write
