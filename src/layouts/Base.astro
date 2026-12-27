@@ -144,7 +144,11 @@ const themeLabel = (mode) => m.theme_label({ mode });
           <p>{m.footer_disclaimer()}</p>
           <nav class="footer-links" aria-label={m.nav_footer()}>
             <a href={localizeHref('/perbandingan/', locale)}>{m.compare_title()}</a>
+            <a href={localizeHref('/gaji/', locale)}>{m.salary_title()}</a>
             <a href={localizeHref('/sewa/', locale)}>{m.rent_see()}</a>
+            <a href={localizeHref('/sekolah/', locale)}>{m.school_title()}</a>
+            <a href={localizeHref('/angkutan/', locale)}>{m.fare_title()}</a>
+            <a href={localizeHref('/air/', locale)}>{m.water_title()}</a>
             <a href={localizeHref('/bbm/spbu/', locale)}>{m.stations_short()}</a>
             <a href={localizeHref('/bbm/lpg/', locale)}>{m.lpg_short()}</a>
             <a href={localizeHref('/download/', locale)}>{m.nav_download()}</a>

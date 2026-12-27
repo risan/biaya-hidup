@@ -10,10 +10,10 @@ import { useUrlState } from '../lib/use-url-state.js';
 import '../styles/explorer.css';
 
 const { places, middle, labels } = defineProps({
-  // Each place: { code, name, province, point, page, rent, minimum }. `rent` has the rupiah per month of each kind, and
-  // `minimum` is the row of its minimum wage: { name, wage, note }.
+  // Each place: { code, name, province, point, page, values, minimum, note }. `values` has the rupiah of each kind, or null.
+  // `minimum` is the row of its minimum wage, { name, wage, note }, and `note` a text about its prices.
   places: { type: Array, required: true },
-  // The middle rent of each kind.
+  // The middle price of each kind.
   middle: { type: Object, required: true },
   labels: { type: Object, required: true },
 });
@@ -36,20 +36,22 @@ const { theme, noMap, flyTo } = useMap({
   onPick: pick,
 });
 const rupiah = (value) => formatRupiah(value, locale);
-const sorted = computed(() => places.toSorted((a, b) => b.rent[kind.value] - a.rent[kind.value]));
-const limits = computed(() => priceSteps(places.map(({ rent }) => rent[kind.value])));
-const colorOf = ({ rent }) => priceColor(rent[kind.value], limits.value, theme.value);
+const valueOf = ({ values }) => values[kind.value];
+const known = computed(() => places.filter((item) => valueOf(item) !== null));
+const sorted = computed(() => known.value.toSorted((a, b) => valueOf(b) - valueOf(a)));
+const limits = computed(() => priceSteps(known.value.map(valueOf)));
+const colorOf = (item) => priceColor(valueOf(item), limits.value, theme.value);
 const place = computed(() => places.find(({ code }) => code === city.value));
 const scene = computed(() => ({
   hasDots: true,
   shapes: borders.value,
-  // BPS has no rent of a province. Grey would mean that it is not known.
+  // A province has no price here. Grey would mean that it is not known.
   colors: Object.fromEntries(borders.value.map(({ properties }) => [properties.code, 'transparent'])),
-  cities: places.map((item) => ({
+  cities: known.value.map((item) => ({
     code: item.code,
     point: item.point,
     color: colorOf(item),
-    text: `${item.name}\n${rupiah(item.rent[kind.value])}`,
+    text: `${item.name}\n${rupiah(valueOf(item))}`,
   })),
   selected: city.value,
 }));
@@ -60,19 +62,26 @@ const legend = computed(() =>
   })),
 );
 const compared = computed(() => {
-  const rent = place.value?.rent ?? middle;
+  const values = place.value?.values ?? middle;
   const rows = [
-    ...KINDS.map((id) => ({ name: labels.names[id], wage: rent[id], isOurs: id === kind.value })),
-    ...(place.value ? [place.value.minimum] : []),
+    ...KINDS.map((id) => ({ name: labels.names[id], wage: values[id], isOurs: id === kind.value })),
+    // One price alone says little.
+    ...(place.value && KINDS.length === 1 ? [{ name: labels.middle, wage: middle[kind.value] }] : []),
+    ...(place.value?.minimum ? [place.value.minimum] : []),
   ];
   const highest = Math.max(...rows.map(({ wage }) => wage));
 
   return rows.map((row) => ({ ...row, width: `${(row.wage / highest) * 100}%` }));
 });
-const lists = computed(() => [
-  { title: labels.highest, items: sorted.value.slice(0, LISTED) },
-  { title: labels.lowest, items: sorted.value.slice(-LISTED).toReversed() },
-]);
+const lists = computed(() =>
+  // Where the quality is too different, the page has no title for the lists.
+  labels.highest
+    ? [
+        { title: labels.highest, items: sorted.value.slice(0, LISTED) },
+        { title: labels.lowest, items: sorted.value.slice(-LISTED).toReversed() },
+      ]
+    : [],
+);
 
 async function load() {
   hasFailed.value = false;
@@ -88,7 +97,7 @@ async function load() {
 }
 
 function hoverMap(code, point) {
-  const target = places.find((item) => item.code === code);
+  const target = known.value.find((item) => item.code === code);
 
   hovered.value = target ? { target, sides: tipSides(point, canvas.value), x: point.x, y: point.y } : null;
 }
@@ -99,7 +108,7 @@ function pick(code) {
 }
 
 useUrlState({
-  jenis: { state: kind, allowed: () => KINDS, initial: () => KINDS[0] },
+  ...(KINDS.length > 1 && { jenis: { state: kind, allowed: () => KINDS, initial: () => KINDS[0] } }),
   kota: { state: city, allowed: () => places.map(({ code }) => code), initial: () => '' },
 });
 watch(city, () => {
@@ -121,8 +130,8 @@ onMounted(load);
         :style="{ left: `${hovered.x}px`, top: `${hovered.y}px` }"
       >
         <span>{{ hovered.target.name }}, {{ hovered.target.province }}</span>
-        <strong>{{ rupiah(hovered.target.rent[kind]) }}</strong>
-        <span class="muted">{{ labels.perMonth }}</span>
+        <strong>{{ rupiah(valueOf(hovered.target)) }}</strong>
+        <span class="muted">{{ labels.unit }}</span>
       </div>
       <div class="map-legend">
         <p>{{ labels.legends[kind] }}</p>
@@ -137,30 +146,31 @@ onMounted(load);
       <div>
         <h1 class="page-title">{{ labels.title }}</h1>
         <p class="lede">{{ labels.lede }}</p>
-        <p>{{ labels.size }}</p>
+        <p>{{ labels.warning }}</p>
       </div>
-      <div>
+      <div v-if="KINDS.length > 1">
         <SegFilter
           v-model="kind"
           :options="KINDS.map((id) => ({ value: id, label: labels.kinds[id] }))"
           :label="labels.kindLabel"
         />
-        <p class="kind-note muted small">{{ labels.kindNotes[kind] }}</p>
+        <p v-if="labels.kindNotes" class="kind-note muted small">{{ labels.kindNotes[kind] }}</p>
       </div>
       <PlaceCombo v-model="city" :cities="places" :labels="labels" />
       <p v-if="hasFailed" role="alert">
         {{ labels.failed }} <button class="btn" type="button" @click="load">{{ labels.retry }}</button>
       </p>
       <div role="status">
-        <h2 class="group-title">{{ place ? place.name : labels.middle }}, {{ labels.perMonth }}</h2>
+        <h2 class="group-title">{{ place ? place.name : labels.middle }}, {{ labels.unit }}</h2>
         <ul class="compared">
           <li v-for="row in compared" :key="row.name" :class="{ 'is-ours': row.isOurs }">
             <span>{{ row.name }}</span>
-            <b>{{ rupiah(row.wage) }}</b>
+            <b>{{ row.wage === null ? labels.unknown : rupiah(row.wage) }}</b>
             <span class="bar" aria-hidden="true"><span :style="{ width: row.width }"></span></span>
             <small v-if="row.note" class="muted">{{ row.note }}</small>
           </li>
         </ul>
+        <p v-if="place?.note" class="muted small">{{ place.note }}</p>
       </div>
       <p v-if="place">
         <a class="btn" :href="`${labels.cityHref}${place.page}/`">{{
@@ -169,11 +179,11 @@ onMounted(load);
       </p>
       <div v-for="list in lists" :key="list.title">
         <h2 class="group-title">{{ list.title }}</h2>
-        <ul class="food-list rent-list">
+        <ul class="food-list price-list">
           <li v-for="item in list.items" :key="item.code" :class="{ 'is-selected': item.code === city }">
             <button type="button" :aria-pressed="item.code === city" @click="city = item.code">
               <span>{{ item.name }}</span>
-              <span class="food-price">{{ rupiah(item.rent[kind]) }}</span>
+              <span class="food-price">{{ rupiah(valueOf(item)) }}</span>
             </button>
           </li>
         </ul>
@@ -187,7 +197,7 @@ onMounted(load);
 .kind-note {
   margin: var(--s-2) 0 0;
 }
-.rent-list button {
+.price-list button {
   grid-template-columns: minmax(0, 1fr) auto;
 }
 </style>

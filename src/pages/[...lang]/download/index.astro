@@ -1,7 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import { bank } from '../../../lib/data.js';
-import { bankZip, cityWageCsv, foodCsv, fuelCsv, incomeCsv, inflationCsv, INFLATION_FILES, inflationZip, ministryZip, costCsv, electricityCsv, livingWageCsv, lpgCsv, rentCsv, stationsCsv, wageCsv } from '../../../lib/downloads.js';
+import { bankZip, cityWageCsv, foodCsv, fuelCsv, incomeCsv, inflationCsv, INFLATION_FILES, inflationZip, ministryZip, costCsv, electricityCsv, livingWageCsv, lpgCsv, rentCsv, schoolCsv, stationsCsv, transportCsv, waterCsv, wageCsv } from '../../../lib/downloads.js';
 import { formatBytes, formatNumber } from '../../../lib/format.js';
 import { localePaths } from '../../../lib/i18n.js';
 import { months } from '../../../lib/inflation.js';
@@ -66,6 +66,14 @@ const groups = [
   { title: m.wage_title(), files: wageFiles },
   { title: m.income_title(), files: incomeFiles },
   { title: m.rent_title(), files: [fileOf('', 'sewa', rentCsv(), m.csv_rent())] },
+  {
+    title: m.others_title(),
+    files: [
+      fileOf('', 'sekolah', schoolCsv(), m.csv_school()),
+      fileOf('', 'angkutan', transportCsv(), m.csv_fare()),
+      fileOf('', 'air', waterCsv(), m.csv_water()),
+    ],
+  },
   { title: m.fuel_title(), files: fuelFiles },
   { title: m.electricity_title(), files: [fileOf('listrik', 'rumah', electricityCsv(), m.csv_electricity())] },
   { title: `${m.food_prices_title()}: ${m.survey_title_bank()}`, files: filesOf(bank, 'pangan.zip', bankZip().length, '/csv/') },

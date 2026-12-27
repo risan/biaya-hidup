@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { parseCsv } from '../src/lib/csv.js';
-import { findBook, namesOf, pageOf, readTable, TABLES, titleOf } from './rent.js';
+import { BOOKS, findBook, namesOf, pageOf, readTable, titleOf } from './books.js';
 
 const places = parseCsv(await readFile(new URL('../data/inflation/places.csv', import.meta.url), 'utf8'));
 const names = namesOf(places);
-const [contract, monthly] = TABLES.map(({ title }) => ({ title, year: 2025 }));
+const [homes, services] = BOOKS;
+const [contract, monthly] = homes.files[0].tables.map(({ title }) => ({ ...homes.files[0], title, year: 2025 }));
 const known = places.filter(({ code, yearly_id: id }) => id && code !== '00');
 const rupiah = (value) => value.toLocaleString('id-ID');
 
@@ -43,6 +44,25 @@ test('each table has the average of the year in 150 places', () => {
   assert.deepEqual(readTable(pages, names, monthly), prices);
 });
 
+test('a place without a price, and one with a note of BPS after its name, are read too', () => {
+  const pages = pagesOf(contract, (row, index) => {
+    if (index === 4) {
+      return row.replaceAll(/ \d+\.\d{3}/g, ' ...');
+    }
+
+    return index === 5 ? row.replace(/(?= 505\.000)/, ' 1') : row.replace(/^(24 \D+)/, (name) => `${name.trim()}1 `);
+  });
+  const prices = readTable(pages, names, { ...contract, hasGaps: true });
+
+  assert.equal(Object.keys(prices).length, 150);
+  // Each place has a rent, so an empty row there is a mistake.
+  assert.throws(() => readTable(pages, names, contract), /Unexpected prices/);
+  assert.deepEqual(
+    known.slice(4, 6).map(({ code }) => prices[code]),
+    [null, 505_000],
+  );
+});
+
 test('a table with a wrong year, place or price is not saved', () => {
   const read = (change) => () => readTable(pagesOf(contract, change), names, contract);
   const only = (wanted, replace) => (row, index) => (index === wanted ? replace(row) : row);
@@ -54,16 +74,18 @@ test('a table with a wrong year, place or price is not saved', () => {
   // A number of another column would change the average.
   assert.throws(read(only(4, (row) => row.replace(/[\d.]+$/, '600.000'))), /Unexpected prices/);
   assert.throws(read(only(4, (row) => row.replaceAll('504.000', '5.000'))), /Unexpected prices/);
+  // Without the price of a month, the average can be about the other months, or a mistake.
+  assert.throws(read(only(4, (row) => row.replace('504.000', '...'))), /Unexpected prices/);
 });
 
 test('a book that is not there yet can wait until September, but one with another title cannot', () => {
-  const book = { title: ` ${titleOf(2026)}`, pub_id: '1fc526b3d52e2be1deefb840', rl_date: '2027-06-08' };
-  const renamed = { ...book, title: titleOf(2026).replace('150', '160') };
+  const book = { title: ` ${titleOf(services, 2026)}`, pub_id: '1fc526b3d52e2be1deefb840', rl_date: '2027-06-08' };
+  const renamed = { ...book, title: titleOf(services, 2026).replace('150', '160') };
 
-  assert.equal(findBook([renamed, book], { year: 2026, month: 9 }), book);
-  assert.equal(findBook([], { year: 2026, month: 8 }), null);
-  assert.throws(() => findBook([], { year: 2026, month: 9 }), /no book of 2026, but: nothing/);
-  assert.throws(() => findBook([renamed], { year: 2026, month: 6 }), /but: Harga Konsumen .* 160 Kab/);
+  assert.equal(findBook([renamed, book], services, { year: 2026, month: 9 }), book);
+  assert.equal(findBook([], services, { year: 2026, month: 8 }), null);
+  assert.throws(() => findBook([], services, { year: 2026, month: 9 }), /Pendidikan of 2026, but: nothing/);
+  assert.throws(() => findBook([renamed], services, { year: 2026, month: 6 }), /but: Harga Konsumen .* 160 Kab/);
   assert.equal(pageOf(book), 'https://www.bps.go.id/id/publication/2027/06/08/1fc526b3d52e2be1deefb840');
   assert.throws(() => pageOf({ ...book, rl_date: '' }), /Unexpected book/);
 });

@@ -1,0 +1,17 @@
+---
+import CityPricePage from '../../../components/CityPricePage.astro';
+import { transport } from '../../../lib/city-prices.js';
+import { formatRupiah } from '../../../lib/format.js';
+import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
+import { transportLabels } from '../../../lib/labels.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'id';
+const { middle, places, year } = transport;
+const lede = m.fare_lede({ fare: formatRupiah(middle.angkutan, locale), count: places.length, year });
+const note = m.fare_note({ link: anchor(localizeHref('/sources/#angkutan', locale), m.home_note_link()) });
+---
+
+<CityPricePage places={places} middle={middle} lede={lede} labels={{ ...transportLabels(), note }} />

@@ -4,7 +4,7 @@ import { cities, provinces } from '../../../lib/data.js';
 import { decisionName } from '../../../lib/labels.js';
 import { costYear, decisions } from '../../../lib/wages.js';
 import { UNION_WAGE } from '../../../lib/living-wage.js';
-import { rentBook } from '../../../lib/rent.js';
+import { rent, school, waterPlaces, waterYear } from '../../../lib/city-prices.js';
 import { WORLD_BANK_LINE } from '../../../lib/income.js';
 import { inMinistry, ministry } from '../../../lib/ministry.js';
 import { formatList } from '../../../lib/format.js';
@@ -25,6 +25,8 @@ const khlLinks = [
 const SHELL_PAGE = 'https://www.shell.co.id/in_id/pengendara-bermotor/bahan-bakar-shell/harga-bahan-bakar-shell.html';
 const PLN_PAGE = 'https://www.pln.co.id/pelanggan-id/tarif-tenaga-listrik-id/penyesuaian-tarif-id';
 const SUBSIDY_RULE = 'https://jdih.esdm.go.id/common/dokumen-external/Permen%20ESDM%20No%207%20Tahun%202024.pdf';
+const SERVICES_BOOK = '<cite>Harga Konsumen Beberapa Barang dan Jasa Kelompok Kesehatan, Transportasi, dan Pendidikan</cite>';
+const WATER_BOOKS = 'https://linktr.ee/bukukinerja';
 const wageLink = anchor('https://satudata.kemnaker.go.id/data', 'Satudata Kemnaker, Kementerian Ketenagakerjaan');
 const fuelLink = anchor('https://mypertamina.id/about/product-price', 'MyPertamina');
 const targetLink = anchor('https://www.bi.go.id/id/publikasi/ruang-media/news-release/Pages/sp_285326.aspx', m.see_target_link());
@@ -94,8 +96,19 @@ const ministryPlaces = ministry.regions.filter(inMinistry).length;
     <p set:html={m.income_correction({ link: bpsTable('2/MjQ3NSMy', m.income_other_table()) })} />
 
     <h2 id="sewa">{m.rent_title()}</h2>
-    <p set:html={m.rent_source({ link: anchor(rentBook, '<cite>Harga Konsumen Beberapa Barang dan Jasa Kelompok Perumahan, Air, Listrik, dan Bahan Bakar Rumah Tangga</cite>') })} />
+    <p set:html={m.rent_source({ link: anchor(rent.url, '<cite>Harga Konsumen Beberapa Barang dan Jasa Kelompok Perumahan, Air, Listrik, dan Bahan Bakar Rumah Tangga</cite>') })} />
     <p>{m.rent_method()}</p>
+
+    <h2 id="sekolah">{m.school_title()}</h2>
+    <p set:html={m.school_source({ link: anchor(school.url, SERVICES_BOOK) })} />
+    <p>{m.school_method()}</p>
+
+    <h2 id="angkutan">{m.fare_title()}</h2>
+    <p set:html={m.fare_source({ link: anchor(school.url, SERVICES_BOOK) })} />
+
+    <h2 id="air">{m.water_title()}</h2>
+    <p set:html={m.water_source({ link: anchor(WATER_BOOKS, '<cite>Buku Kinerja BUMD Air Minum 2024</cite>'), count: waterPlaces.length, year: waterYear })} />
+    <p>{m.water_method()}</p>
 
     <h2 id="bbm">{m.fuel_title()}</h2>
     <p set:html={m.fuel_source({ link: fuelLink })} />

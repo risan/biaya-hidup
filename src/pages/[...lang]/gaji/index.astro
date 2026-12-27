@@ -1,0 +1,74 @@
+---
+import Base from '../../../layouts/Base.astro';
+import SalaryCalculator from '../../../components/SalaryCalculator.vue';
+import '../../../styles/grid.css';
+import { rent, school, transport, waterOf, waterYear } from '../../../lib/city-prices.js';
+import { formatMonth, formatShare } from '../../../lib/format.js';
+import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
+import { minimumWageRow, salaryLabels, schoolNames, unusualFeesText } from '../../../lib/labels.js';
+import { FOOD_SHARE, livingWage } from '../../../lib/living-wage-steps.js';
+import { dietFoods, livingMonth, livingWageOf } from '../../../lib/living-wage.js';
+import { places } from '../../../lib/ministry.js';
+import { filledShare } from '../../../lib/versus.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'id';
+// The prices that only some families pay, in the order of `others` of each city.
+const otherNames = [
+  ...Object.values(schoolNames()).map((name) => `${name} ${school.year}, ${m.wage_month()}`),
+  `${m.fare_name({ year: transport.year })}, ${m.fare_unit()}`,
+  `${m.water_name({ year: waterYear })}, ${m.water_unit()}`,
+];
+
+const cities = places.map((region) => {
+  const { prices, own } = livingWageOf(region.code);
+  const { costs, day } = livingWage(dietFoods, prices);
+  const share = filledShare(costs, own);
+  const fees = school.valuesOf(region);
+
+  return {
+    code: region.code,
+    slug: region.slug,
+    name: region.name,
+    province: region.province,
+    // The food of one adult for a day.
+    day,
+    foodNote: share ? m.versus_food_filled({ share: formatShare(share, locale) }) : null,
+    rent: rent.valuesOf(region)?.kontrak ?? null,
+    minimum: minimumWageRow(region),
+    others: [...Object.keys(schoolNames()).map((kind) => fees?.[kind] ?? null), transport.valuesOf(region)?.angkutan ?? null, waterOf(region)],
+    feesNote: fees ? unusualFeesText(fees, locale) : undefined,
+  };
+});
+const labels = {
+  ...salaryLabels(),
+  locale,
+  otherNames,
+  cityHref: localizeHref('/kota/x/', locale).replace('x/', ''),
+};
+const share = formatShare(FOOD_SHARE, locale);
+---
+
+<Base title={m.salary_title()} description={m.salary_lede()} section="wage">
+  <h1 class="page-title">{m.salary_title()}</h1>
+  <p class="lede">{m.salary_lede()}</p>
+  <SalaryCalculator client:load cities={cities} labels={labels} />
+  <div class="notes muted small">
+    <p set:html={m.salary_method({ month: formatMonth(livingMonth, locale), share, link: anchor(localizeHref('/upah/layak/', locale), m.living_see()) })} />
+    <p>{m.salary_limits()} {m.rent_size()}</p>
+    <p>{m.school_warning()} {m.fare_warning()} {m.water_name({ year: waterYear })}: {m.water_warning({ year: waterYear })}</p>
+  </div>
+</Base>
+
+<style>
+  .notes {
+    max-width: 860px;
+    margin-top: var(--s-5);
+  }
+
+  .notes p {
+    margin: 0 0 var(--s-3);
+  }
+</style>
