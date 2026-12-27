@@ -36,7 +36,7 @@ jobs:
         env:
           BPS_API_KEY: ${{ secrets.BPS_API_KEY }}
       # A push from here does not start the checks of the site.
-      - run: node --test src/lib/books.test.js
+      - run: node --test src/lib/city-prices.test.js
 
       - name: Commit data
         run: |
