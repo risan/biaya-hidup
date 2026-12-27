@@ -15,7 +15,7 @@ const lede = m.lpg_lede({ date: lpgDateText(locale) });
 <Base title={m.lpg_title()} description={lede} section="fuel">
   <h1 class="page-title">{m.lpg_title()}</h1>
   <p class="lede">{lede}</p>
-  <div class="table-scroll">
+  <div class="table-scroll prices">
     <table class="tbl lpg">
       <thead>
         <tr>
@@ -44,7 +44,7 @@ const lede = m.lpg_lede({ date: lpgDateText(locale) });
 </Base>
 
 <style>
-  .lpg,
+  .prices,
   .notes {
     max-width: 68ch;
     margin-top: var(--s-4);
