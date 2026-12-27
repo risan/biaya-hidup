@@ -1,6 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import RegionFuel from '../../../components/RegionFuel.astro';
+import RegionIncome from '../../../components/RegionIncome.astro';
 import RegionInflation from '../../../components/RegionInflation.astro';
 import RegionPrices from '../../../components/RegionPrices.astro';
 import RegionWage from '../../../components/RegionWage.astro';
@@ -30,6 +31,7 @@ const files = [hasBank && [`/api/cities/${slug}.json`, m.survey_bank()], hasMini
   <h1 class="page-title">{m.city_title({ name })}</h1>
   <p class="lede" set:html={m.city_lede({ region: anchor(`https://wilayah.risanb.com/kode/${code}/`, region.region), province })} />
   <RegionWage region={region} />
+  <RegionIncome region={region} />
   <RegionInflation region={region} />
   <RegionFuel region={region} />
   <h2>{m.food_prices_title()}</h2>

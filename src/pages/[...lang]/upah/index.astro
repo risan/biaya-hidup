@@ -4,6 +4,7 @@ import WageExplorer from '../../../components/WageExplorer.vue';
 import '../../../styles/grid.css';
 import { formatList, formatRupiah } from '../../../lib/format.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
+import { incomeOf, wageShareOf } from '../../../lib/income.js';
 import { foodOptions, wageLabels } from '../../../lib/labels.js';
 import { ministry, places } from '../../../lib/ministry.js';
 import { cityRows, cityWage, costYear, decisionsOf, isUnknown, provinceWages, wageYear } from '../../../lib/wages.js';
@@ -66,7 +67,7 @@ function citiesOf(code) {
 }
 
 const labels = {
-  ...wageLabels(wageYear, costYear),
+  ...wageLabels(wageYear, costYear, locale),
   locale,
   title: m.wage_page_title({ year: wageYear }),
   lede,
@@ -86,6 +87,8 @@ const labels = {
     client:load
     provinces={provinceWages.map((province) => ({
       ...province,
+      average: incomeOf('wage', province.code),
+      averageShare: wageShareOf(province.code),
       cities: citiesOf(province.code),
       buys: province.buys.map(({ id, amount }) => ({ id, amount, name: foods.get(id).name, unit: foods.get(id).unit === 'lt' ? m.liter() : 'kg' })),
     }))}

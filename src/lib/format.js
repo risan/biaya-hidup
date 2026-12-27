@@ -55,7 +55,7 @@ export const formatPercent = (value, locale) =>
       }).format(value / 100);
 
 // 2026-11 is "November 2026".
-export const formatMonth = (month, locale) =>
-  new Intl.DateTimeFormat(intlLocale(locale), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+export const formatMonth = (month, locale, style = 'long') =>
+  new Intl.DateTimeFormat(intlLocale(locale), { month: style, year: 'numeric', timeZone: 'UTC' }).format(
     new Date(`${month}-01T00:00:00Z`),
   );

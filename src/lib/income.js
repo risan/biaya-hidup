@@ -32,7 +32,8 @@ function measureOf(measure, code) {
   return { value, change: changeOf(value, numberOf(before, code)), history: incomeHistory(measure, code) };
 }
 
-const measuresOf = (code) => Object.fromEntries(Object.keys(FILES).map((measure) => [measure, measureOf(measure, code)]));
+const measuresOf = (code) =>
+  Object.fromEntries(Object.keys(FILES).map((measure) => [measure, measureOf(measure, code)]));
 
 export const foodShareOf = (code) => numberOf(food, code) / incomeOf('spending', code);
 

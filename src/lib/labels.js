@@ -1,6 +1,7 @@
 import { foodName, foods, GROUPS } from './data.js';
-import { formatDate, formatNumber } from './format.js';
+import { formatDate, formatMonth, formatNumber, formatShare } from './format.js';
 import { fuelDate, fuelSeen, isFuelOld } from './fuel.js';
+import { incomeCountry, incomePeriod, incomePeriods, incomeProvinces, minimumYear } from './income.js';
 import * as m from '../paraglide/messages.js';
 
 export function decisionName({ number, isMinistry, isNews }, province) {
@@ -61,7 +62,7 @@ export const inflationLabels = () => ({
   noteGroup: m.inflation_note_group(),
 });
 
-export const wageLabels = (year, costYear) => ({
+export const wageLabels = (year, costYear, locale) => ({
   ...loadLabels(),
   ...mapLabels(),
   mapLabel: m.wage_map_label(),
@@ -74,8 +75,61 @@ export const wageLabels = (year, costYear) => ({
   colors: { ump: m.wage_colors_ump(), khl: m.wage_colors_khl() },
   legendCost: m.khl_legend({ year: costYear + 1, costYear }),
   ofCost: m.khl_of({ year: costYear }),
+  average: m.income_wage_average({
+    month: formatMonth(incomePeriod('wage'), locale),
+    wage: '{wage}',
+    share: '{share}',
+    year: minimumYear,
+  }),
   cost: m.khl_province({ costYear, cost: '{cost}', year: costYear + 1, share: '{share}' }),
 });
+
+// The name of each measure with its period, such as "Poverty line per person, 2026".
+export const incomeFacts = (locale) => ({
+  wage: m.income_wage_fact({ period: formatMonth(incomePeriod('wage'), locale) }),
+  spending: m.income_spending_fact({ period: incomePeriod('spending') }),
+  line: m.income_line_fact({ period: incomePeriod('line') }),
+  poor: m.income_poor_fact({ period: incomePeriod('poor') }),
+});
+
+export function incomeLabels(locale) {
+  const facts = incomeFacts(locale);
+
+  return {
+    ...loadLabels(),
+    ...mapLabels(),
+    mapLabel: m.income_map_label(),
+    colorsLabel: m.colors_label(),
+    names: { wage: m.income_wage(), spending: m.income_spending(), line: m.income_line(), poor: m.income_poor() },
+    facts,
+    legends: {
+      wage: m.income_legend({ name: facts.wage }),
+      spending: m.income_legend({ name: facts.spending }),
+      line: m.income_legend({ name: facts.line }),
+      poor: facts.poor,
+    },
+    notes: {
+      wage: m.income_wage_note({
+        count: incomeProvinces.filter(({ wageShare }) => wageShare < 1).length,
+        total: incomeProvinces.length,
+        year: minimumYear,
+      }),
+      spending: m.income_spending_note({ share: formatShare(incomeCountry.foodShare, locale) }),
+      line: m.income_line_note(),
+      poor: m.income_poor_note(),
+    },
+    periods: {
+      wage: incomePeriods('wage').map((period) => formatMonth(period, locale, 'short')),
+      spending: incomePeriods('spending'),
+      line: incomePeriods('line'),
+      poor: incomePeriods('poor'),
+    },
+    wageShare: m.income_wage_share({ share: '{share}', year: minimumYear }),
+    foodShare: m.income_food_share({ share: '{share}' }),
+    cities: m.income_cities(),
+    history: m.wage_history(),
+  };
+}
 
 export const fuelLabels = () => ({
   ...loadLabels(),

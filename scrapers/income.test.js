@@ -32,10 +32,10 @@ const answer = (changes = {}) => ({
   ],
   // Yogyakarta in February, its production workers, the country in both months, and the whole year.
   datacontent: {
-    '3400583752125189': 2914645,
-    '3400583744125189': 1,
+    3400583752125189: 2914645,
+    3400583744125189: 1,
     '9999583752125189': 3094818,
-    '9999583752125190': 3331012,
+    9999583752125190: 3331012,
     '9999583752125191': 1,
   },
   ...changes,

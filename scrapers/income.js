@@ -86,7 +86,7 @@ export function readTable(answer, names, { id, title, column, periods, range, ye
       const date = `${year}${periods[name.trim()]}`;
 
       if (!(value >= range.min && value <= range.max)) {
-        console.log(`Error: ODD ${id} ${value} ${label} ${date}`);
+        throw new Error(`Unexpected number ${value} for ${label} in ${date}`);
       }
 
       found.set(date, { ...found.get(date), [place.code]: value });
@@ -118,7 +118,6 @@ export function readSpending({ title, table }, codes) {
     !Number.isInteger(count) ||
     years.some((year, index) => Number(year) !== Number(years[0]) + (index % count))
   ) {
-    console.log(rows.slice(0, 6).map((r) => r.filter(Boolean).join('|')).join('\nError: '));
     throw new Error(`Table ${SPENDING_TABLE} has other columns: ${parts}, ${years}`);
   }
 

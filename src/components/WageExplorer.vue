@@ -9,7 +9,7 @@ import { useUrlState } from '../lib/use-url-state.js';
 import '../styles/explorer.css';
 
 const { provinces, labels } = defineProps({
-  // From the highest wage to the lowest: { code, name, wage, change, history, cost, costShare, buys: [{ name, amount }],
+  // From the highest wage to the lowest: { code, name, wage, change, history, cost, costShare, average, averageShare, buys: [{ name, amount }],
   // cities }, where cities is null, or { years, places: [{ name, href, wages }], notes }, with a text for each year.
   provinces: { type: Array, required: true },
   labels: { type: Object, required: true },
@@ -79,6 +79,9 @@ async function load() {
 
 const costText = ({ cost, costShare }) =>
   labels.cost.replace('{cost}', formatRupiah(cost, locale)).replace('{share}', formatShare(costShare, locale));
+
+const averageText = ({ average, averageShare }) =>
+  labels.average.replace('{wage}', formatRupiah(average, locale)).replace('{share}', formatShare(averageShare, locale));
 
 function hoverMap(code, point) {
   const target = provinces.find((item) => item.code === code);
@@ -163,6 +166,7 @@ onMounted(load);
           </button>
           <div v-if="item.code === province" class="wage-details">
             <p class="cost">{{ costText(item) }}</p>
+            <p class="cost">{{ averageText(item) }}</p>
             <h2 class="group-title">{{ labels.buys }}</h2>
             <dl class="buys">
               <div v-for="food in item.buys" :key="food.id">

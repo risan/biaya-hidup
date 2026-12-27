@@ -1,13 +1,27 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { regencies } from './data.js';
-import { foodShareOf, incomeCountry, incomeOf, incomePeriods, incomeProvinces, minimumYear, wageShareOf } from './income.js';
+import {
+  foodShareOf,
+  incomeCountry,
+  incomeOf,
+  incomePeriods,
+  incomeProvinces,
+  minimumYear,
+  wageShareOf,
+} from './income.js';
 
 test('every province has all numbers, and every city and regency its poverty line', () => {
   assert.equal(incomeProvinces.length, 38);
 
-  for (const { name, wage, spending, line, poor, wageShare, foodShare, cities } of [...incomeProvinces, incomeCountry]) {
-    assert.ok([wage, spending, line, poor].every(({ value }) => value > 0), name);
+  for (const { name, wage, spending, line, poor, wageShare, foodShare, cities } of [
+    ...incomeProvinces,
+    incomeCountry,
+  ]) {
+    assert.ok(
+      [wage, spending, line, poor].every(({ value }) => value > 0),
+      name,
+    );
     assert.ok(foodShare > 0.3 && foodShare < 0.8, name);
     assert.ok(name === undefined || (wageShare > 0.5 && cities.every((city) => city.line > 0 && city.poor > 0)), name);
   }

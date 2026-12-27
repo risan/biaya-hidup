@@ -1,7 +1,7 @@
 # Biaya Hidup
 
 The cost of living in Indonesia, by city: [biayahidup.risanb.com](https://biayahidup.risanb.com). It has inflation by
-month, minimum wages by year, fuel and electricity prices, and food prices by day.
+month, minimum wages by year, what people earn and spend, fuel and electricity prices, and food prices by day.
 
 Inflation comes from Statistics Indonesia (BPS), for 150 cities and regencies and all 38 provinces: by month since 1979,
 in a year for each December since 1979 and each month since 2024, and in a year for 11 groups of goods and services
@@ -13,6 +13,10 @@ ministry. We have 33 provinces so far, some of them only in part. In Jakarta and
 
 The cost of a decent life (KHL) of each province comes from the Ministry of Manpower. We have 2025, the basis of the
 minimum wages of 2026.
+
+The average wage and the spending per person come from BPS, for each province: wages for 2016 and since 2024, and spending
+since 2011. The poverty line and the share of poor people are there for all 514 cities and regencies, since 2004 with some
+gaps.
 
 The fuel prices are those of Pertamina, for seven fuels in each province and in the free trade zones of Batam and Sabang,
 since March 2022 with some gaps. Those of Shell, BP and Vivo in and around Jakarta start in September 2026 or later.
@@ -75,6 +79,14 @@ regencies have one row for each year and place, with the decision that they come
 own, and the wage of the province applies. A place that the source does not name has no row. The cost of a decent life is
 in [`/csv/upah/khl.csv`](https://biayahidup.risanb.com/csv/upah/khl.csv), with one column for each province.
 
+What people earn and spend, in rupiah per month, with one column for each region (`00` is Indonesia):
+
+| What | Where |
+|---|---|
+| The average net wage of employees, February and August | [`/csv/pendapatan/upah.csv`](https://biayahidup.risanb.com/csv/pendapatan/upah.csv) |
+| Spending per person, and its part for food | [`pengeluaran.csv`](https://biayahidup.risanb.com/csv/pendapatan/pengeluaran.csv) and [`makanan.csv`](https://biayahidup.risanb.com/csv/pendapatan/makanan.csv) |
+| The poverty line per person, and the percentage of poor people | [`garis-kemiskinan.csv`](https://biayahidup.risanb.com/csv/pendapatan/garis-kemiskinan.csv) and [`penduduk-miskin.csv`](https://biayahidup.risanb.com/csv/pendapatan/penduduk-miskin.csv) |
+
 The electricity prices are in rupiah per kWh:
 [`/csv/listrik/rumah.csv`](https://biayahidup.risanb.com/csv/listrik/rumah.csv). The fuel prices of Shell, BP and Vivo are in
 [`/csv/bbm/spbu.csv`](https://biayahidup.risanb.com/csv/bbm/spbu.csv).
@@ -89,7 +101,7 @@ them.
 
 ## Source
 
-- [BPS](https://www.bps.go.id), Statistics Indonesia, for inflation. Its [terms](https://www.bps.go.id/id/term-of-use)
+- [BPS](https://www.bps.go.id), Statistics Indonesia, for inflation, wages, spending and the poverty line. Its [terms](https://www.bps.go.id/id/term-of-use)
   allow reuse when you name BPS and link to the original table.
 
 - [Satudata Kemnaker](https://satudata.kemnaker.go.id), the data site of the Ministry of Manpower, for the minimum wages of
@@ -131,6 +143,22 @@ so it is not a separate check.
   can jump: Bandung goes from 0.63% in December 2023 to 1.90% in January 2024.
 - Some old numbers do not fit each other: the months of 2010 give 6.55% for Indonesia, and the official year is 6.96%.
   The files keep the numbers of BPS.
+
+## Income, Spending and Poverty
+
+- `scrapers/income.js` reads four tables of BPS once a month, with the same key: 583 (wages), 945 (spending), 624 (the
+  poverty line) and 621 (the share of poor people). `data/income/places.csv` has the number and the name that BPS uses for
+  each province, city and regency; `wage_name` is the other name of a province in the table of the wages.
+- Table 945 has no numbers for its cells, only HTML. The collector checks that food and other spending add up to the total.
+- It saves nothing when a table, place or column has another name, or when a new number is the same as the one before it, or
+  twice as high or low. A new year waits until BPS has it for every place that the year before has. The run fails when BPS
+  is months later than in 2026.
+- One number is not from table 583: it repeats the wage of February 2025 in Jakarta in August. Table 2475, by industry, has
+  Rp5,903,603 there. In December 2026, all other wages in both tables were the same, except that 2475 did not have West
+  Kalimantan in February 2025.
+- BPS counts employees with a regular employer, whatever their working hours, and not casual workers. So the average can be
+  lower than the minimum wage.
+- Some provincial offices of BPS publish spending or wages by city, each in its own form. The site does not have these.
 
 ## The Minimum Wages
 
@@ -285,11 +313,13 @@ node scrapers/sp2kp.js                                  # the Ministry of Trade,
 node scrapers/sayurbox.js                               # the online shop, today
 node scrapers/bps.js                                    # inflation, this year and the last one
 node scrapers/bps.js --from 1979                        # inflation, everything
+node scrapers/income.js                                 # income, spending and poverty, this year and the last one
+node scrapers/income.js --from 2004                     # income, spending and poverty, everything
 node scrapers/kemnaker.js                               # minimum wages, from the saved files
 node scrapers/decisions.js                              # minimum wages of cities, only new decisions
 ```
 
-GitHub Actions collects the survey of Bank Indonesia twice a day, the Ministry of Trade and the shop once a day, inflation on the first ten days of each month, and reads the minimum wages when a new file arrives. It commits the changes. Cloudflare then builds the site.
+GitHub Actions collects the survey of Bank Indonesia twice a day, the Ministry of Trade and the shop once a day, inflation on the first ten days of each month, income and spending once a month, and reads the minimum wages when a new file arrives. It commits the changes. Cloudflare then builds the site.
 
 The collector of Bank Indonesia stops at an unknown city, a price it cannot read, or when there is no price for 14 days. For a new city, add a
 line to `data/cities.csv`.
