@@ -390,3 +390,13 @@ test('the prices of the ministry have their own dates', async ({ page, request }
   await expect(page.locator('.tbl').last().locator('tbody tr').first().locator('td').last()).toHaveText(show(date));
   await expect(page.locator('.tbl').last().locator('tbody tr').first().locator('td').nth(-2)).toHaveText(show(since));
 });
+
+test('a base map that never answers does not keep the map empty', async ({ page }) => {
+  // As on iOS 15.
+  await page.addInitScript(() => {
+    delete AbortSignal.timeout;
+  });
+  await page.route('https://tiles.openfreemap.org/**', () => {});
+  await page.goto('/pangan/');
+  await expect(page.locator('.maplibregl-canvas')).toBeVisible({ timeout: 8000 });
+});
