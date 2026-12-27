@@ -19,6 +19,7 @@ const strong = (value) => `<strong>${formatRupiah(value, locale)}</strong>`;
     <h2>{m.rent_heading()}</h2>
     {place.code !== region.code && <p class="muted small">{m.inflation_jakarta()}</p>}
     <p set:html={m.rent_city({ year: rentYear, contract: strong(rent.kontrak), monthly: strong(rent.sewa) })} />
+    <p>{m.rent_size()}</p>
     <p class="actions">
       <a class="btn" href={localizeHref(`/sewa/?kota=${place.code}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
     </p>

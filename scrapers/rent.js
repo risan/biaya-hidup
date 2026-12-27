@@ -26,6 +26,15 @@ const lettersOf = (name) => name.toUpperCase().replace(/[^A-Z]/g, '');
 export const titleOf = (year) =>
   `${KEYWORD}, Air, Listrik, dan Bahan Bakar Rumah Tangga 150 Kabupaten/Kota di Indonesia ${year}`;
 
+// The page about a book.
+export function pageOf({ pub_id: id, rl_date: date }) {
+  if (!/^[0-9a-f]{24}$/.test(id) || !/^\d{4}-\d\d-\d\d$/.test(date)) {
+    throw new Error(`Unexpected book ${id} of ${date}`);
+  }
+
+  return `https://www.bps.go.id/id/publication/${date.replaceAll('-', '/')}/${id}`;
+}
+
 // The code of each name that BPS uses for its 150 places. The book leaves out "Kota" or "Kab." where that is clear.
 export function namesOf(places) {
   const codes = new Map();
@@ -88,13 +97,34 @@ export function readTable(pages, names, { title, year }) {
   return prices;
 }
 
-async function findBook(year) {
-  const answer = await ask(
-    `list/model/publication/lang/ind/domain/0000/keyword/${encodeURIComponent(KEYWORD)}/year/${year + 1}`,
-    `The books of ${year + 1}`,
-  );
+// The book of a year, or null when BPS does not have it yet. `month` is the month of today, from 1 to 12.
+export function findBook(books, { year, month }) {
+  const book = books.find(({ title }) => title.trim() === titleOf(year));
 
-  return answer?.data[1].find(({ title }) => title.trim() === titleOf(year));
+  if (book) {
+    return book;
+  }
+
+  if (books.length || month >= LATEST_MONTH) {
+    throw new Error(`BPS has no book of ${year}, but: ${books.map(({ title }) => title).join('; ') || 'nothing'}`);
+  }
+
+  return null;
+}
+
+// The address has a token, and an error of `fetch` can have the address, so neither goes into a message.
+async function readBook({ pdf }) {
+  try {
+    const response = await fetch(pdf, { signal: AbortSignal.timeout(120_000) });
+
+    if (response.ok) {
+      const { text } = await extractText(new Uint8Array(await response.arrayBuffer()));
+
+      return text;
+    }
+  } catch {}
+
+  throw new Error('The book could not be downloaded or read');
 }
 
 async function main() {
@@ -116,34 +146,30 @@ async function main() {
     return;
   }
 
-  const book = await findBook(year);
+  const answer = await ask(
+    `list/model/publication/lang/ind/domain/0000/keyword/${encodeURIComponent(KEYWORD)}/year/${year + 1}`,
+    `The books of ${year + 1}`,
+  );
+  const books = (answer?.data[1] ?? []).filter(({ title }) => title.trim().startsWith(KEYWORD));
+  const book = findBook(books, { year, month: now.getUTCMonth() + 1 });
 
   if (!book) {
-    if (values.year || now.getUTCMonth() + 1 >= LATEST_MONTH) {
-      throw new Error(`BPS has no book of ${year}`);
-    }
-
     console.log(`BPS has no book of ${year} yet`);
 
     return;
   }
 
-  // The address has a token, so no message has it.
-  const response = await fetch(book.pdf, { signal: AbortSignal.timeout(120_000) });
-
-  if (!response.ok) {
-    throw new Error(`The book of ${year}: HTTP ${response.status}`);
-  }
-
-  const { text } = await extractText(new Uint8Array(await response.arrayBuffer()));
+  const text = await readBook(book);
+  const url = pageOf(book);
   const names = namesOf(places);
   const rows = [
     ...saved.filter((row) => row.year !== String(year)),
-    ...TABLES.map(({ kind, title }) => ({ year: String(year), kind, ...readTable(text, names, { title, year }) })),
+    ...TABLES.map(({ kind, title }) => ({ year: String(year), kind, url, ...readTable(text, names, { title, year }) })),
   ].sort((a, b) => a.year - b.year);
   const header = [
     'year',
     'kind',
+    'url',
     ...places.filter(({ yearly_id: id, code }) => id && code !== '00').map(({ code }) => code),
   ];
 

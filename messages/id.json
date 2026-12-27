@@ -456,10 +456,11 @@
   "rent_lowest": "Paling murah",
   "rent_map_label": "Peta sewa rumah di 150 kota dan kabupaten",
   "rent_legend": "{name}, rupiah per bulan",
-  "rent_note": "BPS tidak menulis ukuran rumahnya, dan jenis rumah yang umum berbeda di setiap kota. Jadi angka ini bukan harga rumah yang sama, dan bukan harga kamar kos. {link}",
+  "rent_size": "BPS tidak menulis ukuran rumahnya. Jadi ini bukan harga rumah yang sama di setiap kota.",
+  "rent_note": "Harga rata-rata dari beberapa jenis rumah yang umum di setiap kota, bukan harga kamar kos. {link}",
   "rent_see": "Sewa rumah per kota",
   "rent_home_note": "Harga per bulan di beberapa kota besar.",
-  "rent_city": "Rata-rata per bulan pada {year}: kontrak rumah {contract} dan sewa rumah {monthly}. Ukuran dan jenis rumahnya berbeda di setiap kota.",
+  "rent_city": "Rata-rata per bulan pada {year}: kontrak rumah {contract} dan sewa rumah {monthly}.",
   "rent_source": "Angka sewa rumah dari buku tahunan BPS, {link}. BPS menanyakan harga di 150 kota dan kabupaten setiap bulan. Kami memakai rata-rata setahun dari buku itu, tanpa mengubahnya.",
   "rent_method": "BPS membedakan kontrak, yaitu perjanjian untuk waktu tertentu, dan sewa, yaitu pembayaran teratur tanpa batas waktu. Harganya adalah rata-rata dari beberapa jenis rumah yang umum di kota itu. Karena jenis rumahnya berbeda, perbedaan harga antarkota tidak selalu berarti rumah yang sama lebih mahal.",
   "csv_rent": "Kontrak dan sewa rumah per bulan di 150 kota dan kabupaten, rata-rata setahun"

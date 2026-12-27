@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { parseCsv } from '../src/lib/csv.js';
-import { namesOf, readTable, TABLES } from './rent.js';
+import { findBook, namesOf, pageOf, readTable, TABLES, titleOf } from './rent.js';
 
 const places = parseCsv(await readFile(new URL('../data/inflation/places.csv', import.meta.url), 'utf8'));
 const names = namesOf(places);
@@ -54,4 +54,16 @@ test('a table with a wrong year, place or price is not saved', () => {
   // A number of another column would change the average.
   assert.throws(read(only(4, (row) => row.replace(/[\d.]+$/, '600.000'))), /Unexpected prices/);
   assert.throws(read(only(4, (row) => row.replaceAll('504.000', '5.000'))), /Unexpected prices/);
+});
+
+test('a book that is not there yet can wait until September, but one with another title cannot', () => {
+  const book = { title: ` ${titleOf(2026)}`, pub_id: '1fc526b3d52e2be1deefb840', rl_date: '2027-06-08' };
+  const renamed = { ...book, title: titleOf(2026).replace('150', '160') };
+
+  assert.equal(findBook([renamed, book], { year: 2026, month: 9 }), book);
+  assert.equal(findBook([], { year: 2026, month: 8 }), null);
+  assert.throws(() => findBook([], { year: 2026, month: 9 }), /no book of 2026, but: nothing/);
+  assert.throws(() => findBook([renamed], { year: 2026, month: 6 }), /but: Harga Konsumen .* 160 Kab/);
+  assert.equal(pageOf(book), 'https://www.bps.go.id/id/publication/2027/06/08/1fc526b3d52e2be1deefb840');
+  assert.throws(() => pageOf({ ...book, rl_date: '' }), /Unexpected book/);
 });

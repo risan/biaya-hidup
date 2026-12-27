@@ -6,6 +6,7 @@ import { load } from './survey.js';
 const rows = load('rent/prices');
 
 export const rentYear = Number(rows.at(-1).year);
+export const rentBook = rows.at(-1).url;
 // A contract is for a year or more, and the other one has no end. Both are in rupiah per month.
 export const RENT_KINDS = ['kontrak', 'sewa'];
 

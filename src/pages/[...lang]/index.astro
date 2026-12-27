@@ -137,7 +137,7 @@ const fuelItems = fuels.map((fuel) => {
     </section>
     <section class="card is-wide">
       <h2>{m.rent_title()}</h2>
-      <p class="muted small">{m.rent_contract_name({ year: rentYear })}. {m.rent_home_note()}</p>
+      <p class="muted small">{m.rent_contract_name({ year: rentYear })}. {m.rent_home_note()} {m.rent_size()}</p>
       <FuelPrices items={rentItems} />
       <p><a class="btn" href={localizeHref('/sewa/', locale)}>{m.rent_see()}</a></p>
     </section>

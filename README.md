@@ -18,7 +18,7 @@ The average wage and the spending per person come from BPS, for each province: w
 since 2011. The poverty line and the share of poor people are there for all 514 cities and regencies, since 2004 with some
 gaps.
 
-The rent of a house comes from BPS, for 150 cities and regencies: the average of 2025, with a contract (kontrak) and
+The rent of a house comes from BPS, for 150 cities and regencies: the average of each year since 2025, with a contract (kontrak) and
 without an end date (sewa).
 
 The fuel prices are those of Pertamina, for seven fuels in each province and in the free trade zones of Batam and Sabang,
@@ -94,7 +94,7 @@ is Indonesia):
 | The poverty line per person, and the percentage of poor people | [`garis-kemiskinan.csv`](https://biayahidup.risanb.com/csv/pendapatan/garis-kemiskinan.csv) and [`penduduk-miskin.csv`](https://biayahidup.risanb.com/csv/pendapatan/penduduk-miskin.csv) |
 
 The rent of a house is in [`/csv/sewa.csv`](https://biayahidup.risanb.com/csv/sewa.csv), in rupiah per month, the average of
-a year. It has a row for each `kind` (`kontrak` or `sewa`), and one column for each place. Column `31` is all of Jakarta.
+a year. It has a row for each year and `kind` (`kontrak` or `sewa`), the `url` of the book, and one column for each place. Column `31` is all of Jakarta.
 
 [`bank-dunia.csv`](https://biayahidup.risanb.com/csv/pendapatan/bank-dunia.csv) has the percentage of people in Indonesia
 below each poverty line of the World Bank. The columns are the lines of US$3.00, US$4.20 and US$8.30 per person per day, in
@@ -266,7 +266,8 @@ The 3,000 kcal, the 3 adults and the 45% are those of the Asia Floor Wage Allian
 - BPS has no table with rents. They are in its yearly book *Harga Konsumen Beberapa Barang dan Jasa Kelompok Perumahan, Air,
   Listrik, dan Bahan Bakar Rumah Tangga*, which comes out between April and June of the next year. `scrapers/rent.js` looks
   for the new book once a month with the BPS WebAPI, reads tables 1 and 2 from the PDF file, and adds two rows to
-  `data/rent/prices.csv`. It fails when there is no book in September.
+  `data/rent/prices.csv`. It fails when the title of the book has changed, or
+  when there is no book in September.
 - It saves nothing when one of the 150 places is missing or has another name than in `data/inflation/places.csv`, or when the
   average of the 12 months is not the one in the book.
 - BPS does not say how large the houses are. It writes that large differences between cities come from the quality of what

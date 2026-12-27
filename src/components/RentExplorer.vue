@@ -137,6 +137,7 @@ onMounted(load);
       <div>
         <h1 class="page-title">{{ labels.title }}</h1>
         <p class="lede">{{ labels.lede }}</p>
+        <p>{{ labels.size }}</p>
       </div>
       <div>
         <SegFilter

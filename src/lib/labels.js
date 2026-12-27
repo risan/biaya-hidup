@@ -135,6 +135,7 @@ export const rentLabels = () => ({
   kinds: { kontrak: m.rent_contract(), sewa: m.rent_monthly() },
   kindNotes: { kontrak: m.rent_contract_note(), sewa: m.rent_monthly_note() },
   perMonth: m.wage_month(),
+  size: m.rent_size(),
   middle: m.rent_middle(),
   compare: m.living_compare(),
   highest: m.rent_highest(),

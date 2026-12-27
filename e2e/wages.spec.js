@@ -198,8 +198,13 @@ test('a reader compares the rent of cities, and finds it on the page of a city',
   const [contract, monthly] = parseCsv(await (await request.get('/csv/sewa.csv')).text()).slice(-2);
   const rupiah = (value) => `Rp${Number(value).toLocaleString('id-ID')}`;
   const answer = page.locator('.map-panel [role="status"]');
+  // Without it, a reader thinks that the same house has another price.
+  const warning = page.locator('main').getByText('BPS tidak menulis ukuran rumahnya');
 
+  await page.goto('/');
+  await expect(warning).toBeVisible();
   await page.goto('/sewa/');
+  await expect(warning).toBeVisible();
   await expect(page.locator('.maplibregl-canvas')).toBeVisible();
   await expect(answer).toContainText('Angka tengah 150 kota');
   await page.locator('#place').fill('bandung');
@@ -211,6 +216,7 @@ test('a reader compares the rent of cities, and finds it on the page of a city',
   await expect(answer.locator('.is-ours')).toContainText(rupiah(monthly['32.73']));
   await page.getByRole('link', { name: 'Biaya hidup di Bandung' }).click();
   await expect(page.locator('main')).toContainText(`kontrak rumah ${rupiah(contract['32.73'])}`);
+  await expect(warning).toBeVisible();
   await page.goto('/kota/jakarta-selatan/');
   await expect(page.locator('main')).toContainText(`kontrak rumah ${rupiah(contract['31'])}`);
 });

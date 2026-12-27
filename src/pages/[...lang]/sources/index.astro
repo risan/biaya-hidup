@@ -4,6 +4,7 @@ import { cities, provinces } from '../../../lib/data.js';
 import { decisionName } from '../../../lib/labels.js';
 import { costYear, decisions } from '../../../lib/wages.js';
 import { UNION_WAGE } from '../../../lib/living-wage.js';
+import { rentBook } from '../../../lib/rent.js';
 import { WORLD_BANK_LINE } from '../../../lib/income.js';
 import { inMinistry, ministry } from '../../../lib/ministry.js';
 import { formatList } from '../../../lib/format.js';
@@ -22,8 +23,6 @@ const khlLinks = [
   anchor('https://nasional.kontan.co.id/news/ump-2026-harus-ditetapkan-24122025-ini-daftar-khl-di-38-provinsi-untuk-hitung-ump', 'Kontan'),
 ];
 const SHELL_PAGE = 'https://www.shell.co.id/in_id/pengendara-bermotor/bahan-bakar-shell/harga-bahan-bakar-shell.html';
-const RENT_BOOKS =
-  'https://www.bps.go.id/id/publication/2026/06/08/1fc526b3d52e2be1deefb840/harga-konsumen-beberapa-barang-dan-jasa-kelompok-perumahan--air--listrik--dan-bahan-bakar-rumah-tangga-150-kabupaten-kota-di-indonesia-2025.html';
 const PLN_PAGE = 'https://www.pln.co.id/pelanggan-id/tarif-tenaga-listrik-id/penyesuaian-tarif-id';
 const SUBSIDY_RULE = 'https://jdih.esdm.go.id/common/dokumen-external/Permen%20ESDM%20No%207%20Tahun%202024.pdf';
 const wageLink = anchor('https://satudata.kemnaker.go.id/data', 'Satudata Kemnaker, Kementerian Ketenagakerjaan');
@@ -95,7 +94,7 @@ const ministryPlaces = ministry.regions.filter(inMinistry).length;
     <p set:html={m.income_correction({ link: bpsTable('2/MjQ3NSMy', m.income_other_table()) })} />
 
     <h2 id="sewa">{m.rent_title()}</h2>
-    <p set:html={m.rent_source({ link: anchor(RENT_BOOKS, '<cite>Harga Konsumen Beberapa Barang dan Jasa Kelompok Perumahan, Air, Listrik, dan Bahan Bakar Rumah Tangga</cite>') })} />
+    <p set:html={m.rent_source({ link: anchor(rentBook, '<cite>Harga Konsumen Beberapa Barang dan Jasa Kelompok Perumahan, Air, Listrik, dan Bahan Bakar Rumah Tangga</cite>') })} />
     <p>{m.rent_method()}</p>
 
     <h2 id="bbm">{m.fuel_title()}</h2>
