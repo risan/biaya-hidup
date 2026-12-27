@@ -5,8 +5,6 @@ on:
     # 13:20 WIB, once a month. The two books of a year come in the next one, on no fixed day.
     - cron: "20 6 21 * *"
   workflow_dispatch:
-  push:
-    branches: [school]
 
 permissions:
   contents: write
@@ -37,7 +35,7 @@ jobs:
       # The collector reads PDF files, so it needs a package.
       - run: npm ci --ignore-scripts
       - run: node --test scrapers/books.test.js
-      - run: node scrapers/books.js --book ${{ matrix.book }} --year 2025
+      - run: node scrapers/books.js --book ${{ matrix.book }}
         env:
           BPS_API_KEY: ${{ secrets.BPS_API_KEY }}
       # A push from here does not start the checks of the site.
