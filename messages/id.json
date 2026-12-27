@@ -308,7 +308,7 @@
   "living_city": "Menurut perkiraan kami, satu keluarga di {region} perlu sekitar {total} per bulan untuk makan sehat dan kebutuhan lain ({month}). {link}",
   "living_city_link": "Lihat cara menghitungnya",
   "living_source": "Upah layak adalah perkiraan kami sendiri. Caranya mengikuti {union}, gabungan serikat pekerja di Asia: makanan untuk satu keluarga, 3.000 kkal per hari untuk setiap orang dewasa, dihitung sebagai 45% dari seluruh kebutuhan.",
-  "living_diet": "Isi makanannya mengikuti {diet}, dengan 11 makanan yang umum di Indonesia: 50% energi dari beras dan terigu, 5% sayur, 7% buah, 13% telur dan ayam, 13% tempe, dan 12% minyak goreng. Diet itu untuk 2.330 kkal, jadi kami menaikkan semua jumlahnya sampai 3.000 kkal. Energi dan bagian yang bisa dimakan berasal dari {table} Kementerian Kesehatan.",
+  "living_diet": "Isi makanannya mengikuti {diet}, dengan 11 makanan yang umum di Indonesia: 50% energi dari beras dan terigu, 5% sayur, 7% buah, 13% telur dan ayam, 13% tempe, dan 12% minyak goreng. Diet itu untuk 2.330 kkal, jadi kami menaikkan semua jumlahnya sampai 3.000 kkal. Energi dan bagian yang bisa dimakan berasal dari {table} Kementerian Kesehatan. Satu liter minyak kami hitung sebagai 0,9 kg.",
   "living_diet_link": "Healthy Diet Basket dari FAO",
   "living_table_link": "Data Komposisi Pangan Indonesia",
   "living_prices": "Harganya dari survei Kementerian Perdagangan: harga tengah selama satu bulan di setiap kota. Kota tanpa harga, atau dengan harga yang lebih dari 3 kali lebih tinggi atau lebih rendah daripada harga tengah provinsinya, mendapat harga tengah itu. Angka Indonesia memakai harga tengah semua kota dan kabupaten.",

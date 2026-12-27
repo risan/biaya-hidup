@@ -308,7 +308,7 @@
   "living_city": "By our estimate, a family in {region} needs about {total} per month for healthy food and its other needs ({month}). {link}",
   "living_city_link": "See how we calculate it",
   "living_source": "The living wage is our own estimate. The method is that of the {union}, a group of unions in Asia: food for a family, 3,000 kcal per day for each adult, counts as 45% of all that it needs.",
-  "living_diet": "The food follows the {diet}, with 11 foods that are common in Indonesia: 50% of the energy from rice and wheat flour, 5% from vegetables, 7% from fruit, 13% from eggs and chicken, 13% from tempeh, and 12% from cooking oil. That diet has 2,330 kcal, so we raise all amounts to 3,000 kcal. The energy and the part that can be eaten come from the {table} of the Ministry of Health.",
+  "living_diet": "The food follows the {diet}, with 11 foods that are common in Indonesia: 50% of the energy from rice and wheat flour, 5% from vegetables, 7% from fruit, 13% from eggs and chicken, 13% from tempeh, and 12% from cooking oil. That diet has 2,330 kcal, so we raise all amounts to 3,000 kcal. The energy and the part that can be eaten come from the {table} of the Ministry of Health. A litre of oil counts as 0.9 kg.",
   "living_diet_link": "Healthy Diet Basket of the FAO",
   "living_table_link": "Indonesian food composition data",
   "living_prices": "The prices come from the survey of the Ministry of Trade: the middle price of a month in each city. A city without a price, or with one that is more than 3 times higher or lower than the middle price of its province, gets that middle price. The number for Indonesia uses the middle price of all cities and regencies.",
