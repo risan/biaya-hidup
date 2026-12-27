@@ -378,5 +378,10 @@
   "income_country_source": "Angka untuk seluruh Indonesia berasal dari dua tabel lain: {line} dan {poor} menurut daerah, untuk bulan Maret.",
   "income_method": "Upah bersih mencakup upah pokok dan tunjangan dari pekerjaan utama, dalam uang atau barang. Yang dihitung adalah buruh, karyawan, dan pegawai yang punya majikan tetap, berapa pun jam kerjanya. Karena itu, rata-ratanya bisa lebih rendah daripada upah minimum. Tabel BPS punya angka untuk 2016 dan sejak 2024.",
   "income_correction": "Satu angka tidak kami ambil dari tabel itu: untuk Jakarta pada Agustus 2025, tabelnya mengulang angka Februari 2025. Kami memakai angka dari {link}, tabel BPS lain dengan upah yang sama per lapangan usaha.",
-  "income_other_table": "tabel upah per lapangan usaha"
+  "income_other_table": "tabel upah per lapangan usaha",
+  "door_city_wage": "UMK {year}",
+  "door_province_wage": "UMP Provinsi {province} {year}",
+  "door_inflation": "Inflasi 1 tahun, {month}",
+  "door_province_inflation": "Inflasi 1 tahun Provinsi {province}, {month}",
+  "door_rice": "Beras medium per kg, {date}"
 }

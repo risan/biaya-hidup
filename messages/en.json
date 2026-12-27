@@ -378,5 +378,10 @@
   "income_country_source": "The numbers for all of Indonesia come from two other tables, for the month of March: {line} and {poor} by area.",
   "income_method": "The net wage has the basic wage and the allowances of the main job, in money or goods. It covers employees with a regular employer, whatever their working hours. That is one reason why the average can be lower than the minimum wage. The table of BPS has numbers for 2016 and since 2024.",
   "income_correction": "We do not take one number from that table: for Jakarta in August 2025, it repeats the number of February 2025. We use the number of {link}, another table of BPS with the same wages by industry.",
-  "income_other_table": "the table of wages by industry"
+  "income_other_table": "the table of wages by industry",
+  "door_city_wage": "Minimum wage {year}",
+  "door_province_wage": "Minimum wage of {province} province, {year}",
+  "door_inflation": "Inflation in a year, {month}",
+  "door_province_inflation": "Inflation in a year in {province} province, {month}",
+  "door_rice": "Medium rice per kg, {date}"
 }
