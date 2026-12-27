@@ -257,6 +257,16 @@ onMounted(load);
                 <span>{{ measure.format(value) }}</span>
               </li>
             </ol>
+            <template v-if="item === country && measure.key === 'poor'">
+              <h2 class="group-title world-bank">{{ labels.worldBank.title }}</h2>
+              <ol class="years">
+                <li v-for="{ year, share } in labels.worldBank.years" :key="year">
+                  <span>{{ year }}</span>
+                  <span class="bar" aria-hidden="true"><span :style="{ width: `${share}%` }"></span></span>
+                  <span>{{ percent(share) }}</span>
+                </li>
+              </ol>
+            </template>
           </div>
         </li>
       </ul>
@@ -326,6 +336,9 @@ onMounted(load);
 }
 .cities .is-city {
   font-weight: var(--fw-strong);
+}
+.world-bank {
+  margin-top: var(--s-4);
 }
 /* The links of the other lists are icons. */
 .cities a {

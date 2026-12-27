@@ -54,6 +54,16 @@ export function wageShareOf(code) {
   return minimum ? incomeOf('wage', code) / minimum.wage : null;
 }
 
+// The poverty lines of the World Bank are the same for all countries: this one is for countries with an income like that of
+// Indonesia. The World Bank and BPS gave its value in rupiah together, in September 2026.
+export const WORLD_BANK_LINE = {
+  year: 2025,
+  rupiah: Math.round((51_087 * 365) / 12 / 10_000) * 10_000,
+  url: 'https://www.worldbank.org/en/news/statement/2026/09/09/joint-statement-bps-wb-on-indonesia-poverty-figures',
+};
+// From old to new: { year, share }.
+export const worldBankShares = read('world-bank').map((row) => ({ year: row.year, share: Number(row['usd_8.30']) }));
+
 export const incomeCountry = { code: COUNTRY, ...measuresOf(COUNTRY), foodShare: foodShareOf(COUNTRY) };
 
 export const incomeProvinces = provinces.map(({ code, name }) => ({

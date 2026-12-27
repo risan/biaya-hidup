@@ -74,3 +74,16 @@ test('the page of a city has its poverty line, and the wage of its province', as
   await expect(page).toHaveURL('/pendapatan/?peta=garis&wilayah=34.04');
   await expect(page.locator('.is-city')).toContainText('Kab. Sleman');
 });
+
+test('the share of poor people of the World Bank is next to that of BPS', async ({ page, request }) => {
+  const newest = parseCsv(await (await request.get('/csv/pendapatan/bank-dunia.csv')).text()).at(-1);
+  const share = `${Number(newest['usd_8.30']).toLocaleString('id-ID', { minimumFractionDigits: 2 })}%`;
+
+  await page.goto('/');
+  await expect(page.locator('main')).toContainText(new RegExp(`Di bawah garis Bank Dunia, ${newest.year}\\s*${share}`));
+  await page.goto('/pendapatan/?peta=miskin&wilayah=00');
+  await expect(page.locator('.map-panel')).toContainText(`${share} penduduk Indonesia hidup di bawah garis itu`);
+  await expect(page.locator('.is-selected .years').last().locator('li').first()).toContainText(
+    new RegExp(`${newest.year}\\s*${share}`),
+  );
+});

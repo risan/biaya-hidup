@@ -3,6 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import { cities, provinces } from '../../../lib/data.js';
 import { decisionName } from '../../../lib/labels.js';
 import { costYear, decisions } from '../../../lib/wages.js';
+import { WORLD_BANK_LINE } from '../../../lib/income.js';
 import { inMinistry, ministry } from '../../../lib/ministry.js';
 import { formatList } from '../../../lib/format.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
@@ -80,6 +81,7 @@ const ministryPlaces = ministry.regions.filter(inMinistry).length;
     <h2 id="pendapatan">{m.income_title()}</h2>
     <p set:html={m.income_source(incomeLinks)} />
     <p set:html={m.income_country_source({ line: bpsTable('2/MTgyIzI=', m.income_line()), poor: bpsTable('2/MTg0IzI=', m.income_poor()) })} />
+    <p set:html={m.world_bank_source({ link: anchor('https://pip.worldbank.org', 'Poverty and Inequality Platform'), statement: anchor(WORLD_BANK_LINE.url, m.world_bank_statement()) })} />
     <p>{m.income_method()}</p>
     <p set:html={m.income_correction({ link: bpsTable('2/MjQ3NSMy', m.income_other_table()) })} />
 
