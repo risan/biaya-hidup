@@ -87,6 +87,9 @@ What people earn and spend, in rupiah per month, with one column for each region
 | Spending per person, and its part for food | [`pengeluaran.csv`](https://biayahidup.risanb.com/csv/pendapatan/pengeluaran.csv) and [`makanan.csv`](https://biayahidup.risanb.com/csv/pendapatan/makanan.csv) |
 | The poverty line per person, and the percentage of poor people | [`garis-kemiskinan.csv`](https://biayahidup.risanb.com/csv/pendapatan/garis-kemiskinan.csv) and [`penduduk-miskin.csv`](https://biayahidup.risanb.com/csv/pendapatan/penduduk-miskin.csv) |
 
+`/api/wilayah/<code>.json` has a few main numbers of a region as ready texts, for the pages of
+[Wilayah ID](https://wilayah.risanb.com).
+
 The electricity prices are in rupiah per kWh:
 [`/csv/listrik/rumah.csv`](https://biayahidup.risanb.com/csv/listrik/rumah.csv). The fuel prices of Shell, BP and Vivo are in
 [`/csv/bbm/spbu.csv`](https://biayahidup.risanb.com/csv/bbm/spbu.csv). The LPG prices of Pertamina are in
