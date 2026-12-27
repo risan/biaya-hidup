@@ -229,7 +229,8 @@ async function main() {
     for (let year = Math.max(from, since); year <= thisYear; year += 1) {
       const answer = await download(table.id, year);
 
-      if (answer) {
+      // The table of the wages has years without any number.
+      if (answer?.tahun?.length) {
         found.set(file, mergeDays(found.get(file), readTable(answer, names, { ...table, year })));
       }
     }
