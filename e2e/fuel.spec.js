@@ -67,7 +67,7 @@ test('the page of a city and the start page have the fuel prices', async ({ page
   await expect(page.locator('main')).toContainText('SPBU Pertamina di Kota Batam');
   await page.goto('/kota/bandung/');
   await expect(page.locator('main')).toContainText('SPBU Pertamina di Jawa Barat');
-  await expect(page.locator('.fuels')).toContainText(/Pertalite\s*Rp\d/);
+  await expect(page.locator('.fuels').filter({ hasText: 'Pertalite' })).toContainText(/Pertalite\s*Rp\d/);
   await page.goto('/');
   await page.getByRole('link', { name: 'Lihat peta harga BBM' }).click();
   await expect(page).toHaveURL('/bbm/');
