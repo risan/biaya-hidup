@@ -79,13 +79,18 @@ regencies have one row for each year and place, with the decision that they come
 own, and the wage of the province applies. A place that the source does not name has no row. The cost of a decent life is
 in [`/csv/upah/khl.csv`](https://biayahidup.risanb.com/csv/upah/khl.csv), with one column for each province.
 
-What people earn and spend, in rupiah per month, with one column for each region (`00` is Indonesia):
+What people earn and spend, in rupiah per month, and the percentage of poor people, with one column for each region (`00`
+is Indonesia):
 
 | What | Where |
 |---|---|
 | The average net wage of employees, February and August | [`/csv/pendapatan/upah.csv`](https://biayahidup.risanb.com/csv/pendapatan/upah.csv) |
 | Spending per person, and its part for food | [`pengeluaran.csv`](https://biayahidup.risanb.com/csv/pendapatan/pengeluaran.csv) and [`makanan.csv`](https://biayahidup.risanb.com/csv/pendapatan/makanan.csv) |
 | The poverty line per person, and the percentage of poor people | [`garis-kemiskinan.csv`](https://biayahidup.risanb.com/csv/pendapatan/garis-kemiskinan.csv) and [`penduduk-miskin.csv`](https://biayahidup.risanb.com/csv/pendapatan/penduduk-miskin.csv) |
+
+[`bank-dunia.csv`](https://biayahidup.risanb.com/csv/pendapatan/bank-dunia.csv) has the percentage of people in Indonesia
+below each poverty line of the World Bank. The columns are the lines of US$3.00, US$4.20 and US$8.30 per person per day, in
+dollars of 2021 with the same buying power in each country.
 
 `/api/wilayah/<code>.json` has a few main numbers of a region as ready texts, for the pages of
 [Wilayah ID](https://wilayah.risanb.com).
@@ -106,6 +111,8 @@ them.
 
 - [BPS](https://www.bps.go.id), Statistics Indonesia, for inflation, wages, spending and the poverty line. Its [terms](https://www.bps.go.id/id/term-of-use)
   allow reuse when you name BPS and link to the original table.
+- The World Bank's [Poverty and Inequality Platform](https://pip.worldbank.org), for the share of people below its
+  poverty lines.
 
 - [Satudata Kemnaker](https://satudata.kemnaker.go.id), the data site of the Ministry of Manpower, for the minimum wages of
   provinces.

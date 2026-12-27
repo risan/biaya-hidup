@@ -109,13 +109,14 @@ export const stationsCsv = () => dataFile('fuel/stations.csv').toString();
 export const electricityCsv = () => dataFile('electricity/household.csv').toString();
 
 // One column for each region and one row for each year, or half a year for the wages. All as BPS has the numbers, but one:
-// see scrapers/income.js.
+// see scrapers/income.js. The last file is from the World Bank, with a column for each of its lines.
 export const INCOME_FILES = {
   upah: 'wages',
   pengeluaran: 'spending',
   makanan: 'spending-food',
   'garis-kemiskinan': 'poverty-line',
   'penduduk-miskin': 'poor-share',
+  'bank-dunia': 'world-bank',
 };
 export const incomeCsv = (id) => dataFile(`income/${INCOME_FILES[id]}.csv`).toString();
 

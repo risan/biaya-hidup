@@ -50,9 +50,13 @@ test('the wages have a column for each province and a row for each year', () => 
 test('each file about income has its own numbers', () => {
   const numberOf = (file, year) => parseCsv(incomeCsv(file)).find(({ date }) => date === year)['34'];
 
+  const { 'bank-dunia': worldBank, ...fromBps } = INCOME_FILES;
+
+  assert.equal(worldBank, 'world-bank');
+  assert.match(incomeCsv('bank-dunia'), /^year,usd_3\.00,usd_4\.20,usd_8\.30\n2015,/);
   assert.deepEqual(
     Object.fromEntries(
-      Object.keys(INCOME_FILES).map((file) => [file, numberOf(file, file === 'upah' ? '2025-02' : '2025')]),
+      Object.keys(fromBps).map((file) => [file, numberOf(file, file === 'upah' ? '2025-02' : '2025')]),
     ),
     {
       upah: '2914645',
