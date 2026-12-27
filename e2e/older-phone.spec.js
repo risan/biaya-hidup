@@ -9,8 +9,23 @@ test('the pages work on a phone without the newest functions', async ({ page }) 
   });
 
   // An error on one of these pages fails the test.
-  for (const path of ['/', '/upah/', '/pendapatan/', '/inflasi/', '/perbandingan/', '/gaji/', '/bbm/', '/listrik/']) {
+  for (const path of [
+    '/',
+    '/upah/',
+    '/pendapatan/',
+    '/inflasi/',
+    '/kota/bandingkan/',
+    '/upah/layak/',
+    '/sewa/',
+    '/harga/bawang-merah/',
+    '/kota/bandung/',
+    '/gaji/',
+    '/bbm/',
+    '/listrik/',
+  ]) {
     expect((await page.goto(path)).status(), path).toBe(200);
+
+    await expect(page.locator('astro-island'), path).not.toHaveCount(0);
 
     // Some parts start when the reader scrolls to them.
     for (const island of await page.locator('astro-island').all()) {
