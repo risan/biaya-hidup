@@ -51,6 +51,8 @@ const SPENDING_TABLE = 945;
 const SPENDING_TITLE =
   'Rata-Rata Pengeluaran per Kapita Sebulan Untuk Makanan dan Bukan Makanan di Daerah Perkotaan dan Perdesaan Menurut Provinsi (rupiah)';
 const SPENDING_PARTS = ['makanan', 'bukan makanan', 'jumlah'];
+// West Nusa Tenggara in 2012: food and other spending are Rp41,416 more than the total, and any of the three can be wrong.
+const UNCLEAR_SPENDING = '2012 52';
 const MAX_ROUNDING = 2;
 const MAX_JUMP = 2;
 
@@ -153,7 +155,7 @@ export function readSpending({ title, table }, codes) {
     years.slice(0, count).forEach((year, index) => {
       const texts = SPENDING_PARTS.map((_, part) => cells[part * count + index]);
 
-      if (texts.every((text) => text === '-')) {
+      if (texts.every((text) => text === '-') || `${year} ${code}` === UNCLEAR_SPENDING) {
         return;
       }
 
