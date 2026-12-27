@@ -4,7 +4,8 @@ import { strToU8, zipSync } from 'fflate';
 import { toCsv } from './csv.js';
 import { bank, provinces, regencies } from './data.js';
 import { COUNTRY, groups, inflationPlaces } from './inflation.js';
-import { ministry } from './ministry.js';
+import { dietFoods, livingMonth, livingWageOf } from './living-wage.js';
+import { ministry, places } from './ministry.js';
 import { DATA_DIR } from './survey.js';
 import { cityWage, decisions, fileOf, isUnknown } from './wages.js';
 
@@ -83,6 +84,17 @@ export const inflationCsv = (id) =>
 // One row for each year and one column for each province, exactly as the ministry has the numbers.
 export const wageCsv = () => dataFile('wages/provinces.csv').toString();
 export const costCsv = () => dataFile('wages/khl.csv').toString();
+
+// One row for each place. `own_prices` is the number of foods with a price of the place itself.
+export const livingWageCsv = () =>
+  toCsv(
+    ['month', 'code', 'name', 'province', 'family_need', 'own_prices', ...dietFoods.map(({ id }) => id)],
+    places.map(({ code, region, province }) => {
+      const { total, own, prices } = livingWageOf(code);
+
+      return [livingMonth, code, region, province, total, own.filter(Boolean).length, ...prices];
+    }),
+  );
 
 // One row for each year and place, with the decision that has the number. No wage: the place has none of its own. A place
 // that the decision does not name has no row. News has no number: a reader could not find it on the linked page.

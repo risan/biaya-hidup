@@ -1,0 +1,63 @@
+---
+import Base from '../../../layouts/Base.astro';
+import LivingWageExplorer from '../../../components/LivingWageExplorer.vue';
+import '../../../styles/grid.css';
+import { foodName } from '../../../lib/data.js';
+import { formatMonth, formatRupiah } from '../../../lib/format.js';
+import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
+import { livingWageLabels } from '../../../lib/labels.js';
+import { dietFoods, livingCountry, livingMonth, livingWageOf, UNION_WAGE } from '../../../lib/living-wage.js';
+import { places } from '../../../lib/ministry.js';
+import { cityWage, costYear, decisionsOf, provinceWageIn, wageOf } from '../../../lib/wages.js';
+import * as m from '../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'id';
+const lede = m.living_lede({ total: formatRupiah(livingCountry.total, locale), month: formatMonth(livingMonth, locale) });
+
+function minimumOf({ code, provinceCode }) {
+  const { current } = decisionsOf(provinceCode);
+  const own = current ? cityWage(code, current) : null;
+  const province = provinceWageIn(provinceCode);
+
+  return own === null
+    ? { name: m.living_province_minimum({ year: province.year }), wage: province.wage }
+    : { name: m.living_city_minimum({ year: current.year }), wage: own };
+}
+
+const cities = places.map((region) => {
+  const { code, slug, name, province } = region;
+
+  return {
+    ...livingWageOf(code),
+    slug,
+    name,
+    province,
+    others: [minimumOf(region), { name: m.living_khl({ province, year: costYear }), wage: wageOf(region).cost }],
+  };
+});
+const labels = {
+  ...livingWageLabels(),
+  locale,
+  title: m.living_title(),
+  lede,
+  legend: m.living_legend({ month: formatMonth(livingMonth, locale) }),
+  union: { name: m.living_union({ year: UNION_WAGE.year }), wage: UNION_WAGE.rupiah },
+  cityHref: localizeHref('/kota/x/', locale).replace('x/', ''),
+  note: m.living_note({
+    union: anchor(UNION_WAGE.url, 'Asia Floor Wage Alliance'),
+    link: anchor(localizeHref('/sources/#upah-layak', locale), m.home_note_link()),
+  }),
+};
+---
+
+<Base title={m.living_title()} description={lede} section="wage" isWide>
+  <LivingWageExplorer
+    client:load
+    country={{ ...livingCountry, name: 'Indonesia', others: [] }}
+    cities={cities}
+    foods={dietFoods.map((food) => ({ ...food, name: foodName(food, locale) }))}
+    labels={labels}
+  />
+</Base>

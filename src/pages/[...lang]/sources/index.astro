@@ -3,6 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import { cities, provinces } from '../../../lib/data.js';
 import { decisionName } from '../../../lib/labels.js';
 import { costYear, decisions } from '../../../lib/wages.js';
+import { UNION_WAGE } from '../../../lib/living-wage.js';
 import { WORLD_BANK_LINE } from '../../../lib/income.js';
 import { inMinistry, ministry } from '../../../lib/ministry.js';
 import { formatList } from '../../../lib/format.js';
@@ -77,6 +78,12 @@ const ministryPlaces = ministry.regions.filter(inMinistry).length;
       {ofGovernors.map(({ province, year, files, umpUrl }) => <li>UMK {year}: <Fragment set:html={linksOf({ province, files })} />{umpUrl && <Fragment>{' '}(<a href={umpUrl}>UMP {year}</a>)</Fragment>}</li>)}
       {[...ofMinistry].map(([url, [first, ...others]]) => <li>UMK {first.year}: <a href={url}>{m.regulation_name({ number: first.number })}</a> ({formatList([first, ...others].map(({ province }) => provinceName(province)).sort(), locale)})</li>)}
     </ul>
+
+    <h2 id="upah-layak">{m.living_title()}</h2>
+    <p set:html={m.living_source({ union: anchor(UNION_WAGE.url, 'Asia Floor Wage Alliance') })} />
+    <p set:html={m.living_diet({ diet: anchor('https://doi.org/10.4060/cc1169en', m.living_diet_link()), table: anchor('https://www.panganku.org', m.living_table_link()) })} />
+    <p>{m.living_prices()}</p>
+    <p>{m.living_limits()}</p>
 
     <h2 id="pendapatan">{m.income_title()}</h2>
     <p set:html={m.income_source(incomeLinks)} />

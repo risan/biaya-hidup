@@ -12,7 +12,7 @@ can have one of their own (UMK), never lower, which comes from the decisions of 
 ministry. We have 33 provinces so far, some of them only in part. In Jakarta and some others, no place has one.
 
 The cost of a decent life (KHL) of each province comes from the Ministry of Manpower. We have 2025, the basis of the
-minimum wages of 2026.
+minimum wages of 2026. Next to it is [our own estimate](#our-living-wage) of what a family needs, in every city and regency.
 
 The average wage and the spending per person come from BPS, for each province: wages for 2016 and since 2024, and spending
 since 2011. The poverty line and the share of poor people are there for all 514 cities and regencies, since 2004 with some
@@ -77,7 +77,9 @@ The minimum wages are in rupiah per month, with one row for each year and one co
 regencies have one row for each year and place, with the decision that they come from:
 [`/csv/upah/kota.csv`](https://biayahidup.risanb.com/csv/upah/kota.csv). A row without a wage: the place has none of its
 own, and the wage of the province applies. A place that the source does not name has no row. The cost of a decent life is
-in [`/csv/upah/khl.csv`](https://biayahidup.risanb.com/csv/upah/khl.csv), with one column for each province.
+in [`/csv/upah/khl.csv`](https://biayahidup.risanb.com/csv/upah/khl.csv), with one column for each province. Our estimate of
+what a family needs is in [`/csv/upah/layak.csv`](https://biayahidup.risanb.com/csv/upah/layak.csv), with one row for each
+place, the prices of its 11 foods in rupiah per kg or litre, and in `own_prices` how many of them are of the place itself.
 
 What people earn and spend, in rupiah per month, and the percentage of poor people, with one column for each region (`00`
 is Indonesia):
@@ -113,12 +115,14 @@ them.
   allow reuse when you name BPS and link to the original table.
 - The World Bank's [Poverty and Inequality Platform](https://pip.worldbank.org), for the share of people below its
   poverty lines.
-
 - [Satudata Kemnaker](https://satudata.kemnaker.go.id), the data site of the Ministry of Manpower, for the minimum wages of
   provinces.
 - The decisions of the governors and a regulation of the Ministry of Manpower, for the minimum wages of cities and
   regencies. The [list](data/wages/decisions.json) has
   a link to each.
+- [Asia Floor Wage Alliance](https://asia.floorwage.org/living-wage/), for the method of our living wage, and its own number
+  for Indonesia.
+- The [food composition data](https://www.panganku.org) of the Ministry of Health, for the energy of 11 foods.
 - [MyPertamina](https://mypertamina.id/about/product-price), the price list of Pertamina, for fuel. The older prices come
   from copies of that list at the [Internet Archive](https://web.archive.org).
 - [Shell](https://www.shell.co.id/in_id/pengendara-bermotor/bahan-bakar-shell/harga-bahan-bakar-shell.html) for its own
@@ -219,6 +223,32 @@ so it is not a separate check.
   source in `src/pages/[...lang]/sources/index.astro` and `khl_method` in `messages/`. The site shows it as soon as it has
   the UMP of the next year. A year of only some provinces does not work.
 - What a wage buys is the UMP divided by the average price today in the province, from the survey of the Ministry of Trade.
+
+## Our Living Wage
+
+`/upah/layak/` has our own estimate of what a family needs per month in each city and regency. Three steps, all in
+`src/lib/living-wage-steps.js`:
+
+1. Food for one adult per day: 11 foods in the amounts of the
+   [Healthy Diet Basket](https://doi.org/10.4060/cc1169en) of the FAO, raised from 2,330 to 3,000 kcal.
+2. A family of 2 adults and 2 children eats as much as 3 adults, for 365 / 12 days.
+3. That food is 45% of what the family needs. The result is rounded to Rp10,000.
+
+The 3,000 kcal, the 3 adults and the 45% are those of the Asia Floor Wage Alliance. The rest is our choice:
+
+- `data/living-wage/foods.csv` has the foods. `kcal` is the energy that one adult gets from a food in a diet of 2,330 kcal,
+  `energy` is the energy of 100 grams, and `edible` is the percentage that can be eaten. These two come from the food in
+  `table_code`. Chicken has the numbers of a thigh with its bone, because the market sells it with bones. A litre of oil
+  weighs 0.9 kg.
+- `scrapers/living-wage.js` runs on the 5th of each month, and saves the middle price of the last month in each city in
+  `data/living-wage/prices.csv`. The prices of rice, eggs, chicken and oil are already in `data/sp2kp`, and the site takes
+  the middle price of the same month. The collector saves nothing when fewer than 350 cities have a price of a food, or when
+  the middle price of a food changed by more than 1.6 times in a month.
+- A place without a price gets the middle price of its province, and so does one whose price is more than 3 times higher or
+  lower than that. The page marks these prices.
+- `UNION_WAGE` in `src/lib/living-wage.js` has the number of the unions. They publish a new one every year or two: change it
+  by hand.
+- We do not use the numbers of WageIndicator and the Anker Research Institute, because their terms do not allow it.
 
 ## The Fuel Prices
 
@@ -333,9 +363,10 @@ node scrapers/income.js                                 # income, spending and p
 node scrapers/income.js --from 2004                     # income, spending and poverty, everything
 node scrapers/kemnaker.js                               # minimum wages, from the saved files
 node scrapers/decisions.js                              # minimum wages of cities, only new decisions
+node scrapers/living-wage.js                            # the food prices of our living wage, the last month
 ```
 
-GitHub Actions collects the survey of Bank Indonesia twice a day, the Ministry of Trade and the shop once a day, inflation on the first ten days of each month, income and spending once a month, and reads the minimum wages when a new file arrives. It commits the changes. Cloudflare then builds the site.
+GitHub Actions collects the survey of Bank Indonesia twice a day, the Ministry of Trade and the shop once a day, inflation on the first ten days of each month, income and spending and the food of the living wage once a month, and reads the minimum wages when a new file arrives. It commits the changes. Cloudflare then builds the site.
 
 The collector of Bank Indonesia stops at an unknown city, a price it cannot read, or when there is no price for 14 days. For a new city, add a
 line to `data/cities.csv`.

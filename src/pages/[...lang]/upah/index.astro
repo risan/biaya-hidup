@@ -78,7 +78,7 @@ const labels = {
     count: provinceWages.filter(({ costShare }) => costShare >= 1).length,
     total: provinceWages.length,
   }),
-  note: m.wage_note({ link: anchor(localizeHref('/sources/#upah', locale), m.home_note_link()) }),
+  note: `${m.wage_note({ link: anchor(localizeHref('/sources/#upah', locale), m.home_note_link()) })} ${anchor(localizeHref('/upah/layak/', locale), m.living_see())}`,
 };
 ---
 
