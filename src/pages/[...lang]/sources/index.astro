@@ -98,6 +98,9 @@ const ministryPlaces = ministry.regions.filter(inMinistry).length;
     <p>{m.fuel_limit()}</p>
     <p set:html={m.stations_method({ shell: anchor(SHELL_PAGE, 'Shell'), first: anchor('https://www.cnbcindonesia.com/tag/harga-bbm', 'CNBC Indonesia'), second: anchor('https://www.detik.com/tag/harga-bbm', 'detikcom') })} />
 
+    <h2 id="lpg">{m.lpg_title()}</h2>
+    <p set:html={m.lpg_source({ link: anchor('https://pertaminapatraniaga.com/page/harga-terbaru-lpg', 'Pertamina Patra Niaga') })} />
+
     <h2 id="listrik">{m.electricity_title()}</h2>
     <p set:html={m.electricity_method({ link: anchor(PLN_PAGE, 'PLN'), regulation: anchor(SUBSIDY_RULE, m.electricity_regulation()) })} />
     <p>{m.electricity_tax()}</p>

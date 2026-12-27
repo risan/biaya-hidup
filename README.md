@@ -99,7 +99,10 @@ dollars of 2021 with the same buying power in each country.
 
 The electricity prices are in rupiah per kWh:
 [`/csv/listrik/rumah.csv`](https://biayahidup.risanb.com/csv/listrik/rumah.csv). The fuel prices of Shell, BP and Vivo are in
-[`/csv/bbm/spbu.csv`](https://biayahidup.risanb.com/csv/bbm/spbu.csv).
+[`/csv/bbm/spbu.csv`](https://biayahidup.risanb.com/csv/bbm/spbu.csv). The LPG prices of Pertamina are in
+[`/csv/bbm/lpg.csv`](https://biayahidup.risanb.com/csv/bbm/lpg.csv), with one row for each change and size of cylinder in
+kilograms. An empty cell: Pertamina has no price there. The prices of Maluku, Papua and Kalimantan Utara are those of
+Ambon, Jayapura and Tarakan.
 
 The fuel prices of Pertamina are in rupiah per litre, with one file for each fuel, such as
 [`/csv/bbm/pertamax.csv`](https://biayahidup.risanb.com/csv/bbm/pertamax.csv), and one row for each time that a price
@@ -123,6 +126,7 @@ them.
 - [Asia Floor Wage Alliance](https://asia.floorwage.org/living-wage/), for the method of our living wage, and its own number
   for Indonesia.
 - The [food composition data](https://www.panganku.org) of the Ministry of Health, for the energy of 11 foods.
+- [Pertamina Patra Niaga](https://pertaminapatraniaga.com/page/harga-terbaru-lpg), its price list for LPG.
 - [MyPertamina](https://mypertamina.id/about/product-price), the price list of Pertamina, for fuel. The older prices come
   from copies of that list at the [Internet Archive](https://web.archive.org).
 - [Shell](https://www.shell.co.id/in_id/pengendara-bermotor/bahan-bakar-shell/harga-bahan-bakar-shell.html) for its own
@@ -287,6 +291,19 @@ The 3,000 kcal, the 3 adults and the 45% are those of the Asia Floor Wage Allian
 - It does not save a price that rose or fell by more than half. When two lists of a company on one day are different, it
   saves the later one and fails, so that somebody looks. It also fails when a source has a problem, or when nobody saw
   the prices of a company for 45 days. Then add the row by hand.
+
+### LPG
+
+- The page of Pertamina Patra Niaga reads
+  `https://pertaminapatraniaga.com/api/api/v1/post/get-by-slug/page/harga-terbaru-lpg`, which needs no login. It refuses
+  GitHub's runners too, so the container at home saves the answer in `data/lpg/source`, with the date in `checked.txt`.
+- `scrapers/lpg.js` reads that answer, and adds two rows to `data/lpg/prices.csv` when a price changed. It saves nothing
+  when the page has other parts, when a region has another name than in `data/lpg/regions.csv`, or when a price is gone,
+  doubled or halved. When such a price is right, add the rows by hand. It fails when `checked.txt` is older than 15 days.
+- `data/lpg/list.json` has the date of the last good list, and the last day when it was seen. When that day is older than
+  15 days, the pages show it. A list that Pertamina publishes before its first day waits until then.
+- We have no source for the subsidised cylinder of 3 kg. Its highest price is in decisions of governors, regents and
+  mayors, and shops ask more.
 
 ## The Electricity Prices
 

@@ -118,6 +118,7 @@ export function cityWageCsv() {
 // One row for each time that a price changed, and one column for each region, as Pertamina has the numbers.
 export const fuelCsv = (id) => dataFile(`fuel/prices/${id}.csv`).toString();
 export const stationsCsv = () => dataFile('fuel/stations.csv').toString();
+export const lpgCsv = () => dataFile('lpg/prices.csv').toString();
 export const electricityCsv = () => dataFile('electricity/household.csv').toString();
 
 // One column for each region and one row for each year, or half a year for the wages. All as BPS has the numbers, but one:
