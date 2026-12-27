@@ -51,6 +51,19 @@ test('a table becomes numbers by period and region code', () => {
   );
 });
 
+test('a table about the whole country has rows that are not used', () => {
+  const rows = new Map([
+    ['3400', { names: ['Kota'] }],
+    ['9999', { code: '00', names: ['Kota+Desa'] }],
+  ]);
+  const vervar = [
+    { val: 3400, label: 'Kota' },
+    { val: 9999, label: 'Kota+Desa' },
+  ];
+
+  assert.deepEqual(readTable(answer({ vervar }), rows, table).get('2025-02'), { '00': 3094818 });
+});
+
 test('a known mistake of BPS is corrected, until BPS corrects it', () => {
   const jakarta = new Map([['3100', { code: '31', names: ['DKI JAKARTA'] }]]);
   const read = (wage) =>

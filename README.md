@@ -146,8 +146,9 @@ so it is not a separate check.
 
 ## Income, Spending and Poverty
 
-- `scrapers/income.js` reads four tables of BPS once a month, with the same key: 583 (wages), 945 (spending), 624 (the
-  poverty line) and 621 (the share of poor people). `data/income/places.csv` has the number and the name that BPS uses for
+- `scrapers/income.js` reads these tables of BPS once a month, with the same key: 583 (wages), 945 (spending), 624 (the
+  poverty line) and 621 (the share of poor people). The last two do not have the whole country, which comes from 182 and
+  184. `data/income/places.csv` has the number and the name that BPS uses for
   each province, city and regency; `wage_name` is the other name of a province in the table of the wages.
 - Table 945 has no numbers for its cells, only HTML. The collector checks that food and other spending add up to the total.
 - It saves nothing when a table, place or column has another name, or when a new number is the same as the one before it, or

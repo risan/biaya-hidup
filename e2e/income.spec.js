@@ -11,7 +11,7 @@ test('a reader sees wages and spending by province, and the address keeps the ch
   await page.goto('/pendapatan/');
   await expect(page.locator('.maplibregl-canvas')).toBeVisible();
   await expect(rows).toHaveCount(39);
-  await expect(rows.first()).toContainText('Indonesia');
+  await expect(rows.first()).toContainText(/IndonesiaRp\d/);
   await expect(rowOf(page, 'Jawa Tengah')).toContainText(`Rp${Number(newest['33']).toLocaleString('id-ID')}`);
   await rowOf(page, 'Jawa Tengah').getByRole('button').click();
   await expect(rowOf(page, 'Jawa Tengah')).toContainText(/\d+% dari UMP \d{4}/);
@@ -26,6 +26,7 @@ test('a reader sees wages and spending by province, and the address keeps the ch
 
 test('a click on the map of the poverty line opens the city in its province', async ({ page }) => {
   await page.goto('/pendapatan/?peta=garis');
+  await expect(page.locator('.income-list > li').first()).toContainText(/IndonesiaRp\d{3}\.\d{3}/);
   await expect(page.locator('.maplibregl-canvas')).toBeVisible();
 
   const box = await page.locator('.map-canvas').boundingBox();
@@ -37,6 +38,8 @@ test('a click on the map of the poverty line opens the city in its province', as
   }).toPass();
   await expect(page).toHaveURL(/wilayah=6\d\.\d\d/);
   await expect(page.locator('.is-city')).toBeInViewport();
+  // Only the list scrolls, not the page.
+  expect(await page.evaluate(() => scrollY)).toBe(0);
   await expect(page.locator('.is-city')).toContainText(/Rp\d{3}\.\d{3}\s*\d+,\d\d%/);
   // The map of the wages has no cities, but the province stays open.
   await page.getByRole('button', { name: 'Upah rata-rata', exact: true }).click();

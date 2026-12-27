@@ -7,7 +7,6 @@ on:
   workflow_dispatch:
   push:
     branches: [income]
-    paths: ['.github/workflows/income.yml', 'scrapers/income.js']
 
 permissions:
   contents: write

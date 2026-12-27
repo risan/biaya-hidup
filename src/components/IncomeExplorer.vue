@@ -46,7 +46,7 @@ const MEASURES = {
   miskin: {
     key: 'poor',
     places: cities,
-    limits: [5, 8, 12, 20, 30],
+    limits: [5, 7, 10, 15, 25],
     format: percent,
     note: ({ line }) => `${labels.names.line}: ${rupiah(line)}`,
   },
@@ -267,9 +267,11 @@ onMounted(load);
   flex-wrap: wrap;
 }
 /* On a phone, the header and the menu cover the ends of the screen. */
-.income-list > li,
-.is-city {
-  scroll-margin: calc(var(--header-h) + var(--s-2)) 0 80px;
+@media (max-width: 759px) {
+  .income-list > li,
+  .is-city {
+    scroll-margin: calc(var(--header-h) + var(--s-2)) 0 80px;
+  }
 }
 .income-details {
   flex: 0 0 100%;

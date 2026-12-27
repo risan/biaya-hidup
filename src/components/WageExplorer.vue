@@ -217,8 +217,12 @@ onMounted(load);
 <style scoped>
 .wage-list > li {
   flex-wrap: wrap;
-  /* On a phone, the header and the menu cover the ends of the screen. */
-  scroll-margin: calc(var(--header-h) + var(--s-2)) 0 80px;
+}
+/* On a phone, the header and the menu cover the ends of the screen. */
+@media (max-width: 759px) {
+  .wage-list > li {
+    scroll-margin: calc(var(--header-h) + var(--s-2)) 0 80px;
+  }
 }
 .wage-details {
   flex: 0 0 100%;

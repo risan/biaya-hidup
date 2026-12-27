@@ -10,6 +10,12 @@ const COUNTRY = '00';
 const COUNTRY_ID = '9999';
 const RUPIAH = { min: 50_000, max: 50_000_000 };
 const PERCENT = { min: 0, max: 100 };
+// The rows of the tables about the whole country: only the last one is used.
+const COUNTRY_ROWS = new Map([
+  ['1', { names: ['Kota'] }],
+  ['2', { names: ['Desa'] }],
+  ['3', { code: COUNTRY, names: ['Kota+Desa'] }],
+]);
 const TABLES = [
   {
     file: 'wages',
@@ -29,6 +35,17 @@ const TABLES = [
     since: 2004,
     range: RUPIAH,
   },
+  // The numbers of the places are those of March too.
+  {
+    file: 'poverty-line',
+    id: 182,
+    title: 'Garis Kemiskinan (Rupiah/Kapita/Bulan) Menurut Daerah',
+    column: 'Tidak ada',
+    periods: { 'Semester 1 (Maret)': '' },
+    since: 2011,
+    range: RUPIAH,
+    names: COUNTRY_ROWS,
+  },
   {
     file: 'poor-share',
     id: 621,
@@ -37,6 +54,16 @@ const TABLES = [
     periods: { Tahun: '' },
     since: 2004,
     range: PERCENT,
+  },
+  {
+    file: 'poor-share',
+    id: 184,
+    title: 'Persentase Penduduk Miskin (P0) Menurut Daerah',
+    column: 'Tidak ada',
+    periods: { 'Semester 1 (Maret)': '' },
+    since: 2011,
+    range: PERCENT,
+    names: COUNTRY_ROWS,
   },
 ];
 // Wrong numbers of BPS, by table, period and region code. When BPS corrects one, its new number counts.
@@ -93,7 +120,7 @@ export function readTable(answer, names, { id, title, column, periods, range, ye
       const mistake = MISTAKES[`${id} ${date} ${place.code}`];
       const value = mistake?.wrong === official ? mistake?.right : official;
 
-      if (value === undefined || value === null) {
+      if (!place.code || value === undefined || value === null) {
         continue;
       }
 
@@ -224,7 +251,7 @@ async function main() {
   const from = Number(values.from ?? thisYear - 1);
   const places = parseCsv(await readFile(`${DATA}places.csv`, 'utf8'));
   const provinces = parseCsv(await readFile(`${DATA}../provinces.csv`, 'utf8'));
-  const names = new Map([
+  const placeNames = new Map([
     [COUNTRY_ID, { code: COUNTRY, names: ['RATA-RATA', 'INDONESIA'] }],
     ...places.map((place) => [
       place.bps_id,
@@ -237,15 +264,13 @@ async function main() {
     throw new Error('BPS_API_KEY is empty');
   }
 
-  for (const { file, since, ...table } of TABLES) {
-    found.set(file, new Map());
-
+  for (const { file, since, names = placeNames, ...table } of TABLES) {
     for (let year = Math.max(from, since); year <= thisYear; year += 1) {
       const answer = await download(table.id, year);
 
       // The table of the wages has years without any number.
       if (answer?.tahun?.length) {
-        found.set(file, mergeDays(found.get(file), readTable(answer, names, { ...table, year })));
+        found.set(file, mergeDays(found.get(file) ?? new Map(), readTable(answer, names, { ...table, year })));
       }
     }
   }
