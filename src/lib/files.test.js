@@ -79,11 +79,11 @@ test('each city wage has the decision that it comes from', () => {
   const rows = parseCsv(cityWageCsv());
 
   assert.ok(rows.every(({ name, province, wage, url }) => name && province && wage !== '0' && url));
-  // The news of these governments does not have the number of a decision.
-  assert.deepEqual(
-    [...new Set(rows.filter(({ decision }) => !decision).map(({ year, province }) => `${province} ${year}`))],
-    ['Riau 2027', 'Kepulauan Riau 2027', 'Kalimantan Timur 2027'],
-  );
+
+  const decisionIn2027 = (wanted) => rows.find(({ year, code }) => year === '2027' && code === wanted).decision;
+
+  // Riau and Medan come from news, so they have no number. Makassar has its decision, and news names Bulukumba.
+  assert.deepEqual(['14.71', '12.71', '73.71', '73.02'].map(decisionIn2027), ['', '', '1991/XI/Tahun 2026', '']);
   assert.deepEqual(
     rows
       .filter(({ year, code }) => year === '2026' && code === '35.78')

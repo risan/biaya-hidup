@@ -96,41 +96,23 @@
     "year": 2027,
     "ump": 3410000,
     "umpUrl": "https://drive.usercontent.google.com/download?id=1KHsli7snBBWXvemlGKTQXVqr6z0chZ8p&export=download",
-    "files": [],
-    "without": [],
-    "unknown": [
-      "12.01",
-      "12.02",
-      "12.03",
+    "files": [
+      {
+        "number": "188.44/811/KPTS/2026",
+        "url": "https://www.antaranews.com/berita/5923388/daftar-lengkap-umk-sumatera-utara-2027-di-33-kabupaten-kota",
+        "paper": "Antara"
+      }
+    ],
+    "without": [
       "12.04",
-      "12.05",
-      "12.06",
-      "12.07",
-      "12.08",
-      "12.09",
-      "12.10",
       "12.11",
-      "12.12",
-      "12.13",
       "12.14",
       "12.15",
       "12.16",
       "12.17",
-      "12.18",
-      "12.19",
       "12.20",
-      "12.21",
-      "12.22",
-      "12.23",
       "12.24",
       "12.25",
-      "12.71",
-      "12.72",
-      "12.73",
-      "12.74",
-      "12.75",
-      "12.76",
-      "12.77",
       "12.78"
     ]
   },
@@ -139,8 +121,16 @@
     "year": 2027,
     "ump": 3383258,
     "umpUrl": "https://sumbar.antaranews.com/berita/791003/pemprov-sumbar-tetapkan-ump-2027-sebesar-rp338-juta-naik-629-persen",
-    "files": [],
-    "without": [],
+    "files": [
+      {
+        "number": "UMK 2027",
+        "url": "https://katasumbar.com/hasil-perhitungan-umk-di-bawah-ump-padang-akan-ikuti-upah-provinsi/",
+        "paper": "Katasumbar"
+      }
+    ],
+    "without": [
+      "13.71"
+    ],
     "unknown": [
       "13.01",
       "13.02",
@@ -154,7 +144,6 @@
       "13.10",
       "13.11",
       "13.12",
-      "13.71",
       "13.72",
       "13.73",
       "13.74",
@@ -174,7 +163,10 @@
         "isMinistry": true
       }
     ],
-    "without": ["14.04", "14.10"]
+    "without": [
+      "14.04",
+      "14.10"
+    ]
   },
   {
     "province": "14",
@@ -202,27 +194,37 @@
       }
     ],
     "without": [],
-    "unknown": ["15.01", "15.02", "15.04", "15.07", "15.08", "15.09", "15.72"]
+    "unknown": [
+      "15.01",
+      "15.02",
+      "15.04",
+      "15.07",
+      "15.08",
+      "15.09",
+      "15.72"
+    ]
   },
   {
     "province": "15",
     "year": 2027,
     "ump": 3711516,
     "umpUrl": "https://www.jambiupdate.co/read/2026/11/21/124224/tepat-waktu--gubernur-al-haris-tetapkan-sk-ump-jambi-2027-naik-rp240-ribu-jadi-rp371-juta/",
-    "files": [],
-    "without": [],
-    "unknown": [
+    "files": [
+      {
+        "number": "UMK 2027",
+        "url": "https://jambiupdate.co/read/2026/11/27/124285/resmi-diteken-gubernur-al-haris-kota-jambi-tertinggi-ini-daftar-lengkap-umk-dan-umsk-seprovinsi-jambi-2027",
+        "paper": "Jambi Update"
+      }
+    ],
+    "without": [
       "15.01",
       "15.02",
-      "15.03",
-      "15.04",
-      "15.05",
-      "15.06",
-      "15.07",
       "15.08",
       "15.09",
-      "15.71",
       "15.72"
+    ],
+    "unknown": [
+      "15.07"
     ]
   },
   {
@@ -289,16 +291,19 @@
       {
         "number": "749/KPTS/DISNAKERTRANS/2026",
         "url": "https://jdih.sumselprov.go.id/produk-hukum/download/11482"
+      },
+      {
+        "number": "UMK 2027",
+        "url": "https://www.antaranews.com/berita/5940581/umk-sumsel-2027-resmi-ditetapkan-ini-daftar-11-kabupaten-kota",
+        "paper": "Antara",
+        "namesOthers": true
       }
     ],
-    "without": [],
-    "unknown": [
+    "without": [
       "16.01",
       "16.09",
       "16.10",
       "16.11",
-      "16.13",
-      "16.71",
       "16.72",
       "16.73"
     ]
@@ -313,7 +318,13 @@
         "url": "https://api-minio.bengkuluprov.go.id/jdih-public/documents/2025sk0017647.pdf"
       }
     ],
-    "without": ["17.01", "17.04", "17.05", "17.07", "17.08"]
+    "without": [
+      "17.01",
+      "17.04",
+      "17.05",
+      "17.07",
+      "17.08"
+    ]
   },
   {
     "province": "17",
@@ -326,7 +337,12 @@
         "url": "https://drive.usercontent.google.com/download?id=164BV2RKwKFcQyAy7UgC-4MHDkhEoq0kQ&export=download"
       }
     ],
-    "without": ["17.01", "17.04", "17.05", "17.07"]
+    "without": [
+      "17.01",
+      "17.04",
+      "17.05",
+      "17.07"
+    ]
   },
   {
     "province": "18",
@@ -393,10 +409,15 @@
       {
         "number": "G/677/V.08/HK/2026",
         "url": "https://jdih.lampungprov.go.id/product-hukum/provinsi/11645/pdf/x"
+      },
+      {
+        "number": "UMK 2027",
+        "url": "https://lampost.co/lampung/5-daerah-di-lampung-tetapkan-umk-2027-di-atas-ump-ini-daftar-gaji-terbarunya/",
+        "paper": "Lampung Post",
+        "namesOthers": true
       }
     ],
-    "without": [],
-    "unknown": [
+    "without": [
       "18.02",
       "18.03",
       "18.04",
@@ -420,16 +441,37 @@
         "isMinistry": true
       }
     ],
-    "without": ["19.01", "19.02", "19.03", "19.04", "19.05", "19.06", "19.71"]
+    "without": [
+      "19.01",
+      "19.02",
+      "19.03",
+      "19.04",
+      "19.05",
+      "19.06",
+      "19.71"
+    ]
   },
   {
     "province": "19",
     "year": 2027,
     "ump": 4299000,
     "umpUrl": "https://babel.antaranews.com/berita/596811/resmi-ditetapkan-ump-babel-2027-naik-jadi-rp4299000",
-    "files": [],
-    "without": [],
-    "unknown": ["19.01", "19.02", "19.03", "19.04", "19.05", "19.06", "19.71"]
+    "files": [
+      {
+        "number": "UMK 2027",
+        "url": "https://www.detik.com/sumbagsel/berita/d-8803647/kenaikan-umk-2027-di-seluruh-wilayah-sumatera-bagian-selatan",
+        "paper": "detikcom"
+      }
+    ],
+    "without": [
+      "19.01",
+      "19.02",
+      "19.03",
+      "19.04",
+      "19.05",
+      "19.06",
+      "19.71"
+    ]
   },
   {
     "province": "21",
@@ -442,7 +484,11 @@
         "isMinistry": true
       }
     ],
-    "without": ["21.03", "21.04", "21.72"]
+    "without": [
+      "21.03",
+      "21.04",
+      "21.72"
+    ]
   },
   {
     "province": "21",
@@ -469,7 +515,14 @@
         "url": "https://drive.usercontent.google.com/download?id=1j30ppKjk3nZzdrnr9wOf1U3yCY5j9cjC&export=download"
       }
     ],
-    "without": ["31.01", "31.71", "31.72", "31.73", "31.74", "31.75"]
+    "without": [
+      "31.01",
+      "31.71",
+      "31.72",
+      "31.73",
+      "31.74",
+      "31.75"
+    ]
   },
   {
     "province": "32",
@@ -506,7 +559,10 @@
         "url": "https://jdih.jabarprov.go.id/page/eksekusi_download/32/2026kg0320740.pdf"
       }
     ],
-    "without": ["32.07", "32.79"]
+    "without": [
+      "32.07",
+      "32.79"
+    ]
   },
   {
     "province": "33",
@@ -531,7 +587,11 @@
         "url": "https://jdih.jatengprov.go.id/inventarisasi-hukum/file/kepgub_100-3-3-1-452_th_2026/sk_100.3.3.1-452_th_2026_auten.pdf"
       }
     ],
-    "without": ["33.05", "33.15", "33.71"]
+    "without": [
+      "33.05",
+      "33.15",
+      "33.71"
+    ]
   },
   {
     "province": "34",
@@ -618,7 +678,13 @@
         "url": "https://cloud-ng.baliprov.go.id/disnakeresdm/2025/12/PENGUMUMAN-DAN-SK-UMK-UMSK-TAHUN-2026.pdf"
       }
     ],
-    "without": ["51.01", "51.05", "51.06", "51.07", "51.08"]
+    "without": [
+      "51.01",
+      "51.05",
+      "51.06",
+      "51.07",
+      "51.08"
+    ]
   },
   {
     "province": "51",
@@ -631,7 +697,13 @@
         "url": "https://drive.usercontent.google.com/download?id=1mrcIxHZTXv9ModG--z5G7rRoMsDzmeUO&export=download"
       }
     ],
-    "without": ["51.01", "51.05", "51.06", "51.07", "51.08"]
+    "without": [
+      "51.01",
+      "51.05",
+      "51.06",
+      "51.07",
+      "51.08"
+    ]
   },
   {
     "province": "52",
@@ -770,9 +842,14 @@
     "year": 2027,
     "ump": 2602441,
     "umpUrl": "https://drive.usercontent.google.com/download?id=13SlnxKyModGDxbYTszgAhdox19qHnrOZ&export=download",
-    "files": [],
-    "without": [],
-    "unknown": [
+    "files": [
+      {
+        "number": "UMK 2027",
+        "url": "https://www.antaranews.com/berita/5939432/daftar-ump-ntt-2027-di-22-kabupaten-kota-cek-besarannya",
+        "paper": "Antara"
+      }
+    ],
+    "without": [
       "53.01",
       "53.02",
       "53.03",
@@ -793,7 +870,9 @@
       "53.18",
       "53.19",
       "53.20",
-      "53.21",
+      "53.21"
+    ],
+    "unknown": [
       "53.71"
     ]
   },
@@ -807,31 +886,22 @@
         "url": "https://jdih.pontianak.go.id/media/peraturan/2025/2025kepgub1355.pdf"
       }
     ],
-    "without": ["61.09"]
+    "without": [
+      "61.09"
+    ]
   },
   {
     "province": "61",
     "year": 2027,
     "ump": 3316862,
     "umpUrl": "https://kalbar.antaranews.com/berita/725035/ump-kalbar-2027-naik-859-persen-jadi-rp331-juta",
-    "files": [],
-    "without": [],
-    "unknown": [
-      "61.01",
-      "61.02",
-      "61.03",
-      "61.04",
-      "61.05",
-      "61.06",
-      "61.07",
-      "61.08",
-      "61.09",
-      "61.10",
-      "61.11",
-      "61.12",
-      "61.71",
-      "61.72"
-    ]
+    "files": [
+      {
+        "number": "1345/NAKERTRAN/2026",
+        "url": "https://jdih.pontianak.go.id/media/peraturan/2026/2026kepgub1345_NAKERTRAN_2026.pdf"
+      }
+    ],
+    "without": []
   },
   {
     "province": "62",
@@ -851,24 +921,14 @@
     "year": 2027,
     "ump": 3949697,
     "umpUrl": "https://kalteng.antaranews.com/berita/853547/upah-minimum-provinsi-kalimantan-tengah-2027-naik",
-    "files": [],
-    "without": [],
-    "unknown": [
-      "62.01",
-      "62.02",
-      "62.03",
-      "62.04",
-      "62.05",
-      "62.06",
-      "62.07",
-      "62.08",
-      "62.09",
-      "62.10",
-      "62.11",
-      "62.12",
-      "62.13",
-      "62.71"
-    ]
+    "files": [
+      {
+        "number": "100.3.3.1/321/2026",
+        "url": "https://www.detik.com/kalimantan/bisnis/d-8773267/umk-2027-kalteng-resmi-ditetapkan-barito-utara-tertinggi-rp-4-36-juta",
+        "paper": "detikcom"
+      }
+    ],
+    "without": []
   },
   {
     "province": "63",
@@ -881,30 +941,40 @@
         "isMinistry": true
       }
     ],
-    "without": ["63.01", "63.03", "63.04", "63.05", "63.06", "63.07", "63.11"],
-    "unknown": ["63.08"]
+    "without": [
+      "63.01",
+      "63.03",
+      "63.04",
+      "63.05",
+      "63.06",
+      "63.07",
+      "63.11"
+    ],
+    "unknown": [
+      "63.08"
+    ]
   },
   {
     "province": "63",
     "year": 2027,
     "ump": 4055221,
     "umpUrl": "https://kalsel.antaranews.com/berita/547267/pemprov-tetapkan-ump-kalsel-2027-naik-887-persen",
-    "files": [],
-    "without": [],
-    "unknown": [
+    "files": [
+      {
+        "number": "100.3.3.1/0871/KUM/2026",
+        "url": "https://www.antaranews.com/berita/5923199/daftar-umk-kalimantan-selatan-2027-ini-rincian-tiap-daerah",
+        "paper": "Antara"
+      }
+    ],
+    "without": [
       "63.01",
-      "63.02",
       "63.03",
       "63.04",
       "63.05",
       "63.06",
       "63.07",
       "63.08",
-      "63.09",
-      "63.10",
-      "63.11",
-      "63.71",
-      "63.72"
+      "63.11"
     ]
   },
   {
@@ -918,7 +988,9 @@
         "isMinistry": true
       }
     ],
-    "without": ["64.11"]
+    "without": [
+      "64.11"
+    ]
   },
   {
     "province": "64",
@@ -932,7 +1004,9 @@
         "isNews": true
       }
     ],
-    "without": ["64.11"]
+    "without": [
+      "64.11"
+    ]
   },
   {
     "province": "65",
@@ -952,9 +1026,24 @@
     "year": 2027,
     "ump": 4027901,
     "umpUrl": "https://kaltara.antaranews.com/berita/525755/ump-kaltara-tahun-2027-ditetapkan-sebesar-rp402-juta",
-    "files": [],
+    "files": [
+      {
+        "number": "100.3.3.1/560/2026",
+        "url": "https://www.antaranews.com/berita/5923205/daftar-umk-kalimantan-utara-2027-kabupaten-tarakan-tertinggi",
+        "paper": "Antara"
+      },
+      {
+        "number": "100.3.3.1/562/2026",
+        "url": "https://berita.nunukankab.go.id/view/umk-nunukan-2027-naik-rp207-ribu-umsk-pertambangan-tembus-rp406-juta",
+        "paper": "Pemkab Nunukan"
+      }
+    ],
     "without": [],
-    "unknown": ["65.01", "65.02", "65.03", "65.04", "65.71"]
+    "unknown": [
+      "65.01",
+      "65.02",
+      "65.04"
+    ]
   },
   {
     "province": "71",
@@ -1123,10 +1212,15 @@
       {
         "number": "1993/XI/Tahun 2026",
         "url": "https://drive.usercontent.google.com/download?id=1ymhsRZ86X_jwhloUvuU5RRcknjDUuCfj&export=download"
+      },
+      {
+        "number": "UMK 2027",
+        "url": "https://www.detik.com/sulsel/berita/d-8769693/daftar-umk-2027-di-sulsel-cek-besaran-makassar-dan-daerah-lainnya",
+        "paper": "detikcom",
+        "namesOthers": true
       }
     ],
-    "without": [],
-    "unknown": [
+    "without": [
       "73.01",
       "73.02",
       "73.03",
@@ -1191,10 +1285,14 @@
     "year": 2027,
     "ump": 3568198.74,
     "umpUrl": "https://sultra.antaranews.com/berita/549051/gubernur-tetapkan-ump-sultra-tahun-2027-naik-791-persen-jadi-rp357-juta",
-    "files": [],
-    "without": [],
-    "unknown": [
-      "74.01",
+    "files": [
+      {
+        "number": "UMK 2027",
+        "url": "https://www.sultraprov.go.id/berita/detail/ump-sultra-2027-naik-791-persen-gubernur-tetapkan-rp356-juta",
+        "isNews": true
+      }
+    ],
+    "without": [
       "74.02",
       "74.03",
       "74.04",
@@ -1202,15 +1300,18 @@
       "74.06",
       "74.07",
       "74.08",
-      "74.09",
       "74.10",
       "74.11",
       "74.12",
       "74.13",
       "74.14",
       "74.15",
-      "74.71",
       "74.72"
+    ],
+    "unknown": [
+      "74.01",
+      "74.09",
+      "74.71"
     ]
   },
   {
@@ -1220,7 +1321,14 @@
     "umpUrl": "https://infopublik.id/kategori/nusantara/998410/ump-gorontalo-2027-rp3748000-kenaikan-tertinggi-se-sulawesi-di-atas-khl",
     "files": [],
     "without": [],
-    "unknown": ["75.01", "75.02", "75.03", "75.04", "75.05", "75.71"]
+    "unknown": [
+      "75.01",
+      "75.02",
+      "75.03",
+      "75.04",
+      "75.05",
+      "75.71"
+    ]
   },
   {
     "province": "76",
@@ -1234,7 +1342,13 @@
       }
     ],
     "without": [],
-    "unknown": ["76.02", "76.03", "76.04", "76.05", "76.06"]
+    "unknown": [
+      "76.02",
+      "76.03",
+      "76.04",
+      "76.05",
+      "76.06"
+    ]
   },
   {
     "province": "76",
@@ -1253,10 +1367,19 @@
       {
         "number": "829 Tahun 2026",
         "url": "https://jdih.sulbarprov.go.id/common/dokumen/SALINAN%20SK%20NOMOR%20829%20TAHUN%202026.pdf"
+      },
+      {
+        "number": "UMK 2027",
+        "url": "https://sulbar.bpk.go.id/tiga-daerah-di-sulbar-tak-punya-umk-2027-pekerja-ikuti-ump-rp-35-juta/",
+        "paper": "SulbarOnline",
+        "namesOthers": true
       }
     ],
-    "without": [],
-    "unknown": ["76.03", "76.05", "76.06"]
+    "without": [
+      "76.03",
+      "76.05",
+      "76.06"
+    ]
   },
   {
     "province": "81",
@@ -1287,9 +1410,14 @@
     "year": 2027,
     "ump": 3584844,
     "umpUrl": "https://ambon.antaranews.com/berita/354559/pemerintah-tetapkan-kenaikan-75-persen-ump-maluku-2027",
-    "files": [],
-    "without": [],
-    "unknown": [
+    "files": [
+      {
+        "number": "4460 Tahun 2026",
+        "url": "https://www.antaranews.com/berita/5940593/daftar-upah-minimum-maluku-2027-umk-ambon-rp36-juta",
+        "paper": "Antara"
+      }
+    ],
+    "without": [
       "81.01",
       "81.02",
       "81.03",
@@ -1299,7 +1427,6 @@
       "81.07",
       "81.08",
       "81.09",
-      "81.71",
       "81.72"
     ]
   },
@@ -1399,7 +1526,15 @@
         "isMinistry": true
       }
     ],
-    "without": ["92.02", "92.03", "92.06", "92.07", "92.08", "92.11", "92.12"]
+    "without": [
+      "92.02",
+      "92.03",
+      "92.06",
+      "92.07",
+      "92.08",
+      "92.11",
+      "92.12"
+    ]
   },
   {
     "province": "93",
@@ -1412,16 +1547,31 @@
         "isMinistry": true
       }
     ],
-    "without": ["93.01", "93.02", "93.03", "93.04"]
+    "without": [
+      "93.01",
+      "93.02",
+      "93.03",
+      "93.04"
+    ]
   },
   {
     "province": "93",
     "year": 2027,
     "ump": 4771600,
     "umpUrl": "https://www.antaranews.com/berita/5939729/daftar-ump-papua-selatan-2027-di-4-kabupaten-ini-besarannya",
-    "files": [],
-    "without": [],
-    "unknown": ["93.01", "93.02", "93.03", "93.04"]
+    "files": [
+      {
+        "number": "UMK 2027",
+        "url": "https://www.antaranews.com/berita/5939729/daftar-ump-papua-selatan-2027-di-4-kabupaten-ini-besarannya",
+        "paper": "Antara"
+      }
+    ],
+    "without": [
+      "93.01",
+      "93.02",
+      "93.03",
+      "93.04"
+    ]
   },
   {
     "province": "94",
@@ -1434,24 +1584,39 @@
         "isMinistry": true
       }
     ],
-    "without": ["94.01", "94.02", "94.03", "94.05", "94.06", "94.07", "94.08"]
+    "without": [
+      "94.01",
+      "94.02",
+      "94.03",
+      "94.05",
+      "94.06",
+      "94.07",
+      "94.08"
+    ]
   },
   {
     "province": "94",
     "year": 2027,
     "ump": 4285848,
     "umpUrl": "https://papuatengah.antaranews.com/berita/95468/papua-tengah-pertahankan-ump-rp428-juta-pada-2027",
-    "files": [],
-    "without": [],
-    "unknown": [
+    "files": [
+      {
+        "number": "UMK 2027",
+        "url": "https://www.antaranews.com/berita/5939399/daftar-ump-papua-tengah-2027-di-8-kabupaten-cek-besarannya",
+        "paper": "Antara"
+      }
+    ],
+    "without": [
       "94.01",
       "94.02",
       "94.03",
-      "94.04",
       "94.05",
       "94.06",
       "94.07",
       "94.08"
+    ],
+    "unknown": [
+      "94.04"
     ]
   },
   {
@@ -1487,7 +1652,14 @@
         "isMinistry": true
       }
     ],
-    "without": ["96.01", "96.02", "96.03", "96.04", "96.05", "96.71"]
+    "without": [
+      "96.01",
+      "96.02",
+      "96.03",
+      "96.04",
+      "96.05",
+      "96.71"
+    ]
   },
   {
     "province": "96",
@@ -1496,6 +1668,13 @@
     "umpUrl": "https://papuatengah.antaranews.com/berita/93191/ump-papua-barat-daya-2027-sebesar-rp4042-juta",
     "files": [],
     "without": [],
-    "unknown": ["96.01", "96.02", "96.03", "96.04", "96.05", "96.71"]
+    "unknown": [
+      "96.01",
+      "96.02",
+      "96.03",
+      "96.04",
+      "96.05",
+      "96.71"
+    ]
   }
 ]

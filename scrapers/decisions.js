@@ -144,12 +144,16 @@ export function joinFiles(files, { without, unknown = [] }, regencies) {
 }
 
 // The provinces without a decision about the cities this year, although they had one before, or without any wage of this year.
+// A city that had a wage last year must have one in that decision too.
 // `ministry` has the rows of data/wages/provinces.csv.
 export function withoutDecision(decisions, { ministry, cityRows, provinces, regencies }, year) {
   const codesOf = (list) => new Set(list.map(({ province }) => province));
   const aboutCities = decisions.filter((decision) => coverageOf(decision, cityRows, regencies).hasCities);
   const earlier = codesOf(aboutCities.filter((decision) => decision.year < year));
-  const now = codesOf(aboutCities.filter((decision) => decision.year === year));
+  const hadWage = (code) => cityRows.some((row) => row.code === code && Number(row.year) === year - 1);
+  const now = codesOf(
+    aboutCities.filter((decision) => decision.year === year && !(decision.unknown ?? []).some(hadWage)),
+  );
   const all = codesOf(decisions.filter((decision) => decision.year === year));
   const wages = ministry.find((row) => Number(row.year) === year);
 
@@ -205,10 +209,10 @@ async function main() {
     }
 
     for (const file of decision.files) {
-      // Rows that were typed from a scan, or read before.
+      // Rows that were typed from a scan or from news, or read before. News can also name only places without a wage.
       const known = rows.filter((row) => isOfProvince(row) && row.decision === file.number);
 
-      if (known.length) {
+      if (known.length || file.paper || file.isNews) {
         files.push({ ...file, wages: new Map(known.map(({ code, wage }) => [code, Number(wage)])) });
         continue;
       }

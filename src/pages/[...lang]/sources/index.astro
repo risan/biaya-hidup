@@ -51,16 +51,16 @@ const onlyProvinces = Map.groupBy(
   decisions.filter(({ files }) => !files.length),
   ({ year }) => year,
 );
-const linksOf = ({ province, files }) =>
-  files[0].isNews
-    ? anchor(files[0].url, decisionName(files[0], provinceName(province)))
-    : m.decision_name({
-        province: provinceName(province),
-        number: formatList(
-          files.map(({ number, url }) => anchor(url, number)),
-          locale,
-        ),
-      });
+function linksOf({ province, files }) {
+  const name = provinceName(province);
+  const { news = [], signed = [] } = Object.groupBy(files, ({ isNews, paper }) => (isNews || paper ? 'news' : 'signed'));
+  const numbers = signed.map(({ number, url }) => anchor(url, number));
+
+  return [
+    ...(signed.length ? [m.decision_name({ province: name, number: formatList(numbers, locale) })] : []),
+    ...news.map((file) => `${anchor(file.url, decisionName(file, name))}${file.paper ? ` (${name})` : ''}`),
+  ].join('; ');
+}
 const ministryPlaces = ministry.regions.filter(inMinistry).length;
 ---
 

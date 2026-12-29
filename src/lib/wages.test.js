@@ -123,16 +123,20 @@ test('an entry with only the wage of the province needs a source, and its cities
   });
 });
 
-test('the regulation of the ministry can come after the decisions of the governor', () => {
+test('the regulation of the ministry or news can name the places that the decisions of the governor do not', () => {
   const [decision] = decisions.filter(({ province, year }) => province === '73' && year === 2027);
-  const { files, unknown } = decision;
-  const later = { ...decision, files: [...files, { number: '1', isMinistry: true }], without: unknown, unknown: [] };
+  const files = decision.files.filter(({ paper }) => !paper);
 
-  assert.doesNotThrow(() => checkDecisions([later], cityRows));
-  assert.equal(fileOf('73.01', later).number, '1');
-  assert.equal(fileOf('73.71', later).number, '1991/XI/Tahun 2026');
-  // Without the regulation, no file says that the other places have no wage of their own.
-  assert.throws(() => checkDecisions([{ ...later, files }], cityRows), /No file says/);
+  for (const kind of ['isMinistry', 'namesOthers']) {
+    const later = { ...decision, files: [...files, { number: '1', [kind]: true }] };
+
+    assert.doesNotThrow(() => checkDecisions([later], cityRows));
+    assert.equal(fileOf('73.01', later).number, '1');
+    assert.equal(fileOf('73.71', later).number, '1991/XI/Tahun 2026');
+  }
+
+  // Without them, no file says that the other places have no wage of their own.
+  assert.throws(() => checkDecisions([{ ...decision, files }], cityRows), /No file says/);
 });
 
 test('no city wage is lower than the one of the province, and each rises a little every year', () => {
@@ -178,7 +182,7 @@ test('the wage of the ministry counts before the one of our decision, with its o
   });
 });
 
-test('the wages that were typed from scans are right', () => {
+test('the wages that were typed from scans and news are right', () => {
   const typed = [
     // Yogyakarta, Sleman, Bantul, Kulon Progo, Gunungkidul.
     [2026, ['34.71', 2827593], ['34.04', 2624387], ['34.02', 2509001], ['34.01', 2504520], ['34.03', 2468378]],
@@ -205,6 +209,10 @@ test('the wages that were typed from scans are right', () => {
     // Sanggau, Melawi, Sintang, Kapuas Hulu, Ketapang, Kayong Utara.
     [2026, ['61.03', 3121747], ['61.10', 3109431], ['61.05', 3187965], ['61.06', 3106259], ['61.04', 3561801]],
     [2026, ['61.11', 3370586]],
+    // The same in 2027, from Ketapang to Kapuas Hulu, as in the table.
+    [2027, ['61.04', 3837128], ['61.11', 3618456], ['61.72', 3563682], ['61.02', 3533412], ['61.07', 3521047.95]],
+    [2027, ['61.71', 3481574], ['61.08', 3463420], ['61.01', 3455833], ['61.05', 3413785], ['61.03', 3389655]],
+    [2027, ['61.09', 3384977], ['61.10', 3369644], ['61.12', 3367918], ['61.06', 3367325]],
     // Bali: Badung, Denpasar, Gianyar, Tabanan. Then Kupang.
     [2026, ['51.03', 3791002.57], ['51.71', 3499878.78], ['51.04', 3316798.48], ['51.02', 3287678.87]],
     [2026, ['53.71', 2532852.79]],
@@ -239,6 +247,33 @@ test('the wages that were typed from scans are right', () => {
     [2027, ['64.02', 4287589], ['64.08', 4272028], ['64.01', 4082597], ['64.74', 4072934]],
     // Ambon.
     [2026, ['81.71', 3381225]],
+    // North Sumatra, from Medan to Pematangsiantar, as in the news.
+    [2027, ['12.71', 4595310], ['12.07', 4288986], ['12.19', 4185000], ['12.06', 4061141.39], ['12.10', 3945000]],
+    [2027, ['12.22', 3907000], ['12.18', 3840823], ['12.73', 3822201.23], ['12.23', 3805495], ['12.09', 3773259.23]],
+    [2027, ['12.21', 3745018.21], ['12.03', 3742949], ['12.01', 3672524], ['12.75', 3610740.12], ['12.77', 3609860]],
+    [2027, ['12.05', 3599749], ['12.12', 3592993], ['12.08', 3584660], ['12.74', 3580083], ['12.13', 3579134.47]],
+    [2027, ['12.02', 3504000], ['12.76', 3411691], ['12.72', 3411167]],
+    // Jambi, without Tanjung Jabung Timur. From news.
+    [2027, ['15.71', 4142653], ['15.05', 3924716], ['15.06', 3806920], ['15.03', 3773632], ['15.04', 3719292]],
+    // Palembang, Musi Rawas Utara. From news.
+    [2027, ['16.71', 4487593], ['16.13', 4333818]],
+    // Central Kalimantan. From news.
+    [2027, ['62.01', 4260660.07], ['62.02', 4076409.11], ['62.03', 4001636], ['62.04', 4348843], ['62.05', 4368780.84]],
+    [
+      2027,
+      ['62.06', 4025761.21],
+      ['62.07', 4338666.14],
+      ['62.08', 4220762.76],
+      ['62.09', 4204763],
+      ['62.10', 4122279.56],
+    ],
+    [2027, ['62.11', 3977167], ['62.12', 4327805], ['62.13', 4011243], ['62.71', 4016320.28]],
+    // South Kalimantan. From news.
+    [2027, ['63.02', 4240375], ['63.71', 4206974], ['63.09', 4168368.57], ['63.72', 4154516], ['63.10', 4068115.46]],
+    // Tarakan, Nunukan. From news.
+    [2027, ['65.71', 5054014], ['65.03', 4052348.77]],
+    // Ambon. From news.
+    [2027, ['81.71', 3603997]],
   ];
 
   for (const [year, ...wages] of typed) {

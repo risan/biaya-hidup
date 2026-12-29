@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { provinces, regencies } from './data.js';
-import { coverageOf, isWage } from './decisions.js';
+import { coverageOf, isWage, namesOthers } from './decisions.js';
 import { ministry } from './ministry.js';
 import { changeOf } from './prices.js';
 import { DATA_DIR, load } from './survey.js';
@@ -81,9 +81,7 @@ export function checkDecisions(decisions, cityRows) {
     throw new Error(`Wrong "ump" or "umpUrl" for ${wrong.province} in ${wrong.year}`);
   }
 
-  const unsure = decisions.find(
-    ({ files, without }) => without.length && files.length > 1 && !files.some(({ isMinistry }) => isMinistry),
-  );
+  const unsure = decisions.find(({ files, without }) => without.length && files.length > 1 && !files.some(namesOthers));
 
   if (unsure) {
     throw new Error(`No file says that a place in ${unsure.province} has no wage of its own in ${unsure.year}`);
@@ -122,11 +120,10 @@ export function cityWage(code, { year }) {
   return row ? Number(row.wage) : null;
 }
 
-// The file with the wage of a city or regency, or the one that says that it has none: only the regulation of the ministry
-// can say that when there are more files.
+// The file with the wage of a city or regency, or the one that says that it has none.
 export const fileOf = (code, { year, files }) =>
   files.find(({ number }) => number === rowByCity.get(`${year} ${code}`)?.decision) ??
-  files.find(({ isMinistry }) => isMinistry || files.length === 1);
+  files.find((file) => files.length === 1 || namesOthers(file));
 
 export const isUnknown = (code, { unknown = [] }) => unknown.includes(code);
 
