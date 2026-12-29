@@ -15,13 +15,20 @@ const age = (from, to) => (Date.parse(to) - Date.parse(from)) / DAY;
 // Gives each day without a price the last one before it: [100, null, 120] is [100, 100, 120].
 export function fillForward(prices, dates) {
   let last = -1;
+  let isOld = true;
 
   return prices.map((price, index) => {
     if (price !== null) {
       last = index;
+      isOld = false;
+
+      return price;
     }
 
-    return last >= 0 && age(dates[last], dates[index]) <= MAX_AGE ? prices[last] : null;
+    // Reading dates is slow, so it stops at the first day that is too late.
+    isOld ||= age(dates[last], dates[index]) > MAX_AGE;
+
+    return isOld ? null : prices[last];
   });
 }
 
@@ -67,12 +74,19 @@ const mean = (prices) => prices.reduce((total, price) => total + price, 0) / pri
 // The average of the province averages, as the source does it: a province with ten cities counts as much as one with two.
 // `provinces` has the province of each price.
 export function average(prices, provinces) {
-  const byProvince = Map.groupBy(
-    prices.map((price, index) => ({ price, province: provinces[index] })).filter(({ price }) => price !== null),
-    ({ province }) => province,
-  );
+  const groups = new Map();
 
-  return byProvince.size ? mean([...byProvince.values()].map((group) => mean(group.map(({ price }) => price)))) : null;
+  prices.forEach((price, index) => {
+    if (price !== null) {
+      const group = groups.get(provinces[index]) ?? { total: 0, count: 0 };
+
+      group.total += price;
+      group.count += 1;
+      groups.set(provinces[index], group);
+    }
+  });
+
+  return groups.size ? mean([...groups.values()].map(({ total, count }) => total / count)) : null;
 }
 
 // The average of the cities on the last day, and from there back in time by the change in the cities that have a price
