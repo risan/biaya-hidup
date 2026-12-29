@@ -23,7 +23,11 @@ import {
 import { minimumWageOf } from './wages.js';
 import * as m from '../paraglide/messages.js';
 
-export function decisionName({ number, isMinistry, isNews }, province) {
+export function decisionName({ number, isMinistry, isNews, paper }, province) {
+  if (paper) {
+    return m.paper_news_name({ paper });
+  }
+
   if (isNews) {
     return m.government_news_name({ province });
   }

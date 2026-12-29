@@ -9,7 +9,7 @@ since 2024.
 
 The minimum wage of each province (UMP) comes from the Ministry of Manpower, by year since 2016. Cities and regencies
 can have one of their own (UMK), never lower, which comes from the decisions of the governors and a regulation of the
-ministry. We have 36 provinces so far, 16 of them for 2027, and some only in part.
+ministry. We have 37 provinces so far, 29 of them for 2027, and some only in part.
 In Jakarta and some others, no place has one.
 
 The cost of a decent life (KHL) of each province comes from the Ministry of Manpower. We have 2025, the basis of the
@@ -240,8 +240,17 @@ so it is not a separate check.
 - Files with `isNews` are news on the site of a provincial government that has all wages of the province, typed by hand.
   Their number comes from other news and only joins the two files; for East Kalimantan it is the number of an announcement,
   so the site does not show it. The amounts there can be without the cents. When the decision itself appears, use that one.
+- Files with `paper` are news of a newspaper or a city, for a decision that we could not find. Use a wage only when the news
+  says that it was decided, with the number of the decision or in a list whose other wages match their decisions, and when
+  a second source has the same amount. A proposal of a wage council is not enough. "No decision found yet" does not mean
+  `without`. Look for the decision itself later: 15 provinces of 2027 have such a file. Some places are `unknown` on purpose: the
+  newspapers have a wage of 2027 for Tanjung Jabung Timur that does not match its own rise, and Antara could not verify
+  those of Bulungan, Malinau and Tana Tidung.
+- A file with `namesOthers` says which places have no wage of their own in a province with more files.
+- The UMP of Central Sulawesi for 2027 is Rp3,452,372 in the list of the ministry, but its labour office says that it was
+  rounded to Rp3,453,000. Compare it with the decision, or with the file of the ministry in January.
 - `.github/workflows/decisions.yml` fails in January and February while a province has no wage of the new year, or
-  no new decision about its cities although it had one before.
+  no new decision about its cities although it had one before, or while a city with a wage last year is `unknown`.
 - `data/wages/khl.csv` has the cost of a decent life (KHL), typed by hand. The ministry published it on Instagram in
   December 2025, and Medcom and Kontan have the same 38 numbers. The site compares the KHL of a year with the UMP of the
   next one, because the governors do the same. **Once a year**, add a row when all provinces are known, and name its

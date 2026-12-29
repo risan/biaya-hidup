@@ -134,6 +134,23 @@ test('a province needs a decision about its cities when it had one before, and e
   assert.deepEqual(missing(2028), ['32', '33', '34', '36']);
 });
 
+test('a city that had a wage last year is not forgotten when the others of its province are known', () => {
+  const files = [{ number: '1' }];
+  const decisions = [
+    { province: '53', year: 2026, files, without: ['53.01'] },
+    { province: '53', year: 2027, files, without: ['53.01'], unknown: ['53.71'] },
+  ];
+  const data = {
+    ministry: [],
+    cityRows: [{ year: '2026', code: '53.71', wage: '2532852.79', decision: '1' }],
+    provinces: [{ code: '53' }],
+    regencies: [{ code: '53.01' }, { code: '53.71' }],
+  };
+
+  assert.equal(withoutDecision(decisions, data, 2027).length, 1);
+  assert.equal(withoutDecision(decisions, { ...data, cityRows: [] }, 2027).length, 0);
+});
+
 test('the regulation of the ministry is read from the part about the province', () => {
   const annex = `NOMOR 18 TAHUN 2026 TENTANG PEDOMAN BANTUAN SUBSIDI GAJI/UPAH Menimbang : a. bahwa
 KABUPATEN/KOTA UPAH MINIMUM KABUPATEN/KOTA 2026 (Dalam Rupiah)

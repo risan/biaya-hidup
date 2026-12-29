@@ -123,16 +123,20 @@ test('an entry with only the wage of the province needs a source, and its cities
   });
 });
 
-test('the regulation of the ministry can come after the decisions of the governor', () => {
+test('the regulation of the ministry or news can name the places that the decisions of the governor do not', () => {
   const [decision] = decisions.filter(({ province, year }) => province === '73' && year === 2027);
-  const { files, unknown } = decision;
-  const later = { ...decision, files: [...files, { number: '1', isMinistry: true }], without: unknown, unknown: [] };
+  const files = decision.files.filter(({ paper }) => !paper);
 
-  assert.doesNotThrow(() => checkDecisions([later], cityRows));
-  assert.equal(fileOf('73.01', later).number, '1');
-  assert.equal(fileOf('73.71', later).number, '1991/XI/Tahun 2026');
-  // Without the regulation, no file says that the other places have no wage of their own.
-  assert.throws(() => checkDecisions([{ ...later, files }], cityRows), /No file says/);
+  for (const kind of ['isMinistry', 'namesOthers']) {
+    const later = { ...decision, files: [...files, { number: '1', [kind]: true }] };
+
+    assert.doesNotThrow(() => checkDecisions([later], cityRows));
+    assert.equal(fileOf('73.01', later).number, '1');
+    assert.equal(fileOf('73.71', later).number, '1991/XI/Tahun 2026');
+  }
+
+  // Without them, no file says that the other places have no wage of their own.
+  assert.throws(() => checkDecisions([{ ...decision, files }], cityRows), /No file says/);
 });
 
 test('no city wage is lower than the one of the province, and each rises a little every year', () => {
@@ -205,6 +209,10 @@ test('the wages that were typed from scans are right', () => {
     // Sanggau, Melawi, Sintang, Kapuas Hulu, Ketapang, Kayong Utara.
     [2026, ['61.03', 3121747], ['61.10', 3109431], ['61.05', 3187965], ['61.06', 3106259], ['61.04', 3561801]],
     [2026, ['61.11', 3370586]],
+    // The same in 2027, from Ketapang to Kapuas Hulu, as in the table.
+    [2027, ['61.04', 3837128], ['61.11', 3618456], ['61.72', 3563682], ['61.02', 3533412], ['61.07', 3521047.95]],
+    [2027, ['61.71', 3481574], ['61.08', 3463420], ['61.01', 3455833], ['61.05', 3413785], ['61.03', 3389655]],
+    [2027, ['61.09', 3384977], ['61.10', 3369644], ['61.12', 3367918], ['61.06', 3367325]],
     // Bali: Badung, Denpasar, Gianyar, Tabanan. Then Kupang.
     [2026, ['51.03', 3791002.57], ['51.71', 3499878.78], ['51.04', 3316798.48], ['51.02', 3287678.87]],
     [2026, ['53.71', 2532852.79]],

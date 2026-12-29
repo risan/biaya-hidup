@@ -110,9 +110,9 @@ export function cityWageCsv() {
     regencies
       .filter(({ code, provinceCode }) => provinceCode === decision.province && !isUnknown(code, decision))
       .map(({ code, region, province }) => {
-        const { number, url, isNews } = fileOf(code, decision);
+        const { number, url, isNews, paper } = fileOf(code, decision);
 
-        return [decision.year, code, region, province, cityWage(code, decision), isNews ? null : number, url];
+        return [decision.year, code, region, province, cityWage(code, decision), isNews || paper ? null : number, url];
       }),
   );
 

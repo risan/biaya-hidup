@@ -101,11 +101,13 @@ test('the page of a city has its own wage with the decision, and the one of its 
   await expect(page.getByRole('link', { name: /Keputusan Gubernur Lampung Nomor G\// }).first()).toBeVisible();
   await page.goto('/kota/pekanbaru/');
   await expect(page.getByRole('link', { name: 'Berita resmi Pemerintah Provinsi Riau' })).toBeVisible();
+  await page.goto('/kota/medan/');
+  await expect(page.getByRole('link', { name: 'Berita Antara', exact: true })).toBeVisible();
   await page.goto('/en/sources/');
   await expect(page.getByRole('link', { name: 'Official news of the government of Riau', exact: true })).toBeVisible();
   await expect(page.locator('main')).not.toContainText('844/11/2026');
   await page.goto('/kota/kab-pringsewu/');
-  await expect(page.locator('main')).toContainText('Kami belum menemukan sumber resmi');
+  await expect(page.locator('main')).toContainText('Kami belum menemukan sumber yang jelas');
   await page.goto('/kota/jakarta-selatan/');
   await expect(page.locator('main')).toContainText('Upah ini berlaku di seluruh Jakarta.');
 });
@@ -127,7 +129,7 @@ test('the page of a city has the wage of this year with its source, and the year
     await page.goto(`/kota/${slug}/`);
     await expect(main).toContainText(`(UMP) ${name} tahun ${year} adalah Rp${wage.toLocaleString('id-ID')} per bulan`);
     await expect(page.getByRole('link', { name: `UMP ${year}`, exact: true })).toHaveAttribute('href', url);
-    await expect(main.getByText('Kami belum menemukan sumber resmi')).toHaveCount(years.length ? 1 : 0);
+    await expect(main.getByText('Kami belum menemukan sumber yang jelas')).toHaveCount(years.length ? 1 : 0);
 
     if (years.length) {
       await expect(main).toContainText(`punya upah minimum sendiri (UMK) pada tahun ${years.join(' dan ')}.`);
