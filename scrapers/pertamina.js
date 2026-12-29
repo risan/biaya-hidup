@@ -9,6 +9,7 @@ const NOT_USED = ['PERTAMAX PERTASHOP', 'PERTAMINA BIOSOLAR NON SUBSIDI'];
 // In rupiah per litre.
 const [LOWEST, HIGHEST] = [5000, 60_000];
 const LARGEST_JUMP = 2;
+const MAX_DAYS_EARLY = 7;
 
 // The source writes 24200, "Rp 10.000", and 0 for a fuel that is not sold there.
 export function readPrice(text) {
@@ -118,6 +119,13 @@ export async function update(directory, today) {
   // The date of the last list, and the last day when it was seen.
   const saved = await loadJson('list');
   const list = readList(await loadJson('source/prices'), { fuels, regions });
+
+  // As with LPG, Pertamina can publish a list before it starts.
+  if (list.date > today && list.date <= addDays(today, MAX_DAYS_EARLY)) {
+    console.log(`The list of ${list.date} waits for its first day`);
+
+    return;
+  }
 
   if (list.date < saved.date || !(list.date <= today)) {
     throw new Error(`The price list is of ${list.date}, and the last one was of ${saved.date}`);

@@ -1,4 +1,6 @@
-// Daily retail prices of 21 foods in the traditional markets that Bank Indonesia surveys (PIHPS).
+// Daily retail prices of 21 foods in the traditional markets that Bank Indonesia surveys (PIHPS). Bank Indonesia refuses
+// GitHub, so the container at home saves its answers in data/retail/source (home-fetcher/README.md), and this reads them.
+// With --from, it downloads the days itself, which only works from a home connection.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -10,6 +12,8 @@ const DAY = 86_400_000;
 // One year for all cities takes the server more than 40 seconds; three months take 3.
 const MAX_DAYS = 92;
 const PAUSE = 1000;
+// In days. Since 2017, no holiday was longer than 7, so then the container at home or the source has stopped.
+const MAX_AGE = 10;
 // The official average of all cities, which can jump when only a few cities report.
 const NATIONAL = 'official';
 const TRADITIONAL_MARKETS = 1;
@@ -80,6 +84,10 @@ export function readTable(rows, codes) {
 
       if (value) {
         const day = `${date[3]}-${date[2]}-${date[1]}`;
+
+        if (Number.isNaN(Date.parse(day)) || isoDay(Date.parse(day)) !== day) {
+          throw new Error(`Unexpected date ${key}`);
+        }
 
         days.set(day, { ...days.get(day), [column]: value });
       }
@@ -172,50 +180,84 @@ async function download(food, from, to) {
   }
 }
 
+// The last day on which every food has prices. The container at home starts its next download two weeks before it, so this
+// must be in the same commit as the prices.
+const SAVED = `${DATA}retail/saved.txt`;
+const readSaved = async (food) => JSON.parse(await readFile(`${DATA}retail/source/${food}.json`, 'utf8')).data;
+
+// Saves the prices of a food, each year in its own file. Returns the newest day.
+async function save(id, days) {
+  for (const [year, found] of Map.groupBy(days, ([day]) => day.slice(0, 4))) {
+    const path = `${DATA}retail/${id}/${year}.csv`;
+
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, toCsv(mergeDays(await readDays(path), found)));
+  }
+
+  return [...days.keys()].sort().at(-1) ?? '';
+}
+
+// `days` has the newest day of each food.
+export function lastDay(days, today) {
+  const last = days.toSorted()[0];
+  const future = days.find((day) => day > today);
+
+  if (future) {
+    throw new Error(`Prices of ${future}, which is after today`);
+  }
+
+  if (!last || Date.parse(today) - Date.parse(last) > MAX_AGE * DAY) {
+    throw new Error(
+      `A food has no new prices since ${last || 'the start'}. Check the container at home: home-fetcher/README.md.`,
+    );
+  }
+
+  return last;
+}
+
 async function main() {
   const { values } = parseArgs({ options: { from: { type: 'string' }, to: { type: 'string' } } });
-  const to = values.to ?? isoDay(Date.now() + 7 * 3_600_000);
-  // Cities can report some days late, and the source then fills in the old days.
-  const from = values.from ?? isoDay(Date.parse(to) - 14 * DAY);
+  const today = isoDay(Date.now() + 7 * 3_600_000);
   const foods = parseCsv(await readFile(`${DATA}foods.csv`, 'utf8'));
   const cities = parseCsv(await readFile(`${DATA}cities.csv`, 'utf8'));
   const codes = new Map(cities.map((city) => [cityKey(city.source_province, city.source_name), city.code]));
 
-  let newest = '';
+  if (values.from || values.to) {
+    const to = values.to ?? today;
+    const from = values.from ?? isoDay(Date.parse(to) - 14 * DAY);
+    const newest = [];
 
-  const ranges = splitRange(from, to);
-
-  if (!ranges.length) {
-    throw new Error(`No days between ${from} and ${to}`);
-  }
-
-  for (const [start, end] of ranges) {
-    let count = 0;
-
-    for (const food of foods) {
-      const found = readTable(await download(food.source_id, start, end), codes);
-
-      if (found.size) {
-        const path = `${DATA}retail/${food.id}/${start.slice(0, 4)}.csv`;
-
-        await mkdir(dirname(path), { recursive: true });
-        await writeFile(path, toCsv(mergeDays(await readDays(path), found)));
-        count += found.size;
-        newest = [newest, ...found.keys()].sort().at(-1);
+    for (const [start, end] of splitRange(from, to)) {
+      for (const food of foods) {
+        newest.push(await save(food.id, readTable(await download(food.source_id, start, end), codes)));
+        await wait(PAUSE);
       }
 
-      await wait(PAUSE);
+      console.log(`${start} to ${end}`);
     }
 
-    console.log(`${start} to ${end}: ${count} days of prices`);
+    if (!newest.some(Boolean)) {
+      throw new Error(`No prices from ${from} to ${to}`);
+    }
+
+    return;
   }
 
-  // The longest holiday is shorter, so the source has changed or stopped.
-  if (!values.from && !newest) {
-    throw new Error(`No prices since ${from}`);
+  // First all files, so that a bad one changes nothing.
+  const tables = await Promise.all(
+    foods.map(async (food) => [food.id, readTable(await readSaved(food.source_id), codes)]),
+  );
+  const last = lastDay(
+    tables.map(([, days]) => [...days.keys()].sort().at(-1) ?? ''),
+    today,
+  );
+
+  for (const [id, days] of tables) {
+    await save(id, days);
   }
 
-  console.log(`Newest prices: ${newest || 'none'}`);
+  await writeFile(SAVED, `${last}\n`);
+  console.log(`Prices until ${last}`);
 }
 
 if (import.meta.main) {

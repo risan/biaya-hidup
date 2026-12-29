@@ -234,7 +234,8 @@ so it is not a separate check.
 - Files with `isNews` are news on the site of a provincial government that has all wages of the province, typed by hand.
   Their number comes from other news and only joins the two files; for East Kalimantan it is the number of an announcement,
   so the site does not show it. The amounts there can be without the cents. When the decision itself appears, use that one.
-- `.github/workflows/decisions.yml` fails in January and February while a province of last year has no new decision.
+- `.github/workflows/decisions.yml` fails in January and February while a province has no wage of the new year, or
+  no new decision although it had one before.
 - `data/wages/khl.csv` has the cost of a decent life (KHL), typed by hand. The ministry published it on Instagram in
   December 2025, and Medcom and Kontan have the same 38 numbers. The site compares the KHL of a year with the UMP of the
   next one, because the governors do the same. **Once a year**, add a row when all provinces are known, and name its
@@ -258,10 +259,11 @@ The 3,000 kcal, the 3 adults and the 45% are those of the Asia Floor Wage Allian
   `energy` is the energy of 100 grams, and `edible` is the percentage that can be eaten. These two come from the food in
   `table_code`. Chicken has the numbers of a thigh with its bone, because the market sells it with bones. A litre of oil
   weighs 0.9 kg.
-- `scrapers/living-wage.js` runs on the 5th of each month, and saves the middle price of the last month in each city in
-  `data/living-wage/prices.csv`. For rice, eggs, chicken and oil it uses the daily prices in `data/sp2kp`. It saves nothing
-  when a food has a price in fewer than 350 cities, or no normal price in a province, or when its middle price changed by more
+- `scrapers/living-wage.js` runs on the 5th of each month, and again on the next two days when that failed. It saves the
+  middle price of the last month in each city in `data/living-wage/prices.csv`. For rice, eggs, chicken and oil it uses
+  the daily prices in `data/sp2kp`. It saves nothing when a food has a price in fewer than 350 cities, or no normal price in a province, or when its middle price changed by more
   than 1.6 times. When such a change is right, run it with `--accept tempe,kangkung`, or start the workflow by hand with these foods.
+  It reads the month after the last saved one, so a month that failed comes first. `--month 2026-11` reads the last month again.
 - A price that is more than 5 times higher or lower than the middle price of its province counts as a mistake. In a province
   with fewer than 3 prices, the middle price of the country decides that. A place without a price, or with a mistake, gets
   the middle one of the normal prices in its province. The page marks these prices.
@@ -424,9 +426,9 @@ The same way for both food surveys:
 ## Update the Data
 
 ```bash
-npm run scrape                                          # the last 14 days
-npm run scrape -- --from 2020-01-01 --to 2020-12-31     # another range
-node scrapers/sp2kp.js                                  # the Ministry of Trade, the last 14 days
+npm run scrape                                          # Bank Indonesia, from the files saved at home
+npm run scrape -- --from 2020-01-01 --to 2020-12-31     # another range, only from a home connection
+node scrapers/sp2kp.js                                  # the Ministry of Trade, from 14 days before the last saved day
 node scrapers/sayurbox.js                               # the online shop, today
 node scrapers/bps.js                                    # inflation, this year and the last one
 node scrapers/bps.js --from 1979                        # inflation, everything
@@ -438,9 +440,9 @@ node scrapers/books.js                                  # rent, school fees and 
 node scrapers/living-wage.js                            # the food prices of our living wage, the last month
 ```
 
-GitHub Actions collects the survey of Bank Indonesia twice a day, the Ministry of Trade and the shop once a day, inflation on the first ten days of each month, income and spending and the food of the living wage once a month, and reads the minimum wages when a new file arrives. It commits the changes. Cloudflare then builds the site.
+GitHub Actions reads the survey of Bank Indonesia when the container at home sends it in the evening (see [`home-fetcher`](home-fetcher/README.md)). It collects the Ministry of Trade and the shop once a day, inflation on the first ten days of each month, income and spending and the food of the living wage once a month, and reads the minimum wages when a new file arrives. It commits the changes. Cloudflare then builds the site.
 
-The collector of Bank Indonesia stops at an unknown city, a price it cannot read, or when there is no price for 14 days. For a new city, add a
+The collector of Bank Indonesia stops at an unknown city, a price it cannot read, or when a food has no price for 10 days. For a new city, add a
 line to `data/cities.csv`.
 
 ## Visits
@@ -470,6 +472,7 @@ npm run test:e2e
 | Path | Contents |
 |---|---|
 | `data/retail/<food>/<year>.csv` | The prices as collected |
+| `data/retail/saved.txt` | The last day on which every food has prices. The container at home starts two weeks before it |
 | `data/sp2kp/<food>/<month>.csv` | The prices of the Ministry of Trade as collected |
 | `data/{foods,cities,provinces}.csv` | The names and codes. `regencies.csv` has all 514 cities and regencies |
 | `data/borders/` | The borders for the map, from [Wilayah ID](https://github.com/risan/wilayah-id) |

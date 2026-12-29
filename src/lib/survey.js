@@ -25,7 +25,8 @@ export function createSurvey({ folder, foods, regions, provinceOf }) {
 
   function readFood(id) {
     const byDate = new Map(rowsByFood.get(id).map((row) => [row.date, row]));
-    const column = (name) => dates.map((date) => Number(byDate.get(date)?.[name]) || null);
+    const rows = dates.map((date) => byDate.get(date));
+    const column = (name) => rows.map((row) => Number(row?.[name]) || null);
     const original = new Map(regions.map(({ code }) => [code, column(code)]));
     const raw = new Map([...original].map(([code, prices]) => [code, withoutMistakes(prices)]));
     const filled = new Map([...raw].map(([code, prices]) => [code, fillForward(prices, dates)]));

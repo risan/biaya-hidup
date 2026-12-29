@@ -145,12 +145,14 @@ export function joinFiles(files, { without, unknown = [] }, regencies) {
   return joined;
 }
 
-// The provinces that had a decision about an earlier year, and have none about this year.
-export function withoutDecision(decisions, year) {
+// The provinces without a decision about this year, although they had one before, or the ministry has no wage for them yet.
+// `ministry` has the rows of data/wages/provinces.csv. A province without wages of cities, such as Jakarta, needs its own.
+export function withoutDecision(decisions, ministry, codes, year) {
   const earlier = new Set(decisions.filter((decision) => decision.year < year).map(({ province }) => province));
   const now = decisions.filter((decision) => decision.year === year).map(({ province }) => province);
+  const wages = ministry.find((row) => Number(row.year) === year);
 
-  return [...earlier].filter((province) => !now.includes(province));
+  return codes.filter((code) => !now.includes(code) && (earlier.has(code) || !wages?.[code]));
 }
 
 async function main() {
@@ -160,10 +162,14 @@ async function main() {
 
   if (process.argv.includes('--check')) {
     const year = new Date(Date.now() + 7 * 3_600_000).getUTCFullYear();
-    const missing = withoutDecision(decisions, year).map((code) => provinces.get(code));
+    const missing = withoutDecision(decisions, await load('wages/provinces'), [...provinces.keys()], year).map((code) =>
+      provinces.get(code),
+    );
 
     if (missing.length) {
-      throw new Error(`Add the decisions about ${year} to data/wages/decisions.json: ${missing.join(', ')}`);
+      throw new Error(
+        `Add the decisions about ${year} to data/wages/decisions.json, of the cities or else of the province: ${missing.join(', ')}`,
+      );
     }
 
     return;

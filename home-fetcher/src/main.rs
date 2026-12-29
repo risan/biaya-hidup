@@ -1,6 +1,7 @@
-//! Downloads the Excel files with the minimum wages from the Ministry of Manpower, and the prices of fuel and LPG of
-//! Pertamina. Their sites do not answer GitHub. It only saves the files: `scrapers/kemnaker.js`, `scrapers/pertamina.js`
-//! and `scrapers/lpg.js` read and check the numbers on GitHub.
+//! Downloads the Excel files with the minimum wages from the Ministry of Manpower, the prices of fuel and LPG of
+//! Pertamina, and the food prices of Bank Indonesia. Their sites do not answer GitHub. It only saves the files:
+//! `scrapers/kemnaker.js`, `scrapers/pertamina.js`, `scrapers/lpg.js` and `scrapers/pihps.js` read and check the numbers
+//! on GitHub.
 use std::collections::HashMap;
 use std::error::Error;
 use std::io::ErrorKind;
@@ -19,7 +20,12 @@ const LIST: &str = "https://satudata.kemnaker.go.id/api/v1/data/list_data?page=1
 const PRICES: &str = "https://api.web.mypertamina.id/price";
 /// The page https://pertaminapatraniaga.com/page/harga-terbaru-lpg shows this.
 const LPG: &str = "https://pertaminapatraniaga.com/api/api/v1/post/get-by-slug/page/harga-terbaru-lpg";
-const USAGE: &str = "usage: biaya-hidup-fetch wages <directory> | fuel <file> | lpg <file>";
+/// The page https://www.bi.go.id/hargapangan/TabelHarga/PasarTradisionalDaerah shows this.
+const FOOD: &str = "https://www.bi.go.id/hargapangan/WebSite/TabelHarga/GetGridDataKomoditas?price_type_id=1&province_id=&regency_id=&showKota=true&showPasar=false&tipe_laporan=1";
+/// The foods of the survey are com_1 to com_21. `scrapers/pihps.js` fails when one of data/foods.csv has no file.
+const FOODS: u8 = 21;
+const USAGE: &str =
+    "usage: biaya-hidup-fetch wages <directory> | fuel <file> | lpg <file> | food <directory> <from> <to>";
 const ATTEMPTS: u64 = 4;
 const LARGEST_FILE: u64 = 2_000_000;
 // The default of 128 kB for each is for large downloads.
@@ -51,6 +57,11 @@ struct Listed {
     id: u64,
     judul: String,
     file: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct Table {
+    data: Vec<IgnoredAny>,
 }
 
 // Without the number of downloads, which changes every day.
@@ -199,9 +210,41 @@ fn save_prices(file: &Path, answer: &[u8], has_prices: impl Fn(&[u8]) -> Result<
     Ok(true)
 }
 
+fn is_day(text: &str) -> bool {
+    text.len() == 10 && text.chars().all(|letter| letter.is_ascii_digit() || letter == '-')
+}
+
+/// Saves the table of every food, or none when one of them is not good: foods of other days would look like a change.
+fn save_food(directory: &Path, from: &str, to: &str, download: impl Fn(&str) -> Result<Vec<u8>>) -> Result<()> {
+    if !is_day(from) || !is_day(to) {
+        return Err(USAGE.into());
+    }
+
+    let mut files = Vec::new();
+
+    for food in 1..=FOODS {
+        let url = format!("{FOOD}&comcat_id=com_{food}&start_date={from}&end_date={to}");
+        let answer = download(&url)?;
+        // Bank Indonesia answers a visitor that it refuses with a web page.
+        let table: Table = serde_json::from_slice(&answer).map_err(|error| format!("com_{food}: {error}"))?;
+
+        if table.data.is_empty() {
+            return Err(format!("com_{food}: no prices").into());
+        }
+
+        files.push((directory.join(format!("com_{food}.json")), answer));
+    }
+
+    for (path, answer) in &files {
+        fs::write(path, answer)?;
+    }
+
+    Ok(())
+}
+
 // Post-quantum encryption, which ring does not have, needs a larger library, and these files are public.
 #[expect(deprecated)]
-fn run(source: &str, path: &Path) -> Result<()> {
+fn run(source: &str, path: &Path, days: &[String]) -> Result<()> {
     rustls::crypto::ring::default_provider()
         .install_default()
         .map_err(|_| "No encryption")?;
@@ -216,22 +259,31 @@ fn run(source: &str, path: &Path) -> Result<()> {
         .build()
         .into();
 
-    match source {
-        "wages" => {
+    match (source, days) {
+        ("wages", []) => {
             let entries = read_list(&download(&agent, LIST)?)?;
             let count = save(path, &entries, |url| download(&agent, url))?;
 
             println!("{} wage files, {count} new", entries.len());
         }
-        "fuel" => {
+        ("fuel", []) => {
             let is_new = save_prices(path, &download(&agent, PRICES)?, has_fuel)?;
 
             println!("{} fuel prices", if is_new { "New" } else { "The same" });
         }
-        "lpg" => {
+        ("lpg", []) => {
             let is_new = save_prices(path, &download(&agent, LPG)?, has_page)?;
 
             println!("{} LPG prices", if is_new { "New" } else { "The same" });
+        }
+        ("food", [from, to]) => {
+            save_food(path, from, to, |url| {
+                thread::sleep(Duration::from_secs(1));
+
+                download(&agent, url)
+            })?;
+
+            println!("Food prices from {from} to {to}");
         }
         _ => return Err(USAGE.into()),
     }
@@ -241,12 +293,12 @@ fn run(source: &str, path: &Path) -> Result<()> {
 
 fn main() {
     let arguments: Vec<String> = env::args().skip(1).collect();
-    let [source, path] = arguments.as_slice() else {
+    let [source, path, days @ ..] = arguments.as_slice() else {
         eprintln!("{USAGE}");
         process::exit(2);
     };
 
-    if let Err(error) = run(source, Path::new(path)) {
+    if let Err(error) = run(source, Path::new(path), days) {
         eprintln!("{error}");
         process::exit(1);
     }
@@ -349,6 +401,27 @@ mod tests {
             assert_eq!(fs::read(&file).unwrap(), old);
         }
 
+        fs::remove_dir_all(&directory).unwrap();
+    }
+
+    #[test]
+    fn saves_the_food_prices_only_when_every_food_has_some() {
+        let directory = empty_directory("food");
+        let good = br#"{"data":[{"name":"Semua Provinsi","29/12/2026":"44,000"}]}"#;
+        let save = |bad: &'static [u8]| {
+            save_food(&directory, "2026-12-15", "2026-12-29", |url| {
+                Ok(if url.contains("com_21&") { bad } else { good }.to_vec())
+            })
+        };
+
+        for bad in [&b"<!-- saved from url -->"[..], br#"{"data":[]}"#] {
+            assert!(save(bad).is_err());
+            assert_eq!(fs::read_dir(&directory).unwrap().count(), 0);
+        }
+
+        save(good).unwrap();
+        assert_eq!(fs::read_dir(&directory).unwrap().count(), usize::from(FOODS));
+        assert!(save_food(&directory, "yesterday", "2026-12-29", |_| Ok(good.to_vec())).is_err());
         fs::remove_dir_all(&directory).unwrap();
     }
 

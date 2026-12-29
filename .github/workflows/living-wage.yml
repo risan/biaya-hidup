@@ -2,10 +2,13 @@ name: Update living wage prices
 
 on:
   schedule:
-    # The 5th of each month at 09:20 WIB, because cities can report some days late.
-    - cron: "20 2 5 * *"
+    # From the 5th of each month at 09:20 WIB, because cities can report some days late. The other days are for a run that
+    # failed.
+    - cron: "20 2 5-7 * *"
   workflow_dispatch:
     inputs:
+      month:
+        description: A month to read again, such as 2026-11
       accept:
         description: Foods whose large price change is right, such as tempe,kangkung
 
@@ -32,8 +35,9 @@ jobs:
 
       # The collector has no dependencies, and writes only when every food is good.
       - run: node --test scrapers/living-wage.test.js
-      - run: node scrapers/living-wage.js ${ACCEPT:+--accept "$ACCEPT"}
+      - run: node scrapers/living-wage.js ${MONTH:+--month "$MONTH"} ${ACCEPT:+--accept "$ACCEPT"}
         env:
+          MONTH: ${{ inputs.month }}
           ACCEPT: ${{ inputs.accept }}
 
       - name: Commit data

@@ -24,6 +24,7 @@ export function rowOf(days, codes) {
 }
 
 // The month before the one of `day`.
+export const nextMonth = (month) => isoDay(Date.UTC(...month.split('-'))).slice(0, 7);
 export const monthBefore = (day) => isoDay(Date.parse(`${day.slice(0, 7)}-01`) - 1).slice(0, 7);
 
 // The foods of `--accept tempe,kangkung`. A typing error must not look like a change that nobody accepted.
@@ -83,14 +84,22 @@ async function main() {
   });
   // Jakarta is 7 hours ahead, and the runner has UTC.
   const today = isoDay(Date.now() + 7 * 3_600_000);
-  const month = values.month ?? monthBefore(today);
-  const [year, number] = month.split('-').map(Number);
-  const range = { from: `${month}-01`, to: isoDay(Date.UTC(year, number, 0)) };
-  const dates = { start_date: range.from, end_date: range.to };
   const read = async (file) => parseCsv(await readFile(`${DATA}${file}.csv`, 'utf8'));
   const [allFoods, dailyFoods, regencies, saved] = await Promise.all(
     ['living-wage/foods', 'sp2kp/foods', 'regencies', 'living-wage/prices'].map(read),
   );
+  const month = values.month ?? nextMonth(saved.at(-1).month);
+
+  // The workflow tries on some days, and one good run for each month is enough.
+  if (!values.month && month > monthBefore(today)) {
+    console.log(`${saved.at(-1).month} is there already`);
+
+    return;
+  }
+
+  const [year, number] = month.split('-').map(Number);
+  const range = { from: `${month}-01`, to: isoDay(Date.UTC(year, number, 0)) };
+  const dates = { start_date: range.from, end_date: range.to };
   const isDaily = ({ id }) => dailyFoods.some((food) => food.id === id);
   const codes = regencies.map(({ code }) => code);
   const names = new Map(regencies.map((row) => [row.code, row.source_name]));
@@ -99,6 +108,7 @@ async function main() {
     values.accept,
     allFoods.map(({ id }) => id),
   );
+
   const others = rowsBefore(saved, month);
   const lastMonth = others.at(-1)?.month;
   const rows = [];

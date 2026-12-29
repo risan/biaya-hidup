@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { checkFoods, readAnswer } from './sp2kp.js';
+import { checkFoods, readAnswer, startOf } from './sp2kp.js';
 
 const names = new Map([
   ['32.04', 'Kab. Bandung'],
@@ -59,4 +59,10 @@ test('a food with another name or unit is an error', () => {
   assert.throws(() => checkFoods(foods, [{ ...row, satuan: 'butir' }]), /per butir/);
   assert.throws(() => checkFoods(foods, [{ ...row, variant_id: 26 }]), /is not/);
   assert.throws(() => checkFoods(foods, []), /No prices/);
+});
+
+test('the download starts two weeks before the last prices, but asks for no more days than the ministry answers', () => {
+  assert.equal(startOf('2026-12-28', '2026-12-29'), '2026-12-14');
+  assert.equal(startOf('2026-10-15', '2026-12-29'), '2026-10-01');
+  assert.equal(startOf('2025-01-01', '2026-12-29'), '2025-12-29');
 });

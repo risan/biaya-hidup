@@ -1,5 +1,5 @@
 // Daily retail prices in all cities and regencies, from the survey of the Ministry of Trade (SP2KP).
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';
 import { parseCsv } from '../src/lib/csv.js';
@@ -11,6 +11,7 @@ const DAY = 86_400_000;
 const PAUSE = 1000;
 // A year of one food in a large province takes the server 8 seconds.
 const MAX_DAYS = 366;
+const LATE_DAYS = 14;
 const STAPLE_FOODS = 1;
 export const LEVELS = { country: 0, cities: 2 };
 
@@ -105,17 +106,34 @@ async function save(food, found) {
   }
 }
 
+async function lastSavedDay(food) {
+  const files = (await readdir(`${DATA}sp2kp/${food}`)).sort();
+
+  return [...(await readDays(`${DATA}sp2kp/${food}/${files.at(-1)}`)).keys()].sort().at(-1);
+}
+
+// The first day to ask for, when the last saved prices are of `last`. Cities can report some days late.
+export function startOf(last, to) {
+  const start = Date.parse(last) - LATE_DAYS * DAY;
+
+  return isoDay(Math.max(start, Date.parse(to) - (MAX_DAYS - 1) * DAY));
+}
+
 async function main() {
   const { values } = parseArgs({ options: { from: { type: 'string' }, to: { type: 'string' } } });
   const to = values.to ?? isoDay(Date.now() + 7 * 3_600_000);
-  // Cities can report some days late.
-  const from = values.from ?? isoDay(Date.parse(to) - 14 * DAY);
   const foods = parseCsv(await readFile(`${DATA}sp2kp/foods.csv`, 'utf8'));
+  // Without days of its own, each food starts at its last prices, also after a run that stopped halfway.
+  const isDaily = !values.from && !values.to;
+  const from = values.from ?? startOf(to, to);
   const regencies = parseCsv(await readFile(`${DATA}regencies.csv`, 'utf8'));
   const names = new Map(regencies.map((row) => [row.code, row.source_name]));
   const provinces = [...new Set(regencies.map(({ code }) => code.slice(0, 2)))];
-  const range = { start_date: from, end_date: to };
-  let newest = '';
+  const stopped = [];
+
+  if (!(Date.parse(from) <= Date.parse(to))) {
+    throw new Error(`No days from ${from} to ${to}`);
+  }
 
   if (Date.parse(to) - Date.parse(from) >= MAX_DAYS * DAY) {
     throw new Error(`Ask for at most ${MAX_DAYS} days`);
@@ -124,7 +142,8 @@ async function main() {
   checkFoods(
     foods,
     await download('export-area-daily-json', {
-      ...range,
+      start_date: from,
+      end_date: to,
       level: LEVELS.country,
       variant_ids: '',
       kode_provinsi: '',
@@ -134,30 +153,37 @@ async function main() {
   );
 
   for (const food of foods) {
+    const start = isDaily ? startOf(await lastSavedDay(food.id), to) : from;
     let found = new Map();
 
     for (const province of provinces) {
       const rows = await download('export-variant-daily-json', {
-        ...range,
+        start_date: start,
+        end_date: to,
         level: LEVELS.cities,
         variant_id: food.source_id,
         kode_provinsi: province,
         kode_kab_kota: '',
       });
 
-      found = mergeDays(found, readAnswer(rows, names, { province, from, to }));
+      found = mergeDays(found, readAnswer(rows, names, { province, from: start, to }));
     }
 
     await save(food.id, found);
-    newest = [newest, ...found.keys()].sort().at(-1);
-    console.log(`${food.id}: ${found.size} days`);
+
+    const newest = [...found.keys()].sort().at(-1) ?? '';
+
+    console.log(`${food.id}: ${found.size} days, until ${newest}`);
+
+    // Old prices still arrive when the ministry has no new ones any more.
+    if (newest < from) {
+      stopped.push(food.id);
+    }
   }
 
-  if (!newest) {
-    throw new Error(`No city has a price from ${from} to ${to}`);
+  if (stopped.length) {
+    throw new Error(`No city has a price from ${from} to ${to} of ${stopped.join(', ')}`);
   }
-
-  console.log(`Newest prices: ${newest}`);
 }
 
 if (import.meta.main) {
