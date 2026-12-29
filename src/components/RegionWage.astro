@@ -5,9 +5,11 @@ import { anchor, localizeHref } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
 import { decisionName } from '../lib/labels.js';
 import { livingMonth, livingWageOf } from '../lib/living-wage.js';
-import { cityWage, cityWageChange, costYear, decisionsOf, fileOf, isUnknown, provinceWageIn, wageOf } from '../lib/wages.js';
+import { cityWage, cityWageChange, costYear, decisionsOf, fileOf, isUnknown, provinceWageIn, umpOf, wageOf } from '../lib/wages.js';
 import * as m from '../paraglide/messages.js';
 
+// The cities of Jakarta may not have a minimum wage of their own.
+const JAKARTA = '31';
 const { region } = Astro.props;
 const locale = Astro.currentLocale ?? 'id';
 const { current, next } = decisionsOf(region.provinceCode);
@@ -33,46 +35,39 @@ function sentenceOf(decision) {
 
   // The next line has the wage of the province, when it is about the same year.
   return isNext || decision.year !== province.year
-    ? { text: isNext ? m.city_wage_next_none(facts) : m.city_wage_none_then(facts), wage: decision.ump, change: '' }
+    ? { text: isNext ? m.city_wage_next_none(facts) : m.city_wage_none_then(facts), wage: umpOf(region.provinceCode, decision.year).wage, change: '' }
     : { text: m.city_wage_none(facts) };
 }
 
-const [unknown, known] = [true, false].map((wanted) =>
-  [current, next].filter((decision) => decision && isUnknown(region.code, decision) === wanted),
-);
+const known = [current, next].filter((decision) => decision && !isUnknown(region.code, decision));
 const sentences = known.map(sentenceOf);
+// The year of the wage of the province below can have no decision at all.
+const unknownYears = [province.year, next?.year].filter((year) => year && !known.some((decision) => decision.year === year));
 
-if (unknown.length) {
-  const years = formatList(
-    unknown.map(({ year }) => String(year)),
-    locale,
-  );
-
-  sentences.push({ text: m.city_wage_unknown({ region: region.region, year: years }) });
+if (unknownYears.length && region.provinceCode !== JAKARTA) {
+  sentences.push({ text: m.city_wage_unknown({ region: region.region, year: formatList(unknownYears.map(String), locale) }) });
 }
 
-const links = [current, next].filter(Boolean).flatMap((decision) => {
-  const file = known.includes(decision) && fileOf(region.code, decision);
-  const hasWage = file || decision.year === province.year;
+const umpYears = new Set([province.year, ...known.filter((decision) => wageOfCity(decision) === null).map(({ year }) => year)]);
+const links = [
+  ...known.map((decision) => {
+    const file = fileOf(region.code, decision);
 
-  return [
-    ...(file ? [anchor(file.url, decisionName(file, region.province))] : []),
-    ...(hasWage && decision.umpUrl ? [anchor(decision.umpUrl, `UMP ${decision.year}`)] : []),
-  ];
-});
-// The cities of Jakarta may not have a minimum wage of their own.
-const JAKARTA = '31';
+    return anchor(file.url, decisionName(file, region.province));
+  }),
+  ...[...umpYears].map((year) => anchor(umpOf(region.provinceCode, year).url, `UMP ${year}`)),
+];
 ---
 
 <h2>{m.wage_title()}</h2>
 {sentences.length > 0 && <p>{sentences.map(({ text, wage, change }) => <Fragment>{text}{' '}{wage && <Fragment><strong>{formatRupiah(wage, locale)}</strong> {m.wage_month()}{change}.</Fragment>}{' '}</Fragment>)}</p>}
 <p>
   {m.wage_province({ province: region.province, year: province.year })}{' '}<strong>{formatRupiah(province.wage, locale)}</strong> {m.wage_month()}{percent(province.change, province.year)}.{' '}
-  {region.provinceCode === JAKARTA ? m.wage_jakarta() : !sentences.length && m.wage_higher()}
+  {region.provinceCode === JAKARTA && m.wage_jakarta()}
 </p>
 <p>{m.khl_city({ province: region.province, costYear, cost: formatRupiah(cost, locale), year: costYear + 1, share: formatShare(costShare, locale) })}</p>
 <p set:html={m.living_city({ region: region.region, total: `<strong>${formatRupiah(livingWageOf(region.code).total, locale)}</strong>`, month: formatMonth(livingMonth, locale), link: anchor(localizeHref(`/upah/layak/?kota=${region.code}`, locale), m.living_city_link()) })} />
-{links.length > 0 && <p class="muted small" set:html={m.city_wage_source({ links: formatList(links, locale) })} />}
+<p class="muted small" set:html={m.city_wage_source({ links: formatList(links, locale) })} />
 <p class="actions">
   <a class="btn" href={localizeHref(`/upah/?provinsi=${region.provinceCode}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
 </p>

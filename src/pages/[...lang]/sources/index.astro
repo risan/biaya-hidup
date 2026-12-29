@@ -2,7 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import { cities, provinces } from '../../../lib/data.js';
 import { decisionName } from '../../../lib/labels.js';
-import { costYear, decisions } from '../../../lib/wages.js';
+import { costYear, decisions, MINISTRY_URL } from '../../../lib/wages.js';
 import { UNION_WAGE } from '../../../lib/living-wage.js';
 import { rent, school, waterPlaces, waterYear } from '../../../lib/city-prices.js';
 import { WORLD_BANK_LINE } from '../../../lib/income.js';
@@ -27,7 +27,7 @@ const PLN_PAGE = 'https://www.pln.co.id/pelanggan-id/tarif-tenaga-listrik-id/pen
 const SUBSIDY_RULE = 'https://jdih.esdm.go.id/common/dokumen-external/Permen%20ESDM%20No%207%20Tahun%202024.pdf';
 const SERVICES_BOOK = '<cite>Harga Konsumen Beberapa Barang dan Jasa Kelompok Kesehatan, Transportasi, dan Pendidikan</cite>';
 const WATER_BOOKS = 'https://linktr.ee/bukukinerja';
-const wageLink = anchor('https://satudata.kemnaker.go.id/data', 'Satudata Kemnaker, Kementerian Ketenagakerjaan');
+const wageLink = anchor(MINISTRY_URL, 'Satudata Kemnaker, Kementerian Ketenagakerjaan');
 const fuelLink = anchor('https://mypertamina.id/about/product-price', 'MyPertamina');
 const targetLink = anchor('https://www.bi.go.id/id/publikasi/ruang-media/news-release/Pages/sp_285326.aspx', m.see_target_link());
 const bpsTable = (path, text) => anchor(`https://www.bps.go.id/id/statistics-table/${path}/tabel.html`, text.toLowerCase());

@@ -5,12 +5,10 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { extractText } from 'unpdf';
 import { parseCsv, toCsv } from '../src/lib/csv.js';
-import { isRead } from '../src/lib/decisions.js';
+import { coverageOf, isWage } from '../src/lib/decisions.js';
 
 const DATA = new URL('../data/', import.meta.url).pathname;
 const FILE = `${DATA}wages/cities.csv`;
-// No minimum wage of a month was ever higher.
-const HIGHEST = 20_000_000;
 // Two rows of Central Java have a point before the cents: Rp.2.335.126.00.
 const AMOUNT = String.raw`(\d{1,2}\.\d{3}\.\d{3})(?:[.,](\d{2}))?(?!\d|[.,]\d)`;
 const ROW = new RegExp(String.raw`\b(Kabupaten|Kab\.|Kota)\s+([a-z][a-z\s.-]*?)\s*(?:Rp\.?\s*)?${AMOUNT}`, 'gi');
@@ -108,7 +106,7 @@ export function readDecision(text, { year, number, ump, without = [], unknown = 
 
   for (const [code, wage] of wages) {
     // The wage of a city can be the same as the one of its province, but not lower.
-    if (!(wage >= ump) || wage > HIGHEST) {
+    if (!(wage >= ump) || !isWage(wage)) {
       throw new Error(`Unexpected wage ${wage} for ${code}, with ${ump} in the province`);
     }
   }
@@ -146,41 +144,40 @@ export function joinFiles(files, { without, unknown = [] }, regencies) {
 }
 
 // The provinces without a decision about the cities this year, although they had one before, or without any wage of this year.
-// An entry without files has only the wage of the province.
-// `ministry` has the rows of data/wages/provinces.csv. A province without wages of cities, such as Jakarta, needs its own.
-export function withoutDecision(decisions, ministry, codes, year) {
+// `ministry` has the rows of data/wages/provinces.csv.
+export function withoutDecision(decisions, { ministry, cityRows, provinces, regencies }, year) {
   const codesOf = (list) => new Set(list.map(({ province }) => province));
-  const aboutCities = decisions.filter(({ files }) => files.length);
+  const aboutCities = decisions.filter((decision) => coverageOf(decision, cityRows, regencies).hasCities);
   const earlier = codesOf(aboutCities.filter((decision) => decision.year < year));
   const now = codesOf(aboutCities.filter((decision) => decision.year === year));
   const all = codesOf(decisions.filter((decision) => decision.year === year));
   const wages = ministry.find((row) => Number(row.year) === year);
 
-  return codes.filter((code) => (earlier.has(code) ? !now.has(code) : !all.has(code) && !wages?.[code]));
+  return provinces.filter(({ code }) => (earlier.has(code) ? !now.has(code) : !all.has(code) && !wages?.[code]));
 }
 
 async function main() {
   const decisions = JSON.parse(await readFile(`${DATA}wages/decisions.json`, 'utf8'));
   const load = async (file) => parseCsv(await readFile(`${DATA}${file}.csv`, 'utf8'));
-  const provinces = new Map((await load('provinces')).map(({ code, name }) => [code, name]));
+  const provinces = await load('provinces');
+  const regencies = await load('regencies');
+  let rows = await load('wages/cities');
 
   if (process.argv.includes('--check')) {
     const year = new Date(Date.now() + 7 * 3_600_000).getUTCFullYear();
-    const missing = withoutDecision(decisions, await load('wages/provinces'), [...provinces.keys()], year).map((code) =>
-      provinces.get(code),
-    );
+    const ministry = await load('wages/provinces');
+    const missing = withoutDecision(decisions, { ministry, cityRows: rows, provinces, regencies }, year);
 
     if (missing.length) {
       throw new Error(
-        `Add the decisions about ${year} to data/wages/decisions.json, of the cities, or of the province when its cities never had one: ${missing.join(', ')}`,
+        `Add the decisions about ${year} to data/wages/decisions.json, of the cities, or of the province when its cities never had one: ${missing.map(({ name }) => name).join(', ')}`,
       );
     }
 
     return;
   }
 
-  const regencies = await load('regencies');
-  let rows = await load('wages/cities');
+  const names = new Map(provinces.map(({ code, name }) => [code, name]));
   const texts = new Map();
 
   async function textOf(url, title) {
@@ -203,7 +200,7 @@ async function main() {
     const ofProvince = regencies.filter((regency) => regency.province_code === province);
     const files = [];
 
-    if (isRead(decision, rows, regencies)) {
+    if (coverageOf(decision, rows, regencies).isComplete) {
       continue;
     }
 
@@ -216,7 +213,7 @@ async function main() {
         continue;
       }
 
-      const title = `${provinces.get(province)} ${year}, ${file.number}`;
+      const title = `${names.get(province)} ${year}, ${file.number}`;
       const text = await textOf(file.url, title);
 
       if (text.trim()) {
@@ -244,7 +241,7 @@ async function main() {
         rows.map((row) => [row.year, row.code, row.wage, row.decision]),
       ),
     );
-    console.log(`${provinces.get(province)} ${year}: ${joined.size} wages`);
+    console.log(`${names.get(province)} ${year}: ${joined.size} wages`);
   }
 }
 

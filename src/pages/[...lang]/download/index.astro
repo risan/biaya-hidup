@@ -8,7 +8,7 @@ import { months } from '../../../lib/inflation.js';
 import { foodOptions } from '../../../lib/labels.js';
 import { ministry } from '../../../lib/ministry.js';
 import { icon } from '../../../lib/icons.js';
-import { decisions } from '../../../lib/wages.js';
+import { decisions, hasCities } from '../../../lib/wages.js';
 import { fuels } from '../../../lib/fuel.js';
 import * as m from '../../../paraglide/messages.js';
 
@@ -34,7 +34,7 @@ const inflationFiles = [
     return { name: `${id}.csv`, href: `/csv/inflasi/${id}.csv`, contents: INFLATION_NAMES[id] ?? (locale === 'en' ? nameEn : name), rows: rowsOf(csv), bytes: csv.length };
   }),
 ];
-const decided = new Set(decisions.filter(({ files }) => files.length).map(({ province }) => province)).size;
+const decided = new Set(decisions.filter(hasCities).map(({ province }) => province)).size;
 const fileOf = (folder, name, csv, contents) => ({
   name: `${name}.csv`,
   href: `/csv/${folder ? `${folder}/` : ''}${name}.csv`,

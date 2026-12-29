@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { provinces, regencies } from './data.js';
-import { isRead } from './decisions.js';
+import { coverageOf, isWage } from './decisions.js';
 import { ministry } from './ministry.js';
 import { changeOf } from './prices.js';
 import { DATA_DIR, load } from './survey.js';
@@ -13,7 +13,10 @@ const BASKET = ['beras-medium', 'telur-ayam', 'minyakita', 'daging-sapi'];
 
 // A new wage starts on 1 January, and is known weeks before. The site is built every day.
 const thisYear = new Date(Date.now() + 7 * 3_600_000).getUTCFullYear();
-const rows = load('wages/provinces').filter(({ year }) => year <= thisYear);
+const ministryRows = load('wages/provinces');
+const rows = ministryRows.filter(({ year }) => year <= thisYear);
+
+export const MINISTRY_URL = 'https://satudata.kemnaker.go.id/data';
 
 export const wageYear = Number(rows.at(-1).year);
 
@@ -61,7 +64,7 @@ export const wageOf = ({ provinceCode }) => provinceWages.find(({ code }) => cod
 
 // A decision that was not read must not look like places without a wage of their own, so it stops the build.
 export function checkDecisions(decisions, cityRows) {
-  const unread = decisions.find((decision) => !isRead(decision, cityRows, regencies));
+  const unread = decisions.find((decision) => !coverageOf(decision, cityRows, regencies).isComplete);
 
   if (unread) {
     throw new Error(
@@ -69,13 +72,13 @@ export function checkDecisions(decisions, cityRows) {
     );
   }
 
-  // With an empty `without`, `isRead` has checked that all places are in `unknown`.
+  const isAddress = (url) => /^https?:$/.test(URL.parse(url)?.protocol);
   const wrong = decisions.find(
-    ({ files, without, ump, umpUrl }) => !files.length && !(umpUrl && ump > 0 && !without.length),
+    ({ files, ump, umpUrl }) => !isWage(ump) || !(isAddress(umpUrl) || (files.length && umpUrl === undefined)),
   );
 
   if (wrong) {
-    throw new Error(`Without files, ${wrong.province} in ${wrong.year} needs "ump" and "umpUrl", and no "without"`);
+    throw new Error(`Wrong "ump" or "umpUrl" for ${wrong.province} in ${wrong.year}`);
   }
 
   const unsure = decisions.find(
@@ -96,6 +99,8 @@ export const decisions = JSON.parse(readFileSync(path.join(DATA_DIR, 'wages/deci
 );
 export const cityRows = load('wages/cities');
 checkDecisions(decisions, cityRows);
+
+export const hasCities = (decision) => coverageOf(decision, cityRows, regencies).hasCities;
 
 const rowByCity = new Map(cityRows.map((row) => [`${row.year} ${row.code}`, row]));
 
@@ -147,13 +152,25 @@ export function minimumWageOf({ code, provinceCode }, year = thisYear) {
     : { year: current.year, wage: own, isOwn: true, isSure: true };
 }
 
-// The wage of a province in a year. In the first weeks of a year the ministry does not have it yet, but the decision about
-// the cities does.
+// The wage of a province in exactly this year, and the page that has it: the one of the ministry, or else of our decision.
+export function umpOf(province, year, official = ministryRows) {
+  const wage = official.find((row) => Number(row.year) === year)?.[province];
+
+  if (wage) {
+    return { year, wage: Number(wage), url: MINISTRY_URL };
+  }
+
+  const { ump, umpUrl } = decisions.find((decision) => decision.province === province && decision.year === year);
+
+  return { year, wage: ump, url: umpUrl };
+}
+
+// The newest wage of a province in a year. In the first weeks the ministry does not have it yet, but the decision does.
 export function provinceWageIn(province, year = thisYear) {
   const { history } = wageOf({ provinceCode: province });
   const official = history.findLast((item) => item.year <= year);
   const { current } = decisionsOf(province, year);
-  const newest = current?.year > official.year ? { year: current.year, wage: current.ump } : official;
+  const newest = umpOf(province, Math.max(official.year, current?.year ?? 0));
   const before = history.find((item) => item.year === newest.year - 1)?.wage ?? null;
 
   return { ...newest, change: changeOf(newest.wage, before) };
