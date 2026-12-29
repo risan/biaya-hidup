@@ -2,7 +2,6 @@ import { rename, rmdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import vue from '@astrojs/vue';
-import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import { publishMaps } from './src/vendor/ooops/upload-maps.mjs';
 
@@ -66,7 +65,6 @@ export default defineConfig({
     environments: { client: { build: { sourcemap: 'hidden' } } },
     plugins: [
       olderPhones,
-      tailwindcss(),
       paraglideVitePlugin({
         project: './project.inlang',
         outdir: './src/paraglide',

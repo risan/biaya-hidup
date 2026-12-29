@@ -1,7 +1,8 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import MoneyInput from './MoneyInput.vue';
 import PlaceCombo from './PlaceCombo.vue';
+import SelectBox from './SelectBox.vue';
 import { formatList, formatRupiah, formatShare } from '../lib/format.js';
 import { countAdults, familyNeed } from '../lib/living-wage-steps.js';
 import { useUrlState } from '../lib/use-url-state.js';
@@ -28,6 +29,7 @@ const rupiah = (value) => formatRupiah(value, locale);
 const salary = computed(() => Number(digits.value));
 const place = computed(() => cities.find(({ code }) => code === city.value));
 const need = computed(() => familyNeed(place.value.day, countAdults(Number(adults.value), Number(children.value))));
+const optionsOf = (texts) => texts.map(([value, label]) => ({ value, label }));
 const textOf = (texts, wanted) => texts.find(([value]) => value === wanted)[1];
 const family = computed(() =>
   formatList(
@@ -98,18 +100,9 @@ const others = computed(() =>
   })),
 );
 
-// On a slow phone, a reader can fill in the form before Vue starts, which then puts the first values back.
-const early = import.meta.env.SSR
-  ? {}
-  : Object.fromEntries(['adults', 'children'].map((id) => [id, document.querySelector(`#${id}`)?.value]));
-
 // The salary is private, so it never comes into the address.
 useUrlState({
   kota: { state: city, allowed: () => cities.map(({ code }) => code), initial: () => CENTRAL_JAKARTA },
-});
-onMounted(() => {
-  adults.value = early.adults ?? adults.value;
-  children.value = early.children ?? children.value;
 });
 </script>
 
@@ -121,18 +114,8 @@ onMounted(() => {
         <MoneyInput id="salary" v-model="digits" class="amount" :locale="locale" />
       </div>
       <PlaceCombo v-model="city" :cities="cities" :labels="labels" is-required />
-      <div class="field">
-        <label for="adults">{{ labels.adults }}</label>
-        <select id="adults" v-model="adults">
-          <option v-for="[value, text] in labels.adultTexts" :key="value" :value="value">{{ text }}</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="children">{{ labels.children }}</label>
-        <select id="children" v-model="children">
-          <option v-for="[value, text] in labels.childTexts" :key="value" :value="value">{{ text }}</option>
-        </select>
-      </div>
+      <SelectBox id="adults" v-model="adults" :label="labels.adults" :options="optionsOf(labels.adultTexts)" />
+      <SelectBox id="children" v-model="children" :label="labels.children" :options="optionsOf(labels.childTexts)" />
     </div>
     <p class="answer" role="status">{{ answer }}</p>
     <ul class="compared">
@@ -204,9 +187,6 @@ onMounted(() => {
 .amount {
   width: 100%;
 }
-.field select {
-  width: 100%;
-}
 .answer {
   margin: var(--s-5) 0;
   font-size: var(--fs-md);
@@ -220,7 +200,7 @@ onMounted(() => {
 .tbl small {
   display: block;
   color: var(--muted);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
 }
 .tbl .total {
   font-weight: var(--fw-strong);

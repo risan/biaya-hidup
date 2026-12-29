@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures.js';
+import { choose, expect, test } from './fixtures.js';
 
 test('a reader calculates the cost of electricity', async ({ page, request }) => {
   const [header, ...rows] = (await (await request.get('/csv/listrik/rumah.csv')).text()).trim().split('\n');
@@ -7,7 +7,7 @@ test('a reader calculates the cost of electricity', async ({ page, request }) =>
   const price = Number(rows.findLast((row) => row.slice(0, 10) <= today).split(',')[header.split(',').indexOf('2200')]);
 
   await page.goto('/listrik/');
-  await page.getByLabel('Daya', { exact: true }).selectOption('2.200 VA');
+  await choose(page.getByLabel('Daya', { exact: true }), '2.200 VA');
   await page.getByLabel('Pemakaian per bulan').fill('1a50');
   await expect(page.getByLabel('Pemakaian per bulan')).toHaveValue('150');
   await expect(page.getByRole('status')).toContainText(`Rp${Math.round(150 * price).toLocaleString('id-ID')}`);

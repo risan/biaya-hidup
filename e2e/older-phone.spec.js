@@ -36,7 +36,7 @@ test('the pages work on a phone without the newest functions', async ({ page }) 
 
   await page.goto('/pangan/');
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
-  await page.locator('.combo-pick').first().fill('bandung');
+  await page.locator('#place').fill('bandung');
   await expect(page.getByRole('option')).toHaveCount(1);
   await expect(page.getByRole('option')).toContainText('Bandung');
 });

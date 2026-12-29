@@ -63,7 +63,7 @@ const ministryPlaces = ministry.regions.filter(inMinistry).length;
 <Base title={m.sources_title()} description={m.sources_lede()} section="sources">
   <h1 class="page-title">{m.sources_title()}</h1>
   <p class="lede">{m.sources_lede()}</p>
-  <div class="method">
+  <div class="method prose">
     <h2>{m.inflation_title()}</h2>
     <p set:html={m.inflation_source({ link: bpsLink })} />
     <p>{m.inflation_method()}</p>
@@ -153,10 +153,6 @@ const ministryPlaces = ministry.regions.filter(inMinistry).length;
 </Base>
 
 <style>
-  .method {
-    max-width: 68ch;
-  }
-
   /* The header covers the top of the screen. */
   .method h2[id] {
     scroll-margin-top: calc(var(--header-h) + var(--s-3));

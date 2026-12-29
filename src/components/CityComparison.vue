@@ -179,7 +179,7 @@ useUrlState({
 .tbl small {
   display: block;
   color: var(--muted);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
 }
 .tbl .group strong {
   color: var(--ink);

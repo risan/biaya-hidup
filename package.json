@@ -13,7 +13,7 @@
     "test": "node --test --test-isolation=none 'src/lib/*.test.js' 'scrapers/*.test.js'",
     "test:e2e": "playwright test",
     "lint": "oxlint --threads=2 src scripts scrapers e2e astro.config.mjs playwright.config.js",
-    "format": "oxfmt --threads=2 .oxlintrc.json .oxfmtrc.json astro.config.mjs playwright.config.js e2e scripts scrapers package.json 'src/components/**/*.vue' src/styles/grid.css 'src/{lib,pages}/**/*.js' '!src/lib/icons.js'",
+    "format": "oxfmt --threads=2 .oxlintrc.json .oxfmtrc.json astro.config.mjs playwright.config.js e2e scripts scrapers package.json 'src/components/**/*.vue' src/styles/pickers.css 'src/{lib,pages}/**/*.js' '!src/lib/icons.js'",
     "format:check": "npm run format -- --check",
     "cf:deploy": "cf deploy ./dist"
   },
@@ -33,11 +33,9 @@
   "devDependencies": {
     "@inlang/plugin-message-format": "^4.6.4",
     "@playwright/test": "^1.66.1",
-    "@tailwindcss/vite": "^4.3.5",
     "cf": "^1.4.0",
     "oxfmt": "^0.85.0",
     "oxlint": "^1.100.0",
-    "tailwindcss": "^4.3.5",
     "unpdf": "^3.1.1"
   }
 }

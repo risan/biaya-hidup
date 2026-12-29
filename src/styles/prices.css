@@ -1,4 +1,4 @@
-/* Styles of this site only. global.css and grid.css are shared with the sister sites. */
+/* Styles of this site only. global.css, explorer.css and pickers.css are shared with the sister sites. */
 .change {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -14,17 +14,66 @@
   color: var(--muted);
 }
 
-/* The menu has six links here, two more than in the sister sites, and there are three dates. */
+/* The menu has more links here than in the sister sites, and there are three dates. */
 @media (max-width: 1399px) {
   .site-freshness {
     display: none;
   }
 }
-
-@media (min-width: 800px) and (max-width: 899px) {
+@media (min-width: 720px) and (max-width: 1099px) {
   .site-nav a svg {
     display: none;
   }
+}
+.tab-bar {
+  grid-template-columns: repeat(5, 1fr);
+}
+.tab-more {
+  position: relative;
+}
+.tab-more summary {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  list-style: none;
+  cursor: pointer;
+}
+.tab-more summary::-webkit-details-marker {
+  display: none;
+}
+.tab-more summary.is-current,
+.tab-more[open] summary {
+  color: var(--accent);
+  font-weight: var(--fw-strong);
+}
+.tab-more > div {
+  position: absolute;
+  right: var(--s-2);
+  bottom: calc(100% + var(--s-2));
+  min-width: 176px;
+  padding: var(--s-2);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-2);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+.tab-more > div a {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: var(--s-3);
+  min-height: 44px;
+  padding: 0 var(--s-3);
+  font-size: var(--fs-base);
+}
+
+main :is(p + .table-scroll, .table-scroll + p) {
+  margin-top: var(--s-3);
 }
 
 main.wrap h2 {
@@ -45,7 +94,7 @@ main.wrap h2 {
   overflow: hidden;
   margin: var(--s-2) 0 var(--s-4);
   border: 1px solid var(--rule);
-  border-radius: 8px;
+  border-radius: var(--r-2);
   background: var(--rule);
 }
 .figures > div {

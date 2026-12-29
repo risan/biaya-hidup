@@ -1,6 +1,8 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
+import ComboBox from './ComboBox.vue';
 import SegFilter from './SegFilter.vue';
+import SelectBox from './SelectBox.vue';
 import { formatDate, formatMonth, formatPercent, formatPrice, formatShort } from '../lib/format.js';
 import { intlLocale } from '../lib/i18n.js';
 import { fillForward } from '../lib/prices.js';
@@ -29,9 +31,6 @@ const showDay = (day) => (props.isInflation ? formatMonth(day.slice(0, 7), local
 const food = ref(props.food);
 // The slug of a city, or an empty text for the average alone.
 const city = ref(props.city);
-// On a slow phone, a reader can choose before Vue starts, which then puts the menus back.
-const chosen = (id) => (import.meta.env.SSR ? undefined : document.querySelector(id)?.value);
-const early = { food: chosen(`#${props.folder}-food`), city: chosen(`#${props.folder}-city`) };
 const range = ref(props.isInflation ? '5y' : '1y');
 const box = ref(null);
 const tip = ref(null);
@@ -40,7 +39,8 @@ const files = shallowRef({});
 const failed = ref([]);
 const loading = new Set();
 const rangeOptions = Object.keys(RANGES).map((value) => ({ value, label: props.labels.ranges[value] }));
-const provinces = [...Map.groupBy(props.cities, ({ province }) => province)];
+const foodOptions = props.foods.map(({ id, name }) => ({ value: id, label: name }));
+const cityOptions = props.cities.map(({ slug, name, province }) => ({ value: slug, label: name, group: province }));
 const cityName = computed(() => props.cities.find(({ slug }) => slug === city.value)?.name);
 
 // One of two files can be older, from a cache, so the days can differ.
@@ -200,8 +200,6 @@ let darkMode = null;
 watch(city, load);
 watch(lines, draw);
 onMounted(async () => {
-  food.value = early.food ?? food.value;
-  city.value = early.city ?? city.value;
   darkMode = matchMedia('(prefers-color-scheme: dark)');
   darkMode.addEventListener('change', draw);
   window.addEventListener('themechange', draw);
@@ -225,21 +223,24 @@ onUnmounted(() => {
 <template>
   <div class="chart-card">
     <div class="chart-controls">
-      <label v-if="foods.length > 1">
-        {{ labels.food }}
-        <select :id="`${folder}-food`" v-model="food">
-          <option v-for="item in foods" :key="item.id" :value="item.id">{{ item.name }}</option>
-        </select>
-      </label>
-      <label v-if="cities.length > 1">
-        {{ labels.compareWith }}
-        <select :id="`${folder}-city`" v-model="city">
-          <option value="">{{ labels.noCity }}</option>
-          <optgroup v-for="[province, members] in provinces" :key="province" :label="province">
-            <option v-for="item in members" :key="item.slug" :value="item.slug">{{ item.name }}</option>
-          </optgroup>
-        </select>
-      </label>
+      <SelectBox v-if="isInflation" :id="`${folder}-food`" v-model="food" :label="labels.food" :options="foodOptions" />
+      <ComboBox
+        v-else-if="foods.length > 1"
+        :id="`${folder}-food`"
+        v-model="food"
+        :label="labels.food"
+        :options="foodOptions"
+        :texts="labels.picker"
+      />
+      <ComboBox
+        v-if="cities.length > 1"
+        :id="`${folder}-city`"
+        v-model="city"
+        :label="labels.compareWith"
+        :options="cityOptions"
+        :any-label="labels.noCity"
+        :texts="labels.picker"
+      />
       <SegFilter v-model="range" :options="rangeOptions" :label="labels.rangeLabel" />
     </div>
     <p v-if="cityName" class="chart-legend">
@@ -268,28 +269,21 @@ onUnmounted(() => {
 .chart-card {
   padding: var(--s-4);
   border: 1px solid var(--rule);
-  border-radius: 8px;
+  border-radius: var(--r-2);
   background: var(--surface);
 }
 .chart-controls {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
-  margin-bottom: var(--s-3);
-  font-size: var(--fs-sm);
+  align-items: end;
+  gap: var(--s-4);
+  margin-bottom: var(--s-4);
 }
-.chart-controls label {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  min-width: 0;
-  color: var(--ink-2);
+.chart-controls .picker {
+  flex: 0 1 240px;
 }
-.chart-controls select {
-  min-width: 0;
-  max-width: 260px;
+.chart-controls .seg {
+  margin-left: auto;
 }
 .chart-legend {
   display: flex;
@@ -301,7 +295,7 @@ onUnmounted(() => {
   display: inline-block;
   width: 14px;
   height: 3px;
-  margin-right: 6px;
+  margin-right: var(--s-3);
   background: var(--faint);
   content: '';
   vertical-align: middle;

@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
+import SelectBox from './SelectBox.vue';
 import { formatRupiah } from '../lib/format.js';
 
 const { powers, labels } = defineProps({
@@ -11,13 +12,12 @@ const { powers, labels } = defineProps({
 const MAX_DIGITS = 5;
 const digits = ref('200');
 const power = ref('1300');
+const options = powers.map(({ id, name }) => ({ value: id, label: name }));
 const chosen = computed(() => powers.find(({ id }) => id === power.value));
 const bill = computed(() => Number(digits.value) * chosen.value.price);
 
-// On a slow phone, a reader can fill in the form before Vue starts, which then puts the first values back.
-const early = import.meta.env.SSR
-  ? {}
-  : { digits: document.querySelector('#kwh')?.value, power: document.querySelector('#power')?.value };
+// On a slow phone, a reader can fill in the form before Vue starts, which then puts the first value back.
+const early = import.meta.env.SSR ? undefined : document.querySelector('#kwh')?.value;
 
 function setDigits(text) {
   digits.value = text.replace(/\D/g, '').slice(0, MAX_DIGITS);
@@ -30,18 +30,14 @@ function input({ target }) {
 }
 
 onMounted(() => {
-  setDigits(early.digits ?? digits.value);
-  power.value = early.power ?? power.value;
+  setDigits(early ?? digits.value);
 });
 </script>
 
 <template>
   <div class="card calculator">
     <div class="calculator-form">
-      <label for="power">{{ labels.power }}</label>
-      <select id="power" v-model="power">
-        <option v-for="{ id, name } in powers" :key="id" :value="id">{{ name }}</option>
-      </select>
+      <SelectBox id="power" v-model="power" :label="labels.power" :options="options" is-inline />
       <label for="kwh">{{ labels.use }}</label>
       <span class="calculator-use"
         ><input id="kwh" type="text" inputmode="numeric" autocomplete="off" :value="digits" @input="input" /><span
