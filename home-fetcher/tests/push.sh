@@ -16,6 +16,7 @@ case "\$1" in
   wages) [ ! -f "$work/down" ] && cp "$work/new" "\$2/list.json" ;;
   fuel) [ ! -f "$work/fuel-down" ] && cp "$work/new-fuel" "\$2" ;;
   lpg) [ ! -f "$work/lpg-down" ] && cp "$work/new-lpg" "\$2" ;;
+  food) echo "\$3 \$4" > "\$2/com_1.json" ;;
 esac
 EOF
 # Not a Monday, unless a test changes it.
@@ -24,9 +25,14 @@ cat > date <<EOF
 case "\$1" in
   +%u) cat "$work/weekday" ;;
   +%F) cat "$work/today" ;;
+  +%H) cat "$work/hour" ;;
+  -r) [ -f "\$2" ] && echo 1767225600 ;;
+  +%s) echo 1769644800 ;;
+  -d) echo "from \$2" ;;
 esac
 EOF
 echo 3 > weekday
+echo 12 > hour
 echo 2026-01-07 > today
 echo 10000 > new-fuel
 echo 107000 > new-lpg
@@ -157,3 +163,15 @@ echo 2026-01-29 > today
 expect 'the fuel prices arrive while the LPG prices are down' 1 five 17
 [ "$(fuel)" = '18000 2026-01-29' ]
 [ "$(lpg)" = '108000 2026-01-28' ]
+
+rm lpg-down
+expect 'at noon there are no food prices yet' 0 five 17
+[ -z "$(git -C remote.git ls-tree main data/retail/)" ]
+
+echo 18 > hour
+expect 'the food prices arrive in the evening' 0 five 18
+[ "$(git -C remote.git show main:data/retail/source/com_1.json)" = 'from @1768435200 2026-01-29' ]
+
+echo 2026-02-10 > today
+expect 'after some days without a run, no day is missing' 0 five 19
+[ "$(git -C remote.git show main:data/retail/source/com_1.json)" = 'from @1766016000 2026-02-10' ]

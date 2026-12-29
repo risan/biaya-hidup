@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mergeDays, readTable, splitRange, toCsv } from './pihps.js';
+import { isStale, mergeDays, readTable, splitRange, toCsv } from './pihps.js';
 
 const codes = new Map([
   ['Aceh|Kota Banda Aceh', '11.71'],
@@ -66,4 +66,10 @@ test('a long range is split, and each part stays in one year', () => {
     ['2026-01-01', '2026-01-02'],
   ]);
   assert.deepEqual(splitRange('2026-12-24', '2026-12-24'), [['2026-12-24', '2026-12-24']]);
+});
+
+test('prices that stopped arriving are noticed after the longest holiday', () => {
+  assert.equal(isStale('2026-12-19', '2026-12-29'), false);
+  assert.equal(isStale('2026-12-18', '2026-12-29'), true);
+  assert.equal(isStale('', '2026-12-29'), true);
 });

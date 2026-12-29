@@ -1,10 +1,13 @@
 name: Update data
 
 on:
+  # The container at home pushes the tables of Bank Indonesia (home-fetcher/README.md).
+  push:
+    branches: [main]
+    paths: [data/retail/source/**]
   schedule:
-    # The survey is published around 13:00 WIB (06:00 UTC). The later runs catch the cities that report late.
-    - cron: "40 7 * * *"
-    - cron: "20 13 * * *"
+    # Every Wednesday, this fails when the container at home has stopped.
+    - cron: "40 6 * * 3"
   workflow_dispatch:
 
 permissions:
@@ -17,9 +20,12 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          # A repeated run must start from the prices that the first one saved.
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-node@v7
         with:
