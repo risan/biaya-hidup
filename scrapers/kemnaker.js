@@ -3,6 +3,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { strFromU8, unzipSync } from 'fflate';
 import { parseCsv, toCsv } from '../src/lib/csv.js';
+import { isWage } from '../src/lib/decisions.js';
 
 const DATA = new URL('../data/', import.meta.url).pathname;
 const FILE = `${DATA}wages/provinces.csv`;
@@ -10,8 +11,6 @@ const SOURCES = `${DATA}wages/files/`;
 const TITLE = /^(Nilai )?(UMP|Upah Minimum Provinsi)\b.*\bTahun \d{4}/;
 const AVERAGE = 'rata-rata';
 const NAMES_THERE = { 'Bangka Belitung': '19', 'DI. Yogyakarta': '34' };
-// No minimum wage of a month was ever outside this range in these years.
-const [LOWEST, HIGHEST] = [1_000_000, 20_000_000];
 // The latest file so far came in March.
 const LATE_MONTH = 4;
 
@@ -99,7 +98,7 @@ export function readWages(rows, codes) {
         continue;
       }
 
-      if (wage < LOWEST || wage > HIGHEST) {
+      if (!isWage(wage)) {
         throw new Error(`Unexpected wage ${wage} for ${name} in ${year}`);
       }
 

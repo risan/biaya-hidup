@@ -103,23 +103,35 @@ test('a wage can be the same as the one of the province, but not lower, and we m
   assert.throws(() => read(head + table.replace('5.247.870', '52.247.870')), /Unexpected wage 52247870/);
 });
 
-test('a province needs a decision of this year when it had one before, or when the ministry has no wage yet', () => {
+test('a province needs a decision about its cities when it had one before, and else a wage of its own', () => {
+  const files = [{ number: '1' }];
+  const entry = (province, year, changes) => ({ province, year, files, without: [`${province}.01`], ...changes });
+  const onlyProvince = (province) => ({ files: [], without: [], unknown: [`${province}.01`] });
   const decisions = [
-    { province: '32', year: 2025 },
-    { province: '32', year: 2026 },
-    { province: '33', year: 2026 },
-    { province: '33', year: 2027 },
+    entry('32', 2025),
+    entry('32', 2026),
+    entry('33', 2026),
+    entry('33', 2027),
+    entry('34', 2026),
+    entry('34', 2027, onlyProvince('34')),
+    entry('35', 2027, onlyProvince('35')),
+    // Nobody read the file of this year.
+    entry('36', 2026),
+    entry('36', 2027, { without: [], unknown: ['36.01'] }),
   ];
-
-  const ministry = [
-    { year: '2026', 31: '5729876', 32: '2317601', 33: '2327386' },
-    { year: '2028', 31: '6500000', 32: '3200000', 33: '2800000' },
-  ];
-  const missing = (year) => withoutDecision(decisions, ministry, ['31', '32', '33'], year);
+  const codes = ['31', '32', '33', '34', '35', '36'];
+  const rowOf = (year) => ({ year, ...Object.fromEntries(codes.map((code) => [code, '3000000'])) });
+  const data = {
+    ministry: [rowOf('2026'), rowOf('2028')],
+    cityRows: [],
+    provinces: codes.map((code) => ({ code })),
+    regencies: codes.map((code) => ({ code: `${code}.01` })),
+  };
+  const missing = (year) => withoutDecision(decisions, data, year).map(({ code }) => code);
 
   assert.deepEqual(missing(2026), []);
-  assert.deepEqual(missing(2027), ['31', '32']);
-  assert.deepEqual(missing(2028), ['32', '33']);
+  assert.deepEqual(missing(2027), ['31', '32', '34', '36']);
+  assert.deepEqual(missing(2028), ['32', '33', '34', '36']);
 });
 
 test('the regulation of the ministry is read from the part about the province', () => {

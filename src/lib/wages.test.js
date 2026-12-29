@@ -10,8 +10,10 @@ import {
   decisions,
   decisionsOf,
   fileOf,
+  MINISTRY_URL,
   minimumWageOf,
   provinceWageIn,
+  umpOf,
   wageOf,
   provinceWages,
   wageYear,
@@ -59,8 +61,7 @@ test('a decision counts from its own year, and the one of the next year is known
   assert.deepEqual(yearsOf('33', 2027).at(0), 2027);
   // A province whose first decision is about the next year.
   assert.deepEqual(yearsOf('33', 2025), [undefined, 2026]);
-  // Jakarta never has one.
-  assert.deepEqual(yearsOf('31', 2026), [undefined, undefined]);
+  assert.deepEqual(yearsOf('31', 2026), [undefined, 2027]);
 });
 
 test('a city has its own wage and the change of it, or none', () => {
@@ -82,6 +83,44 @@ test('a decision that was not read, lost a place, or changed its number stops th
   );
   assert.throws(() => checkDecisions([{ ...only[0], without: [] }], cityRows), /cities.csv/);
   assert.throws(() => checkDecisions([...only, ...only], cityRows), /two decisions/);
+});
+
+test('an entry with only the wage of the province needs a source, and its cities are not sure', () => {
+  const only = decisions.find(({ files }) => !files.length);
+  const [code, ...others] = only.unknown;
+  const check = (changes, rows = cityRows) => checkDecisions([{ ...only, ...changes }], rows);
+
+  for (const umpUrl of [undefined, ' ', 'berita', 'ftp://example.com/']) {
+    assert.throws(() => check({ umpUrl }), /umpUrl/);
+  }
+
+  for (const ump of [undefined, 0, 4.197134, 41_971_340, '4197134']) {
+    assert.throws(() => check({ ump }), /umpUrl/);
+  }
+
+  const files = [{ number: '1' }];
+  const row = { year: String(only.year), code, wage: '4400000', decision: '1' };
+
+  for (const wrong of [
+    { unknown: others },
+    { unknown: others, without: [code] },
+    { unknown: [`${code},${others[0]}`, ...others.slice(1)] },
+    // A file that nobody read, because all places are still unknown.
+    { files },
+  ]) {
+    assert.throws(() => check(wrong), /cities.csv/);
+  }
+
+  // A place has a wage, or it is unknown.
+  assert.throws(() => check({}, [...cityRows, row]), /cities.csv/);
+  assert.throws(() => check({ files }, [...cityRows, row]), /cities.csv/);
+  assert.doesNotThrow(() => check({ files, unknown: others }, [...cityRows, row]));
+  assert.deepEqual(minimumWageOf({ code, provinceCode: only.province }, only.year), {
+    year: only.year,
+    wage: only.ump,
+    isOwn: false,
+    isSure: false,
+  });
 });
 
 test('the regulation of the ministry can come after the decisions of the governor', () => {
@@ -117,10 +156,26 @@ test('no city wage is lower than the one of the province, and each rises a littl
 });
 
 test('the wage of the province changes on 1 January, also when the ministry does not have the new one yet', () => {
-  assert.deepEqual(provinceWageIn('33', 2026), { year: 2026, wage: 2327386.07, change: 2327386.07 / 2169349 - 1 });
-  assert.deepEqual(provinceWageIn('33', 2027), { year: 2027, wage: 2655454, change: 2655454 / 2327386.07 - 1 });
-  // A province without decisions.
+  assert.deepEqual(provinceWageIn('33', 2026), {
+    year: 2026,
+    wage: 2327386.07,
+    url: MINISTRY_URL,
+    change: 2327386.07 / 2169349 - 1,
+  });
+  assert.equal(provinceWageIn('33', 2027).change, 2655454 / 2327386.07 - 1);
+  // A province whose first decision is about the next year.
   assert.equal(provinceWageIn('31', 2026).year, 2026);
+});
+
+test('the wage of the ministry counts before the one of our decision, with its own source', () => {
+  const { ump, umpUrl } = decisions.find(({ province, year }) => province === '11' && year === 2027);
+
+  assert.deepEqual(umpOf('11', 2027, [{ year: '2026', 11: '3932552' }]), { year: 2027, wage: ump, url: umpUrl });
+  assert.deepEqual(umpOf('11', 2027, [{ year: '2027', 11: '4200000' }]), {
+    year: 2027,
+    wage: 4200000,
+    url: MINISTRY_URL,
+  });
 });
 
 test('the wages that were typed from scans are right', () => {
