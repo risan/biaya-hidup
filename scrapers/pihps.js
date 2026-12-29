@@ -85,6 +85,10 @@ export function readTable(rows, codes) {
       if (value) {
         const day = `${date[3]}-${date[2]}-${date[1]}`;
 
+        if (Number.isNaN(Date.parse(day)) || isoDay(Date.parse(day)) !== day) {
+          throw new Error(`Unexpected date ${key}`);
+        }
+
         days.set(day, { ...days.get(day), [column]: value });
       }
     }
@@ -176,6 +180,9 @@ async function download(food, from, to) {
   }
 }
 
+// The last day on which every food has prices. The container at home starts its next download two weeks before it, so this
+// must be in the same commit as the prices.
+const SAVED = `${DATA}retail/saved.txt`;
 const readSaved = async (food) => JSON.parse(await readFile(`${DATA}retail/source/${food}.json`, 'utf8')).data;
 
 // Saves the prices of a food, each year in its own file. Returns the newest day.
@@ -190,7 +197,23 @@ async function save(id, days) {
   return [...days.keys()].sort().at(-1) ?? '';
 }
 
-export const isStale = (newest, today) => !newest || Date.parse(today) - Date.parse(newest) > MAX_AGE * DAY;
+// `days` has the newest day of each food.
+export function lastDay(days, today) {
+  const last = days.toSorted()[0];
+  const future = days.find((day) => day > today);
+
+  if (future) {
+    throw new Error(`Prices of ${future}, which is after today`);
+  }
+
+  if (!last || Date.parse(today) - Date.parse(last) > MAX_AGE * DAY) {
+    throw new Error(
+      `A food has no new prices since ${last || 'the start'}. Check the container at home: home-fetcher/README.md.`,
+    );
+  }
+
+  return last;
+}
 
 async function main() {
   const { values } = parseArgs({ options: { from: { type: 'string' }, to: { type: 'string' } } });
@@ -198,10 +221,13 @@ async function main() {
   const foods = parseCsv(await readFile(`${DATA}foods.csv`, 'utf8'));
   const cities = parseCsv(await readFile(`${DATA}cities.csv`, 'utf8'));
   const codes = new Map(cities.map((city) => [cityKey(city.source_province, city.source_name), city.code]));
-  const newest = [];
 
-  if (values.from) {
-    for (const [start, end] of splitRange(values.from, values.to ?? today)) {
+  if (values.from || values.to) {
+    const to = values.to ?? today;
+    const from = values.from ?? isoDay(Date.parse(to) - 14 * DAY);
+    const newest = [];
+
+    for (const [start, end] of splitRange(from, to)) {
       for (const food of foods) {
         newest.push(await save(food.id, readTable(await download(food.source_id, start, end), codes)));
         await wait(PAUSE);
@@ -209,22 +235,29 @@ async function main() {
 
       console.log(`${start} to ${end}`);
     }
-  } else {
-    // First all files, so that a bad one changes nothing.
-    const tables = await Promise.all(
-      foods.map(async (food) => [food.id, readTable(await readSaved(food.source_id), codes)]),
-    );
 
-    for (const [id, days] of tables) {
-      newest.push(await save(id, days));
+    if (!newest.some(Boolean)) {
+      throw new Error(`No prices from ${from} to ${to}`);
     }
 
-    if (isStale(newest.toSorted().at(-1), today)) {
-      throw new Error(`No new prices for ${MAX_AGE} days. Check the container at home: home-fetcher/README.md.`);
-    }
+    return;
   }
 
-  console.log(`Newest prices: ${newest.toSorted().at(-1) || 'none'}`);
+  // First all files, so that a bad one changes nothing.
+  const tables = await Promise.all(
+    foods.map(async (food) => [food.id, readTable(await readSaved(food.source_id), codes)]),
+  );
+  const last = lastDay(
+    tables.map(([, days]) => [...days.keys()].sort().at(-1) ?? ''),
+    today,
+  );
+
+  for (const [id, days] of tables) {
+    await save(id, days);
+  }
+
+  await writeFile(SAVED, `${last}\n`);
+  console.log(`Prices until ${last}`);
 }
 
 if (import.meta.main) {

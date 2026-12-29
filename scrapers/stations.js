@@ -203,6 +203,8 @@ export async function update(before, { get, now }) {
   return { rows, errors };
 }
 
+// There are nine addresses at most. When all of them are down, this takes 12 of the 15 minutes of stations.yml, so that the
+// prices of a source that did answer are still saved.
 async function getSlowly(url) {
   for (let attempt = 1; ; attempt += 1) {
     await wait(attempt * PAUSE);
@@ -210,7 +212,7 @@ async function getSlowly(url) {
     try {
       const response = await fetch(url, {
         headers: { 'User-Agent': 'Mozilla/5.0 (compatible; price-research)' },
-        signal: AbortSignal.timeout(60_000),
+        signal: AbortSignal.timeout(20_000),
       });
 
       if (!response.ok) {
@@ -219,7 +221,7 @@ async function getSlowly(url) {
 
       return await response.text();
     } catch (error) {
-      if (attempt === 4) {
+      if (attempt === 3) {
         throw error;
       }
     }

@@ -1,16 +1,12 @@
 // The data changes every day, so these tests compare the texts with the data of today.
 import assert from 'node:assert/strict';
-import test, { mock } from 'node:test';
-
-// On this day the ministry has no wages of 2027 yet, but some governors have decided theirs.
-mock.timers.enable({ apis: ['Date'], now: Date.UTC(2027, 0, 1) });
-
-const { provinces } = await import('./data.js');
-const { doorJson, doorRegions } = await import('./door.js');
-const { formatPrice, formatRupiah } = await import('./format.js');
-const { inflationPlaceOf } = await import('./inflation.js');
-const { ministry, places } = await import('./ministry.js');
-const { cityWage, decisionsOf, provinceWageIn, wageOf } = await import('./wages.js');
+import test from 'node:test';
+import { provinces } from './data.js';
+import { doorJson, doorRegions } from './door.js';
+import { formatPrice, formatRupiah } from './format.js';
+import { inflationPlaceOf } from './inflation.js';
+import { ministry, places } from './ministry.js';
+import { cityWage, decisionsOf, provinceWageIn, wageOf } from './wages.js';
 
 const cities = doorRegions.slice(provinces.length);
 const figureOf = (region, wanted, locale = 'id') =>

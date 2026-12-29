@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isStale, mergeDays, readTable, splitRange, toCsv } from './pihps.js';
+import { lastDay, mergeDays, readTable, splitRange, toCsv } from './pihps.js';
 
 const codes = new Map([
   ['Aceh|Kota Banda Aceh', '11.71'],
@@ -42,6 +42,7 @@ test('an unknown city or a strange price stops the update', () => {
 
   assert.throws(read('Kota Baru', '15,000'), /Unknown city Kota Baru in Aceh/);
   assert.throws(read('Kota Banda Aceh', '15.000,00'), /Unexpected price/);
+  assert.throws(() => readTable([row(0, 'Semua Provinsi', { '31/11/2026': '15,000' })], codes), /Unexpected date/);
 });
 
 test('a new download adds and corrects prices, and removes none', () => {
@@ -68,8 +69,11 @@ test('a long range is split, and each part stays in one year', () => {
   assert.deepEqual(splitRange('2026-12-24', '2026-12-24'), [['2026-12-24', '2026-12-24']]);
 });
 
-test('prices that stopped arriving are noticed after the longest holiday', () => {
-  assert.equal(isStale('2026-12-19', '2026-12-29'), false);
-  assert.equal(isStale('2026-12-18', '2026-12-29'), true);
-  assert.equal(isStale('', '2026-12-29'), true);
+test('one food that stopped arriving is noticed after the longest holiday, and so is a wrong day', () => {
+  const last = (...days) => lastDay(days, '2026-12-29');
+
+  assert.equal(last('2026-12-29', '2026-12-19'), '2026-12-19');
+  assert.throws(() => last('2026-12-29', '2026-12-18'), /since 2026-12-18/);
+  assert.throws(() => last('2026-12-29', ''), /no new prices/);
+  assert.throws(() => last('2026-12-29', '2026-12-30'), /after today/);
 });

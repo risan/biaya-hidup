@@ -29,10 +29,15 @@ save_prices fuel "$fuel" prices.json || status=1
 save_prices lpg "$lpg" page.json || status=1
 
 # Bank Indonesia publishes the prices of a day after 13:00. Some cities report days late, so each table starts two weeks
-# before the last one that arrived here.
+# before the last day that the site has. After an outage here or on GitHub, it starts earlier by itself.
 if [ "$(date +%H)" -ge 13 ]; then
-  last="$(date -r "$food/com_1.json" +%s 2> /dev/null || date +%s)"
-  /usr/local/bin/biaya-hidup-fetch food "$food" "$(date -d "@$((last - 14 * 86400))" +%F)" "$(date +%F)" || status=1
+  git fetch --quiet origin main || status=1
+
+  if last="$(date -d "$(git show origin/main:data/retail/saved.txt) 00:00" +%s)"; then
+    /usr/local/bin/biaya-hidup-fetch food "$food" "$(date -d "@$((last - 14 * 86400))" +%F)" "$(date +%F)" || status=1
+  else
+    status=1
+  fi
 fi
 
 # The second one is a commit that an earlier run could not push.

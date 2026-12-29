@@ -263,6 +263,7 @@ The 3,000 kcal, the 3 adults and the 45% are those of the Asia Floor Wage Allian
   middle price of the last month in each city in `data/living-wage/prices.csv`. For rice, eggs, chicken and oil it uses
   the daily prices in `data/sp2kp`. It saves nothing when a food has a price in fewer than 350 cities, or no normal price in a province, or when its middle price changed by more
   than 1.6 times. When such a change is right, run it with `--accept tempe,kangkung`, or start the workflow by hand with these foods.
+  It reads the month after the last saved one, so a month that failed comes first. `--month 2026-11` reads the last month again.
 - A price that is more than 5 times higher or lower than the middle price of its province counts as a mistake. In a province
   with fewer than 3 prices, the middle price of the country decides that. A place without a price, or with a mistake, gets
   the middle one of the normal prices in its province. The page marks these prices.
@@ -441,7 +442,7 @@ node scrapers/living-wage.js                            # the food prices of our
 
 GitHub Actions reads the survey of Bank Indonesia when the container at home sends it in the evening (see [`home-fetcher`](home-fetcher/README.md)). It collects the Ministry of Trade and the shop once a day, inflation on the first ten days of each month, income and spending and the food of the living wage once a month, and reads the minimum wages when a new file arrives. It commits the changes. Cloudflare then builds the site.
 
-The collector of Bank Indonesia stops at an unknown city, a price it cannot read, or when there is no price for 10 days. For a new city, add a
+The collector of Bank Indonesia stops at an unknown city, a price it cannot read, or when a food has no price for 10 days. For a new city, add a
 line to `data/cities.csv`.
 
 ## Visits
@@ -471,6 +472,7 @@ npm run test:e2e
 | Path | Contents |
 |---|---|
 | `data/retail/<food>/<year>.csv` | The prices as collected |
+| `data/retail/saved.txt` | The last day on which every food has prices. The container at home starts two weeks before it |
 | `data/sp2kp/<food>/<month>.csv` | The prices of the Ministry of Trade as collected |
 | `data/{foods,cities,provinces}.csv` | The names and codes. `regencies.csv` has all 514 cities and regencies |
 | `data/borders/` | The borders for the map, from [Wilayah ID](https://github.com/risan/wilayah-id) |

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkRow, monthBefore, readAccepted, rowOf, rowsBefore } from './living-wage.js';
+import { checkRow, monthBefore, nextMonth, readAccepted, rowOf, rowsBefore } from './living-wage.js';
 
 test('a city has its middle price of the month', () => {
   const days = new Map([
@@ -41,6 +41,8 @@ test('the month before is collected, and a second run replaces it', () => {
 
   assert.equal(monthBefore('2027-01-05'), '2026-12');
   assert.equal(monthBefore('2027-03-31'), '2027-02');
+  assert.equal(nextMonth('2026-12'), '2027-01');
+  assert.equal(nextMonth('2027-01'), '2027-02');
   assert.deepEqual(rowsBefore(saved, '2027-01'), saved);
   assert.deepEqual(rowsBefore(saved, '2026-12'), [saved[0]]);
   assert.throws(() => rowsBefore(saved, '2026-11'), /already have 2026-12/);
