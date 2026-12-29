@@ -132,7 +132,9 @@ test('the files change only for a good and newer list', async () => {
     /dexlite: The price in 11 is gone/,
   );
   await assert.rejects(arrive(withPrices('11000', '25000'), '2026-08-01', '2026-10-01'), /list is of 2026-08-01/);
-  await assert.rejects(arrive(withPrices('11000', '25000'), '2026-10-02', '2026-10-01'), /list is of 2026-10-02/);
+  await assert.rejects(arrive(withPrices('11000', '25000'), '2026-10-09', '2026-10-01'), /list is of 2026-10-09/);
+  // A list that starts tomorrow waits.
+  await arrive(withPrices('11000', '25000'), '2026-10-02', '2026-10-01');
   assert.deepEqual(await files(), before);
 
   // The same list is still there, and later nothing arrives from home.

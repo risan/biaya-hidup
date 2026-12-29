@@ -204,18 +204,26 @@ export async function update(before, { get, now }) {
 }
 
 async function getSlowly(url) {
-  await wait(PAUSE);
+  for (let attempt = 1; ; attempt += 1) {
+    await wait(attempt * PAUSE);
 
-  const response = await fetch(url, {
-    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; price-research)' },
-    signal: AbortSignal.timeout(60_000),
-  });
+    try {
+      const response = await fetch(url, {
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; price-research)' },
+        signal: AbortSignal.timeout(60_000),
+      });
 
-  if (!response.ok) {
-    throw new Error(`${url} answered ${response.status}`);
+      if (!response.ok) {
+        throw new Error(`${url} answered ${response.status}`);
+      }
+
+      return await response.text();
+    } catch (error) {
+      if (attempt === 4) {
+        throw error;
+      }
+    }
   }
-
-  return response.text();
 }
 
 if (import.meta.main) {

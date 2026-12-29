@@ -99,6 +99,14 @@ async function main() {
     values.accept,
     allFoods.map(({ id }) => id),
   );
+
+  // The workflow tries on three days, and one good run is enough.
+  if (!values.month && saved.some((row) => row.month === month)) {
+    console.log(`${month} is there already`);
+
+    return;
+  }
+
   const others = rowsBefore(saved, month);
   const lastMonth = others.at(-1)?.month;
   const rows = [];

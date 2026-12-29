@@ -1,5 +1,5 @@
 // Daily retail prices in all cities and regencies, from the survey of the Ministry of Trade (SP2KP).
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';
 import { parseCsv } from '../src/lib/csv.js';
@@ -105,12 +105,25 @@ async function save(food, found) {
   }
 }
 
+// The day until which every food has prices.
+async function lastSavedDay(foods) {
+  const days = await Promise.all(
+    foods.map(async ({ id }) => {
+      const files = (await readdir(`${DATA}sp2kp/${id}`)).sort();
+
+      return [...(await readDays(`${DATA}sp2kp/${id}/${files.at(-1)}`)).keys()].sort().at(-1);
+    }),
+  );
+
+  return days.sort()[0];
+}
+
 async function main() {
   const { values } = parseArgs({ options: { from: { type: 'string' }, to: { type: 'string' } } });
   const to = values.to ?? isoDay(Date.now() + 7 * 3_600_000);
-  // Cities can report some days late.
-  const from = values.from ?? isoDay(Date.parse(to) - 14 * DAY);
   const foods = parseCsv(await readFile(`${DATA}sp2kp/foods.csv`, 'utf8'));
+  // Cities can report some days late.
+  const from = values.from ?? isoDay(Date.parse(await lastSavedDay(foods)) - 14 * DAY);
   const regencies = parseCsv(await readFile(`${DATA}regencies.csv`, 'utf8'));
   const names = new Map(regencies.map((row) => [row.code, row.source_name]));
   const provinces = [...new Set(regencies.map(({ code }) => code.slice(0, 2)))];

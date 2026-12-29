@@ -2,8 +2,9 @@ name: Update living wage prices
 
 on:
   schedule:
-    # The 5th of each month at 09:20 WIB, because cities can report some days late.
-    - cron: "20 2 5 * *"
+    # From the 5th of each month at 09:20 WIB, because cities can report some days late. The other days are for a run that
+    # failed.
+    - cron: "20 2 5-7 * *"
   workflow_dispatch:
     inputs:
       accept:
