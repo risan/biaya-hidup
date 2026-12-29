@@ -51,12 +51,13 @@ if (unknown.length) {
   sentences.push({ text: m.city_wage_unknown({ region: region.region, year: years }) });
 }
 
-const links = known.flatMap((decision) => {
-  const file = fileOf(region.code, decision);
+const links = [current, next].filter(Boolean).flatMap((decision) => {
+  const file = known.includes(decision) && fileOf(region.code, decision);
+  const hasWage = file || decision.year === province.year;
 
   return [
-    anchor(file.url, decisionName(file, region.province)),
-    ...(decision.umpUrl ? [anchor(decision.umpUrl, `UMP ${decision.year}`)] : []),
+    ...(file ? [anchor(file.url, decisionName(file, region.province))] : []),
+    ...(hasWage && decision.umpUrl ? [anchor(decision.umpUrl, `UMP ${decision.year}`)] : []),
   ];
 });
 // The cities of Jakarta may not have a minimum wage of their own.

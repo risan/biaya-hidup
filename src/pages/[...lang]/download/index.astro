@@ -8,7 +8,7 @@ import { months } from '../../../lib/inflation.js';
 import { foodOptions } from '../../../lib/labels.js';
 import { ministry } from '../../../lib/ministry.js';
 import { icon } from '../../../lib/icons.js';
-import { decisions } from '../../../lib/wages.js';
+import { decidedCount } from '../../../lib/wages.js';
 import { fuels } from '../../../lib/fuel.js';
 import * as m from '../../../paraglide/messages.js';
 
@@ -34,7 +34,6 @@ const inflationFiles = [
     return { name: `${id}.csv`, href: `/csv/inflasi/${id}.csv`, contents: INFLATION_NAMES[id] ?? (locale === 'en' ? nameEn : name), rows: rowsOf(csv), bytes: csv.length };
   }),
 ];
-const decided = new Set(decisions.map(({ province }) => province)).size;
 const fileOf = (folder, name, csv, contents) => ({
   name: `${name}.csv`,
   href: `/csv/${folder ? `${folder}/` : ''}${name}.csv`,
@@ -46,7 +45,7 @@ const wageFiles = [
   fileOf('upah', 'provinsi', wageCsv(), m.csv_wage()),
   fileOf('upah', 'khl', costCsv(), m.csv_khl()),
   fileOf('upah', 'layak', livingWageCsv(), m.csv_living()),
-  fileOf('upah', 'kota', cityWageCsv(), m.csv_city_wage({ count: decided })),
+  fileOf('upah', 'kota', cityWageCsv(), m.csv_city_wage({ count: decidedCount })),
 ];
 const incomeFiles = [
   ['upah', m.csv_income_wage()],

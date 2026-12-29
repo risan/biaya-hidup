@@ -7,7 +7,7 @@ import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
 import { incomeOf, wageShareOf } from '../../../lib/income.js';
 import { foodOptions, wageLabels } from '../../../lib/labels.js';
 import { ministry, places } from '../../../lib/ministry.js';
-import { cityRows, cityWage, costYear, decisionsOf, isUnknown, provinceWages, wageYear } from '../../../lib/wages.js';
+import { cityRows, cityWage, costYear, decidedCount, decisionsOf, isUnknown, provinceWages, wageYear } from '../../../lib/wages.js';
 import * as m from '../../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths();
@@ -38,10 +38,11 @@ function citiesOf(code) {
     const texts = ofProvince.map((place) => textOf(place, decision));
     const facts = { year: decision.year, wage: formatRupiah(decision.ump, locale) };
 
-    return [
-      !hasAny && m.city_wages_none(facts),
-      hasAny && texts.includes('UMP') && m.city_wages_ump(facts),
-    ].filter(Boolean);
+    if (texts.includes('UMP')) {
+      return [hasAny || texts.includes('?') ? m.city_wages_ump(facts) : m.city_wages_none(facts)];
+    }
+
+    return texts.includes('?') ? [m.city_wages_province(facts)] : [];
   };
 
   const unknownYears = decisions
@@ -51,7 +52,7 @@ function citiesOf(code) {
   return decisions.length
     ? {
         years: decisions.map(({ year }) => year),
-        places: (hasAny ? ofProvince : [])
+        places: (hasAny || unknownYears.length ? ofProvince : [])
           .toSorted((a, b) => cityWage(b.code, decisions[0]) - cityWage(a.code, decisions[0]))
           .map((place) => ({
             name: place.name,
@@ -71,7 +72,7 @@ const labels = {
   locale,
   title: m.wage_page_title({ year: wageYear }),
   lede,
-  higher: m.wage_cities_hint({ count: provinceWages.filter(({ code }) => citiesOf(code)).length }),
+  higher: m.wage_cities_hint({ count: decidedCount }),
   costNote: m.khl_note({
     costYear,
     year: costYear + 1,

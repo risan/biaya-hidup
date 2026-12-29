@@ -59,8 +59,7 @@ test('a decision counts from its own year, and the one of the next year is known
   assert.deepEqual(yearsOf('33', 2027).at(0), 2027);
   // A province whose first decision is about the next year.
   assert.deepEqual(yearsOf('33', 2025), [undefined, 2026]);
-  // Jakarta never has one.
-  assert.deepEqual(yearsOf('31', 2026), [undefined, undefined]);
+  assert.deepEqual(yearsOf('31', 2026), [undefined, 2027]);
 });
 
 test('a city has its own wage and the change of it, or none', () => {
@@ -82,6 +81,19 @@ test('a decision that was not read, lost a place, or changed its number stops th
   );
   assert.throws(() => checkDecisions([{ ...only[0], without: [] }], cityRows), /cities.csv/);
   assert.throws(() => checkDecisions([...only, ...only], cityRows), /two decisions/);
+});
+
+test('a wage of a province without a decision about its cities needs a source, and its cities are not sure', () => {
+  const only = decisions.find(({ files }) => !files.length);
+  const code = only.unknown[0];
+
+  assert.throws(() => checkDecisions([{ ...only, umpUrl: undefined }], []), /no source/);
+  assert.deepEqual(minimumWageOf({ code, provinceCode: only.province }, only.year), {
+    year: only.year,
+    wage: only.ump,
+    isOwn: false,
+    isSure: false,
+  });
 });
 
 test('the regulation of the ministry can come after the decisions of the governor', () => {
@@ -119,7 +131,7 @@ test('no city wage is lower than the one of the province, and each rises a littl
 test('the wage of the province changes on 1 January, also when the ministry does not have the new one yet', () => {
   assert.deepEqual(provinceWageIn('33', 2026), { year: 2026, wage: 2327386.07, change: 2327386.07 / 2169349 - 1 });
   assert.deepEqual(provinceWageIn('33', 2027), { year: 2027, wage: 2655454, change: 2655454 / 2327386.07 - 1 });
-  // A province without decisions.
+  // A province whose first decision is about the next year.
   assert.equal(provinceWageIn('31', 2026).year, 2026);
 });
 

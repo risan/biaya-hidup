@@ -211,8 +211,12 @@ so it is not a separate check.
 - `data/wages/cities.csv` has the minimum wages of cities and regencies (UMK), from the PDF decisions of the governors.
   `data/wages/decisions.json` has one entry for each province and year: the `files` with their number and address, the UMP
   of that year, and the places `without` a wage of their own. The UMP applies there. In some provinces each place has its
-  own decision, so the entry has more files. `unknown` has the places that no file names. `umpUrl` is the official source
-  of a UMP that the ministry does not have yet.
+  own decision, so the entry has more files. `unknown` has the places that no file names. `umpUrl` is the source
+  of a UMP that the ministry does not have yet: the decision or official news, or else a newspaper.
+- When only the UMP is known, `files` is empty and all places are `unknown`. Before you add such a UMP, find it in two
+  sources that do not copy each other. The list that the ministry shares in December is one of them, and can be wrong:
+  for 2027 it has the UMP of 2025 for Papua Pegunungan. That province and Papua Barat, which has only a proposal, are
+  not in the list yet.
 - Files with `isMinistry` are the regulation about the wage subsidy. For each province with a UMP above Rp3,500,000, its
   annex says which cities and regencies have a UMK and which have none. In the other provinces it names only the places
   with a UMK above that amount. It appeared in October 2026 (number 16) and in December (number 18), so it helps only

@@ -47,6 +47,10 @@ const ofMinistry = Map.groupBy(
 const ofGovernors = decisions
   .map((decision) => ({ ...decision, files: decision.files.filter(({ isMinistry }) => !isMinistry) }))
   .filter(({ files }) => files.length);
+const onlyProvinces = Map.groupBy(
+  decisions.filter(({ files }) => !files.length),
+  ({ year }) => year,
+);
 const linksOf = ({ province, files }) =>
   files[0].isNews
     ? anchor(files[0].url, decisionName(files[0], provinceName(province)))
@@ -79,6 +83,7 @@ const ministryPlaces = ministry.regions.filter(inMinistry).length;
     <p set:html={m.khl_method({ year: costYear, first: khlLinks[0], second: khlLinks[1] })} />
     <ul>
       {ofGovernors.map(({ province, year, files, umpUrl }) => <li>UMK {year}: <Fragment set:html={linksOf({ province, files })} />{umpUrl && <Fragment>{' '}(<a href={umpUrl}>UMP {year}</a>)</Fragment>}</li>)}
+      {[...onlyProvinces].map(([year, items]) => <li>UMP {year}: <Fragment set:html={formatList(items.map(({ province, umpUrl }) => anchor(umpUrl, provinceName(province))), locale)} /></li>)}
       {[...ofMinistry].map(([url, [first, ...others]]) => <li>UMK {first.year}: <a href={url}>{m.regulation_name({ number: first.number })}</a> ({formatList([first, ...others].map(({ province }) => provinceName(province)).sort(), locale)})</li>)}
     </ul>
 
