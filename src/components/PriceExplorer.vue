@@ -259,7 +259,7 @@ onMounted(load);
         <p>{{ colors === 'price' ? labels.legendPrice[selectedFood.unit ?? 'kg'] : labels.legendChange[period] }}</p>
         <ol>
           <li v-for="step in legend" :key="step.color">
-            <span class="swatch" :style="{ background: step.color }"></span>{{ step.text }}
+            <span class="swatch" :style="{ background: step.color }"></span><span>{{ step.text }}</span>
           </li>
         </ol>
       </div>

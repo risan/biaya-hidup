@@ -1,4 +1,4 @@
-import { choose, expect, PHONE, test } from './fixtures.js';
+import { checkSelect, choose, expect, PHONE, test } from './fixtures.js';
 
 const percent = (value) =>
   new Intl.NumberFormat('id-ID', { style: 'percent', minimumFractionDigits: 2 }).format(value / 100);
@@ -111,4 +111,9 @@ test('a phone shows the inflation of a city and of the country side by side', as
   await page.goto('/kota/bandung/');
   await page.getByRole('heading', { name: 'Inflasi', exact: true }).scrollIntoViewIfNeeded();
   await expect(page.getByRole('columnheader', { name: 'Indonesia', exact: true })).toBeInViewport({ ratio: 1 });
+});
+
+test('a long list works with the keyboard and with a click of a screen reader', async ({ page }) => {
+  await page.goto('/');
+  await checkSelect(page.locator('#since'), 'pada Januari');
 });

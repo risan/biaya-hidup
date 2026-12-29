@@ -58,5 +58,5 @@ export function useMap({ canvas, scene, labels, onHover, onPick }) {
 // The tip stays inside the map.
 export const tipSides = (point, canvas) => ({
   'is-right': point.x < 250,
-  'is-above': point.y > canvas.clientHeight - 130,
+  'is-above': point.y > canvas.clientHeight - 170,
 });

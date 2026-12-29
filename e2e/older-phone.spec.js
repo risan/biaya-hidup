@@ -40,3 +40,37 @@ test('the pages work on a phone without the newest functions', async ({ page }) 
   await expect(page.getByRole('option')).toHaveCount(1);
   await expect(page.getByRole('option')).toContainText('Bandung');
 });
+
+for (const [home, more, names] of [
+  ['/', 'Lainnya', ['Pendapatan', 'BBM', 'Listrik']],
+  ['/en/', 'More', ['Income', 'Fuel', 'Power']],
+]) {
+  test(`the menu of a phone has every page on ${home}`, async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto(home);
+
+    const button = page.locator('.tab-more summary');
+    const links = page.locator('.tab-more a');
+
+    await expect(page.locator('.tab-bar > a')).toHaveCount(4);
+    await expect(button).toHaveText(more);
+    await expect(links.first()).toBeHidden();
+    await button.click();
+    await expect(links).toHaveText(names);
+    await expect(links.first()).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(links.first()).toBeHidden();
+    await expect(button).toBeFocused();
+
+    await button.click();
+    await page.locator('h1').first().click();
+    await expect(links.first()).toBeHidden();
+
+    await button.click();
+    await page.getByRole('link', { name: names[2] }).last().click();
+    await expect(page).toHaveURL(new RegExp(`${home}listrik/$`));
+    await expect(page.locator('.tab-more summary')).toHaveClass(/is-current/);
+    await expect(page.locator('.tab-more [aria-current="page"]')).toHaveText(names[2]);
+  });
+}

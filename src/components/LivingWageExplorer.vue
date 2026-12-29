@@ -101,11 +101,11 @@ onMounted(load);
         <strong>{{ rupiah(hovered.target.total) }}</strong>
         <span>{{ labels.perFamily }}</span>
       </div>
-      <div class="map-legend">
+      <div v-if="!noMap" class="map-legend">
         <p>{{ labels.legend }}</p>
         <ol>
           <li v-for="step in legend" :key="step.color">
-            <span class="swatch" :style="{ background: step.color }"></span>{{ step.text }}
+            <span class="swatch" :style="{ background: step.color }"></span><span>{{ step.text }}</span>
           </li>
         </ol>
       </div>

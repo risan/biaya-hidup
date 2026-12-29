@@ -187,11 +187,11 @@ onMounted(load);
         <strong>{{ measure.format(valueOf(hovered.target)) }}</strong>
         <span>{{ measure.note(hovered.target) }}</span>
       </div>
-      <div class="map-legend">
+      <div v-if="!noMap" class="map-legend">
         <p>{{ labels.legends[measure.key] }}</p>
         <ol>
           <li v-for="step in legend" :key="step.color">
-            <span class="swatch" :style="{ background: step.color }"></span>{{ step.text }}
+            <span class="swatch" :style="{ background: step.color }"></span><span>{{ step.text }}</span>
           </li>
         </ol>
       </div>

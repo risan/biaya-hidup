@@ -124,7 +124,13 @@ onMounted(async () => {
         </ComboboxTrigger>
       </ComboboxAnchor>
       <ComboboxPortal>
-        <ComboboxContent class="picker-list is-combo" position="popper" :side-offset="4" :collision-padding="8">
+        <ComboboxContent
+          class="picker-list is-combo"
+          :aria-label="label"
+          position="popper"
+          :side-offset="4"
+          :collision-padding="8"
+        >
           <div v-if="!groups.length" class="picker-empty" role="status">{{ texts.noMatches }}</div>
           <ComboboxItem v-if="anyLabel && !term" class="picker-option" :value="ANY">
             {{ anyLabel }}
@@ -132,7 +138,7 @@ onMounted(async () => {
               ><span class="picker-chevron" v-html="icon('check', { size: 16 })"></span
             ></ComboboxItemIndicator>
           </ComboboxItem>
-          <ComboboxGroup v-for="[group, members] in groups" :key="group">
+          <component :is="group ? ComboboxGroup : 'div'" v-for="[group, members] in groups" :key="group">
             <ComboboxLabel v-if="group" class="picker-group">{{ group }}</ComboboxLabel>
             <ComboboxItem v-for="option in members" :key="option.value" class="picker-option" :value="option.value">
               {{ option.label }}
@@ -140,7 +146,7 @@ onMounted(async () => {
                 ><span class="picker-chevron" v-html="icon('check', { size: 16 })"></span
               ></ComboboxItemIndicator>
             </ComboboxItem>
-          </ComboboxGroup>
+          </component>
         </ComboboxContent>
       </ComboboxPortal>
     </ComboboxRoot>

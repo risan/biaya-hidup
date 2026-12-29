@@ -176,7 +176,7 @@ function draw() {
       legend: { show: false },
       cursor: { y: false },
       hooks: { setCursor: [moveTip] },
-      series: [{}, city.value ? line('--faint', 1.75) : line('--accent', 2), line('--accent', 2)].slice(
+      series: [{}, city.value ? line('--muted', 1.75) : line('--accent', 2), line('--accent', 2)].slice(
         0,
         lines.value.length,
       ),
@@ -296,7 +296,7 @@ onUnmounted(() => {
   width: 14px;
   height: 3px;
   margin-right: var(--s-3);
-  background: var(--faint);
+  background: var(--muted);
   content: '';
   vertical-align: middle;
 }

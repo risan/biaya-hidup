@@ -119,7 +119,7 @@ onMounted(load);
         <span>{{ hovered.target.name }}</span>
         <strong>{{ priceText(priceOf(hovered.target.code)) }}</strong>
       </div>
-      <div class="map-legend">
+      <div v-if="!noMap" class="map-legend">
         <p>{{ labels.legend }}</p>
         <ul class="exact">
           <li v-for="{ price, color } in legend" :key="price">
@@ -194,7 +194,6 @@ onMounted(load);
   align-items: center;
   gap: var(--s-2);
   width: auto;
-  text-indent: 0;
 }
 .map-legend .exact .swatch {
   width: 18px;
