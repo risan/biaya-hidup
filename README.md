@@ -240,9 +240,9 @@ so it is not a separate check.
 - Files with `isNews` are news on the site of a provincial government that has all wages of the province, typed by hand.
   Their number comes from other news and only joins the two files; for East Kalimantan it is the number of an announcement,
   so the site does not show it. The amounts there can be without the cents. When the decision itself appears, use that one.
-- Files with `paper` are news of a newspaper or a city, for a decision that we could not find. Use a wage only when the news
-  says that it was decided, with the number of the decision or in a list whose other wages match their decisions, and when
-  a second source has the same amount. A proposal of a wage council is not enough. "No decision found yet" does not mean
+- Files with `paper` are news of a newspaper or a city, for a decision that we could not find. Use a wage only when a second
+  source has the same amount, and when the news has the number of the decision, says that the governor signed it (Jambi), or
+  has a list whose other wages match their decisions (South Sumatra). A proposal of a wage council is not enough. "No decision found yet" does not mean
   `without`. Look for the decision itself later: 15 provinces of 2027 have such a file. Some places are `unknown` on purpose: the
   newspapers have a wage of 2027 for Tanjung Jabung Timur that does not match its own rise, and Antara could not verify
   those of Bulungan, Malinau and Tana Tidung.
