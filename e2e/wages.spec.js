@@ -78,11 +78,6 @@ test('the page of a city has its own wage with the decision, and the one of its 
     'href',
     /^https:.*\.pdf$/,
   );
-  await page.goto('/kota/banda-aceh/');
-  await expect(page.getByRole('link', { name: /Peraturan Menteri Ketenagakerjaan Nomor/ })).toHaveAttribute(
-    'href',
-    /pdf$/,
-  );
   // In Lampung each place has its own decision.
   await page.goto('/kota/bandar-lampung/');
   await expect(page.getByRole('link', { name: /Keputusan Gubernur Lampung Nomor G\// }).first()).toBeVisible();
@@ -93,10 +88,38 @@ test('the page of a city has its own wage with the decision, and the one of its 
   await expect(page.locator('main')).not.toContainText('844/11/2026');
   await page.goto('/kota/kab-pringsewu/');
   await expect(page.locator('main')).toContainText('Kami belum menemukan sumber resmi');
-  await page.goto('/kota/padang/');
-  await expect(page.locator('main')).toContainText('Situs ini belum punya angka UMK untuk provinsi ini.');
   await page.goto('/kota/jakarta-selatan/');
   await expect(page.locator('main')).toContainText('Upah ini berlaku di seluruh Jakarta.');
+});
+
+test('the page of a city has the source of each wage that it shows, before and after 1 January', async ({ page }) => {
+  const decisions = JSON.parse(readFileSync('data/wages/decisions.json', 'utf8'));
+
+  for (const [slug, province, name] of [
+    ['banda-aceh', '11', 'Aceh'],
+    ['padang', '13', 'Sumatera Barat'],
+  ]) {
+    await page.goto(`/kota/${slug}/`);
+
+    const text = await page.locator('main').textContent();
+    const [, year, wage] = text.match(new RegExp(`\\(UMP\\) ${name} tahun (\\d{4}) adalah (Rp[\\d.]+) per bulan`));
+    const decision = decisions.find((item) => item.province === province && item.year === Number(year));
+
+    if (decision) {
+      const isRegulation = decision.files.some(({ isMinistry }) => isMinistry);
+
+      expect(wage).toBe(`Rp${Math.round(decision.ump).toLocaleString('id-ID')}`);
+      await expect(
+        page.getByRole('link', {
+          name: isRegulation ? /Peraturan Menteri Ketenagakerjaan Nomor/ : `UMP ${year}`,
+        }),
+      ).toHaveAttribute('href', isRegulation ? /pdf$/ : decision.umpUrl);
+    }
+
+    if (decisions.some((item) => item.province === province && item.year >= Number(year) && !item.files.length)) {
+      expect(text).toContain('Kami belum menemukan sumber resmi');
+    }
+  }
 });
 
 test('the wages work in English without WebGL, and the other language keeps the province', async ({ page }) => {
@@ -124,6 +147,8 @@ test('a province in the list has the wages of its cities, with links to their pa
   await page.goto('/en/upah/?provinsi=35');
   await expect(page.locator('.city-wages tbody tr')).toHaveCount(38);
   await expect(page.locator('.city-wages tbody tr').first()).toContainText(/Surabaya\s*Rp\d,\d{3},\d{3}/);
+  // All its places have a wage of their own, and it still shows the one of the province.
+  await expect(page.locator('.wage-details')).toContainText(/UMP \d{4}: Rp\d,\d{3},\d{3}/);
   await page.locator('.city-wages').getByRole('link', { name: 'Surabaya' }).click();
   await expect(page).toHaveURL('/en/kota/surabaya/');
   await expect(page.locator('main')).toContainText('The minimum wage (UMK) of Kota Surabaya');

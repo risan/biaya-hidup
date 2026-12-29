@@ -145,14 +145,18 @@ export function joinFiles(files, { without, unknown = [] }, regencies) {
   return joined;
 }
 
-// The provinces without a decision about this year, although they had one before, or the ministry has no wage for them yet.
+// The provinces without a decision about the cities this year, although they had one before, or without any wage of this year.
+// An entry without files has only the wage of the province.
 // `ministry` has the rows of data/wages/provinces.csv. A province without wages of cities, such as Jakarta, needs its own.
 export function withoutDecision(decisions, ministry, codes, year) {
-  const earlier = new Set(decisions.filter((decision) => decision.year < year).map(({ province }) => province));
-  const now = decisions.filter((decision) => decision.year === year).map(({ province }) => province);
+  const codesOf = (list) => new Set(list.map(({ province }) => province));
+  const aboutCities = decisions.filter(({ files }) => files.length);
+  const earlier = codesOf(aboutCities.filter((decision) => decision.year < year));
+  const now = codesOf(aboutCities.filter((decision) => decision.year === year));
+  const all = codesOf(decisions.filter((decision) => decision.year === year));
   const wages = ministry.find((row) => Number(row.year) === year);
 
-  return codes.filter((code) => !now.includes(code) && (earlier.has(code) || !wages?.[code]));
+  return codes.filter((code) => (earlier.has(code) ? !now.has(code) : !all.has(code) && !wages?.[code]));
 }
 
 async function main() {
@@ -168,7 +172,7 @@ async function main() {
 
     if (missing.length) {
       throw new Error(
-        `Add the decisions about ${year} to data/wages/decisions.json, of the cities or else of the province: ${missing.join(', ')}`,
+        `Add the decisions about ${year} to data/wages/decisions.json, of the cities, or of the province when its cities never had one: ${missing.join(', ')}`,
       );
     }
 

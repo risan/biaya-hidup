@@ -7,7 +7,7 @@ import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
 import { incomeOf, wageShareOf } from '../../../lib/income.js';
 import { foodOptions, wageLabels } from '../../../lib/labels.js';
 import { ministry, places } from '../../../lib/ministry.js';
-import { cityRows, cityWage, costYear, decidedCount, decisionsOf, isUnknown, provinceWages, wageYear } from '../../../lib/wages.js';
+import { cityRows, cityWage, costYear, decisionsOf, isUnknown, provinceWages, wageYear } from '../../../lib/wages.js';
 import * as m from '../../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths();
@@ -34,15 +34,15 @@ function citiesOf(code) {
 
     return wage === null ? (isUnknown(place.code, decision) ? '?' : 'UMP') : formatRupiah(wage, locale);
   };
-  const notesOf = (decision) => {
+  const noteOf = (decision) => {
     const texts = ofProvince.map((place) => textOf(place, decision));
     const facts = { year: decision.year, wage: formatRupiah(decision.ump, locale) };
 
     if (texts.includes('UMP')) {
-      return [hasAny || texts.includes('?') ? m.city_wages_ump(facts) : m.city_wages_none(facts)];
+      return hasAny || texts.includes('?') ? m.city_wages_ump(facts) : m.city_wages_none(facts);
     }
 
-    return texts.includes('?') ? [m.city_wages_province(facts)] : [];
+    return m.city_wages_province(facts);
   };
 
   const unknownYears = decisions
@@ -60,19 +60,26 @@ function citiesOf(code) {
             wages: decisions.map((decision) => textOf(place, decision)),
           })),
         notes: [
-          ...decisions.flatMap(notesOf),
+          ...decisions.map(noteOf),
           ...(unknownYears.length ? [m.city_wages_unknown({ year: formatList(unknownYears, locale) })] : []),
         ],
       }
     : null;
 }
 
+// An entry without files has only the wage of the province.
+const withCities = provinceWages.filter(({ code }) => {
+  const { current, next } = decisionsOf(code);
+
+  return current?.files.length || next?.files.length;
+});
+
 const labels = {
   ...wageLabels(wageYear, costYear, locale),
   locale,
   title: m.wage_page_title({ year: wageYear }),
   lede,
-  higher: m.wage_cities_hint({ count: decidedCount }),
+  higher: m.wage_cities_hint({ count: withCities.length }),
   costNote: m.khl_note({
     costYear,
     year: costYear + 1,

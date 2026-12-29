@@ -69,10 +69,13 @@ export function checkDecisions(decisions, cityRows) {
     );
   }
 
-  const unsourced = decisions.find(({ files, umpUrl }) => !files.length && !umpUrl);
+  // With an empty `without`, `isRead` has checked that all places are in `unknown`.
+  const wrong = decisions.find(
+    ({ files, without, ump, umpUrl }) => !files.length && !(umpUrl && ump > 0 && !without.length),
+  );
 
-  if (unsourced) {
-    throw new Error(`The minimum wage of ${unsourced.province} in ${unsourced.year} has no source`);
+  if (wrong) {
+    throw new Error(`Without files, ${wrong.province} in ${wrong.year} needs "ump" and "umpUrl", and no "without"`);
   }
 
   const unsure = decisions.find(
@@ -93,9 +96,6 @@ export const decisions = JSON.parse(readFileSync(path.join(DATA_DIR, 'wages/deci
 );
 export const cityRows = load('wages/cities');
 checkDecisions(decisions, cityRows);
-
-// How many provinces have a source about their cities, and not only about the wage of the province.
-export const decidedCount = new Set(decisions.filter(({ files }) => files.length).map(({ province }) => province)).size;
 
 const rowByCity = new Map(cityRows.map((row) => [`${row.year} ${row.code}`, row]));
 

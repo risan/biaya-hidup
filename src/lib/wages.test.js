@@ -83,11 +83,15 @@ test('a decision that was not read, lost a place, or changed its number stops th
   assert.throws(() => checkDecisions([...only, ...only], cityRows), /two decisions/);
 });
 
-test('a wage of a province without a decision about its cities needs a source, and its cities are not sure', () => {
+test('an entry with only the wage of the province needs a source, and its cities are not sure', () => {
   const only = decisions.find(({ files }) => !files.length);
   const code = only.unknown[0];
 
-  assert.throws(() => checkDecisions([{ ...only, umpUrl: undefined }], []), /no source/);
+  for (const wrong of [{ umpUrl: undefined }, { ump: 0 }, { without: [code], unknown: only.unknown.slice(1) }]) {
+    assert.throws(() => checkDecisions([{ ...only, ...wrong }], cityRows), /Without files/);
+  }
+
+  assert.throws(() => checkDecisions([{ ...only, unknown: only.unknown.slice(1) }], cityRows), /cities.csv/);
   assert.deepEqual(minimumWageOf({ code, provinceCode: only.province }, only.year), {
     year: only.year,
     wage: only.ump,

@@ -103,23 +103,28 @@ test('a wage can be the same as the one of the province, but not lower, and we m
   assert.throws(() => read(head + table.replace('5.247.870', '52.247.870')), /Unexpected wage 52247870/);
 });
 
-test('a province needs a decision of this year when it had one before, or when the ministry has no wage yet', () => {
+test('a province needs a decision about its cities when it had one before, and else a wage of its own', () => {
+  const files = [{ number: '1' }];
   const decisions = [
-    { province: '32', year: 2025 },
-    { province: '32', year: 2026 },
-    { province: '33', year: 2026 },
-    { province: '33', year: 2027 },
+    { province: '32', year: 2025, files },
+    { province: '32', year: 2026, files },
+    { province: '33', year: 2026, files },
+    { province: '33', year: 2027, files },
+    // Only the wage of the province.
+    { province: '34', year: 2026, files },
+    { province: '34', year: 2027, files: [] },
+    { province: '35', year: 2027, files: [] },
   ];
 
   const ministry = [
-    { year: '2026', 31: '5729876', 32: '2317601', 33: '2327386' },
-    { year: '2028', 31: '6500000', 32: '3200000', 33: '2800000' },
+    { year: '2026', 31: '5729876', 32: '2317601', 33: '2327386', 34: '2417495', 35: '2446880' },
+    { year: '2028', 31: '6500000', 32: '3200000', 33: '2800000', 34: '2900000', 35: '2900000' },
   ];
-  const missing = (year) => withoutDecision(decisions, ministry, ['31', '32', '33'], year);
+  const missing = (year) => withoutDecision(decisions, ministry, ['31', '32', '33', '34', '35'], year);
 
   assert.deepEqual(missing(2026), []);
-  assert.deepEqual(missing(2027), ['31', '32']);
-  assert.deepEqual(missing(2028), ['32', '33']);
+  assert.deepEqual(missing(2027), ['31', '32', '34']);
+  assert.deepEqual(missing(2028), ['32', '33', '34']);
 });
 
 test('the regulation of the ministry is read from the part about the province', () => {
