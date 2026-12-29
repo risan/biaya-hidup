@@ -10,7 +10,7 @@ import '../styles/explorer.css';
 
 const { provinces, labels } = defineProps({
   // From the highest wage to the lowest: { code, name, wage, change, history, cost, costShare, average, averageShare, buys: [{ name, amount }],
-  // cities }, where cities is null, or { years, places: [{ name, href, wages }], notes }, with a text for each year.
+  // cities }, where cities is null, or { years, places: [{ name, href, wages }], notes }, with a text for each year, and links in the notes.
   provinces: { type: Array, required: true },
   labels: { type: Object, required: true },
 });
@@ -204,7 +204,7 @@ onMounted(load);
                   </tr>
                 </tbody>
               </table>
-              <p v-for="note in item.cities.notes" :key="note" class="muted small">{{ note }}</p>
+              <p v-for="note in item.cities.notes" :key="note" class="muted small" v-html="note"></p>
             </template>
           </div>
         </li>

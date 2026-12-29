@@ -2,6 +2,24 @@ import { readFileSync } from 'node:fs';
 import { parseCsv } from '../src/lib/csv.js';
 import { expect, test } from './fixtures.js';
 
+const decisions = JSON.parse(readFileSync('data/wages/decisions.json', 'utf8'));
+const ministry = parseCsv(readFileSync('data/wages/provinces.csv', 'utf8'));
+const thisYear = new Date(Date.now() + 7 * 3_600_000).getUTCFullYear();
+
+// The newest wage of a province until a year, from our files and not from the page, so that an old build fails.
+function umpOf(province, last = thisYear) {
+  const official = ministry.findLast((row) => Number(row.year) <= last);
+  const decision = decisions.findLast((item) => item.province === province && item.year <= last);
+
+  return decision?.year > Number(official.year)
+    ? { year: decision.year, wage: Math.round(decision.ump), url: decision.umpUrl }
+    : {
+        year: Number(official.year),
+        wage: Math.round(official[province]),
+        url: 'https://satudata.kemnaker.go.id/data',
+      };
+}
+
 test('a reader opens a province in the list, and the address keeps it', async ({ page, request }) => {
   const { provinces } = await (await request.get('/api/upah/provinsi.json')).json();
   const row = page.locator('.wage-list > li').filter({ hasText: 'Jawa Timur' });
@@ -78,11 +96,6 @@ test('the page of a city has its own wage with the decision, and the one of its 
     'href',
     /^https:.*\.pdf$/,
   );
-  await page.goto('/kota/banda-aceh/');
-  await expect(page.getByRole('link', { name: /Peraturan Menteri Ketenagakerjaan Nomor/ })).toHaveAttribute(
-    'href',
-    /pdf$/,
-  );
   // In Lampung each place has its own decision.
   await page.goto('/kota/bandar-lampung/');
   await expect(page.getByRole('link', { name: /Keputusan Gubernur Lampung Nomor G\// }).first()).toBeVisible();
@@ -93,10 +106,33 @@ test('the page of a city has its own wage with the decision, and the one of its 
   await expect(page.locator('main')).not.toContainText('844/11/2026');
   await page.goto('/kota/kab-pringsewu/');
   await expect(page.locator('main')).toContainText('Kami belum menemukan sumber resmi');
-  await page.goto('/kota/padang/');
-  await expect(page.locator('main')).toContainText('Situs ini belum punya angka UMK untuk provinsi ini.');
   await page.goto('/kota/jakarta-selatan/');
   await expect(page.locator('main')).toContainText('Upah ini berlaku di seluruh Jakarta.');
+});
+
+test('the page of a city has the wage of this year with its source, and the years that we do not know', async ({
+  page,
+}) => {
+  for (const [slug, code, name] of [
+    ['banda-aceh', '11.71', 'Aceh'],
+    ['padang', '13.71', 'Sumatera Barat'],
+  ]) {
+    const province = code.slice(0, 2);
+    const { year, wage, url } = umpOf(province);
+    const entryOf = (wanted) => decisions.find((item) => item.province === province && item.year === wanted);
+    const isMissing = (wanted) => !entryOf(wanted) || entryOf(wanted).unknown?.includes(code);
+    const years = [year, ...(entryOf(year + 1) ? [year + 1] : [])].filter(isMissing);
+    const main = page.locator('main');
+
+    await page.goto(`/kota/${slug}/`);
+    await expect(main).toContainText(`(UMP) ${name} tahun ${year} adalah Rp${wage.toLocaleString('id-ID')} per bulan`);
+    await expect(page.getByRole('link', { name: `UMP ${year}`, exact: true })).toHaveAttribute('href', url);
+    await expect(main.getByText('Kami belum menemukan sumber resmi')).toHaveCount(years.length ? 1 : 0);
+
+    if (years.length) {
+      await expect(main).toContainText(`punya upah minimum sendiri (UMK) pada tahun ${years.join(' dan ')}.`);
+    }
+  }
 });
 
 test('the wages work in English without WebGL, and the other language keeps the province', async ({ page }) => {
@@ -124,13 +160,19 @@ test('a province in the list has the wages of its cities, with links to their pa
   await page.goto('/en/upah/?provinsi=35');
   await expect(page.locator('.city-wages tbody tr')).toHaveCount(38);
   await expect(page.locator('.city-wages tbody tr').first()).toContainText(/Surabaya\s*Rp\d,\d{3},\d{3}/);
+  // All its places have a wage of their own, and it still shows the one of the province.
+  for (const last of [thisYear, thisYear + 1]) {
+    const { year, wage } = umpOf('35', last);
+
+    await expect(page.locator('.wage-details')).toContainText(`UMP ${year}: Rp${wage.toLocaleString('en-US')}`);
+  }
+
   await page.locator('.city-wages').getByRole('link', { name: 'Surabaya' }).click();
   await expect(page).toHaveURL('/en/kota/surabaya/');
   await expect(page.locator('main')).toContainText('The minimum wage (UMK) of Kota Surabaya');
 });
 
 test('a place without a wage of its own shows the one of the province in the same year', async ({ page }) => {
-  const decisions = JSON.parse(readFileSync('data/wages/decisions.json', 'utf8'));
   // Kebumen, in 2027.
   const decision = decisions.findLast(({ province }) => province === '33');
 
