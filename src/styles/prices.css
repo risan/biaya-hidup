@@ -13,12 +13,14 @@
 .change.is-flat {
   color: var(--muted);
 }
-/* Darker, or lighter in dark mode, for the background of the chosen food. */
-.is-selected .change.is-up {
-  color: color-mix(in srgb, var(--down) 75%, var(--ink));
-}
-.is-selected .change.is-down {
-  color: color-mix(in srgb, var(--up) 75%, var(--ink));
+/* Darker, or lighter in dark mode, for the background of the chosen food. Without the @supports, an older phone shows no colour. */
+@supports (color: color-mix(in srgb, red, blue)) {
+  .is-selected .change.is-up {
+    color: color-mix(in srgb, var(--down) 75%, var(--ink));
+  }
+  .is-selected .change.is-down {
+    color: color-mix(in srgb, var(--up) 75%, var(--ink));
+  }
 }
 
 /* The menu has more links here than in the sister sites, and there are three dates. */
