@@ -5,6 +5,7 @@ import { anchor, localizeHref } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
 import { decisionName } from '../lib/labels.js';
 import { livingMonth, livingWageOf } from '../lib/living-wage.js';
+import { umkListOf } from '../lib/umk.js';
 import { cityWage, cityWageChange, costYear, decisionsOf, fileOf, isUnknown, provinceWageIn, umpOf, wageOf } from '../lib/wages.js';
 import * as m from '../paraglide/messages.js';
 
@@ -12,6 +13,7 @@ import * as m from '../paraglide/messages.js';
 const JAKARTA = '31';
 const { region } = Astro.props;
 const locale = Astro.currentLocale ?? 'id';
+const list = umkListOf(region.provinceCode);
 const { current, next } = decisionsOf(region.provinceCode);
 const percent = (change, year) => (change === null ? '' : ` (${formatChange(change, locale)} ${m.wage_since({ year: year - 1 })})`);
 
@@ -70,4 +72,5 @@ const links = [
 <p class="muted small" set:html={m.city_wage_source({ links: formatList(links, locale) })} />
 <p class="actions">
   <a class="btn" href={localizeHref(`/upah/?provinsi=${region.provinceCode}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
+  <a class="btn" href={localizeHref(`/upah/umk/${list.slug}/`, locale)}>{m.umk_province_title({ year: list.year, province: list.name })}</a>
 </p>

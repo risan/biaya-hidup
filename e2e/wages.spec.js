@@ -86,6 +86,26 @@ test('a click on the map opens the province', async ({ page }) => {
   await expect(page).toHaveURL(/provinsi=6\d/);
 });
 
+test('a reader finds the minimum wages of a province in a list, without the map', async ({ page }) => {
+  await page.goto('/upah/umk/');
+  await expect(page.locator('.umk tbody tr')).toHaveCount(38);
+  await page.getByRole('link', { name: 'Sumatera Utara', exact: true }).click();
+  await expect(page).toHaveTitle(/^UMK \d{4} Sumatera Utara/);
+
+  const medan = page.locator('.umk tbody tr').filter({ hasText: 'Medan' });
+
+  await expect(medan).toContainText('Rp4.595.310');
+  await expect(page.locator('.umk tbody tr').filter({ hasText: 'Kab. Nias' }).first()).toContainText('*');
+  await medan.getByRole('link').click();
+  await expect(page).toHaveTitle(/^UMK \d{4} dan biaya hidup di Medan/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    /^UMK \d{4} di Medan, Sumatera Utara: Rp[\d.]+ per bulan/,
+  );
+  await page.getByRole('link', { name: /^UMK \d{4} Sumatera Utara$/ }).click();
+  await expect(page).toHaveURL('/upah/umk/sumatera-utara/');
+});
+
 test('the page of a city has its own wage with the decision, and the one of its province', async ({ page }) => {
   await page.goto('/kota/surabaya/');
   await expect(page.locator('main')).toContainText(

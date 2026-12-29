@@ -1,0 +1,82 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import { formatRupiah } from '../../../../lib/format.js';
+import { anchor, localePaths, localizeHref } from '../../../../lib/i18n.js';
+import { umkLists, umkYear } from '../../../../lib/umk.js';
+import { umpOf } from '../../../../lib/wages.js';
+import * as m from '../../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'id';
+const year = umkYear;
+const highest = umkLists
+  .filter((list) => list.year === year)
+  .flatMap(({ own }) => own)
+  .reduce((best, item) => (item.wage > best.wage ? item : best));
+const lede = m.umk_lede({ year, highest: `${highest.place.name} (${formatRupiah(highest.wage, locale)})` });
+const rows = umkLists.map((list) => {
+  const hasYear = list.year === year;
+  const [top] = hasYear ? list.own : [];
+
+  return {
+    ...list,
+    href: localizeHref(`/upah/umk/${list.slug}/`, locale),
+    ump: list.decisions.some((decision) => decision.year === year) ? umpOf(list.code, year).wage : null,
+    top,
+    // Without an UMK in our list: there is none, or we do not know.
+    none: hasYear && list.isSure ? m.umk_none() : '?',
+  };
+});
+---
+
+<Base title={m.umk_title({ year })} description={lede} section="wage">
+  <h1 class="page-title">{m.umk_title({ year })}</h1>
+  <p class="lede">{lede}</p>
+  <div class="table-scroll umk">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th scope="col">{m.umk_province()}</th>
+          <th scope="col" class="num">UMP {year}</th>
+          <th scope="col">{m.umk_highest({ year })}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(({ name, href, ump, top, none }) => (
+          <tr>
+            <th scope="row"><a href={href}>{name}</a></th>
+            <td class="num">{ump === null ? '?' : formatRupiah(ump, locale)}</td>
+            <td>{top ? <Fragment><strong>{formatRupiah(top.wage, locale)}</strong> <span class="muted">{top.place.name}</span></Fragment> : none}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <div class="notes">
+    <p>{m.wage_meaning()}</p>
+    <p>{m.umk_unknown()}</p>
+    <p set:html={m.umk_source({ link: anchor(localizeHref('/sources/#upah', locale), m.home_note_link()) })} />
+    <p class="actions"><a class="btn" href={localizeHref('/upah/', locale)}>{m.see_wage()}</a></p>
+  </div>
+</Base>
+
+<style>
+  .umk,
+  .notes {
+    max-width: 78ch;
+    margin-top: var(--s-4);
+  }
+
+  .umk :is(th, td) {
+    white-space: normal;
+  }
+
+  .umk .muted {
+    display: inline-block;
+  }
+
+  .notes p {
+    margin: 0 0 var(--s-3);
+  }
+</style>

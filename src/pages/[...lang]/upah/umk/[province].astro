@@ -1,0 +1,104 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import { formatChange, formatList, formatRupiah } from '../../../../lib/format.js';
+import { anchor, localePaths, localizeHref } from '../../../../lib/i18n.js';
+import { decisionName } from '../../../../lib/labels.js';
+import { umkLists } from '../../../../lib/umk.js';
+import { umpOf } from '../../../../lib/wages.js';
+import * as m from '../../../../paraglide/messages.js';
+
+export const getStaticPaths = () => localePaths(umkLists.map(({ slug }) => ({ params: { province: slug } })));
+
+const locale = Astro.currentLocale ?? 'id';
+const list = umkLists.find(({ slug }) => slug === Astro.params.province);
+const { code, name, year, decisions, rows, own, isSure } = list;
+const umpIn = (wanted) => umpOf(code, wanted);
+const facts = { year, province: name, ump: formatRupiah(umpIn(year).wage, locale) };
+const examples = own.slice(0, 3).map(({ place, wage }) => `${place.name} (${formatRupiah(wage, locale)})`);
+
+function ledeOf() {
+  if (own.length) {
+    return m.umk_province_lede({ ...facts, places: formatList(examples, locale) });
+  }
+
+  return isSure ? m.umk_province_none(facts) : m.umk_province_unsure(facts);
+}
+
+const lede = ledeOf();
+const title = m.umk_province_title({ year, province: name });
+const cells = rows.flatMap(({ amounts }) => amounts);
+const hasUmp = cells.some((amount) => amount && !amount.isOwn);
+const hasUnknown = cells.includes(null);
+const sources = decisions.map((decision) => ({
+  year: decision.year,
+  links: formatList(
+    [
+      ...decision.files.map((file) => anchor(file.url, decisionName(file, name))),
+      `${anchor(umpIn(decision.year).url, `UMP ${decision.year}`)} (${formatRupiah(umpIn(decision.year).wage, locale)})`,
+    ],
+    locale,
+  ),
+}));
+---
+
+<Base title={title} description={lede} section="wage">
+  <h1 class="page-title">{title}</h1>
+  <p class="lede">{lede}</p>
+  <div class="table-scroll umk">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th scope="col">{m.umk_place()}</th>
+          {decisions.map((decision) => <th scope="col" class="num">{decision.year}</th>)}
+          {decisions.length > 1 && <th scope="col" class="num">{m.umk_change()}</th>}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(({ place, amounts, change }) => (
+          <tr>
+            <th scope="row"><a href={localizeHref(`/kota/${place.slug}/`, locale)}>{place.name}</a></th>
+            {amounts.map((amount, index) => (
+              <td class="num">{amount === null ? '?' : <span class:list={{ muted: !amount.isOwn, strong: amount.isOwn && index === 0 }}>{formatRupiah(amount.wage, locale)}{!amount.isOwn && '*'}</span>}</td>
+            ))}
+            {decisions.length > 1 && <td class="num">{change === null ? '' : formatChange(change, locale)}</td>}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <div class="notes">
+    {hasUmp && <p>{m.umk_ump_note()}</p>}
+    {hasUnknown && <p>{m.city_wages_unknown()}</p>}
+    {sources.map(({ year: ofYear, links }) => <p class="muted small" set:html={m.umk_year_source({ year: ofYear, links })} />)}
+    <p class="actions">
+      <a class="btn" href={localizeHref('/upah/umk/', locale)}>{m.umk_all()}</a>
+      <a class="btn" href={localizeHref(`/upah/?provinsi=${code}`, locale)}>{m.view_map()}</a>
+    </p>
+  </div>
+</Base>
+
+<style>
+  .umk,
+  .notes {
+    max-width: 78ch;
+    margin-top: var(--s-4);
+  }
+
+  .umk th:first-child {
+    white-space: normal;
+  }
+
+  .umk .strong {
+    font-weight: var(--fw-strong);
+  }
+
+  @media (max-width: 599px) {
+    .umk :is(th, td) {
+      padding-inline: 5px;
+    }
+  }
+
+  .notes p {
+    margin: 0 0 var(--s-3);
+  }
+</style>
