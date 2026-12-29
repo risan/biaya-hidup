@@ -106,8 +106,24 @@ test('the page of a city has its own wage with the decision, and the one of its 
   await page.goto('/en/sources/');
   await expect(page.getByRole('link', { name: 'Official news of the government of Riau', exact: true })).toBeVisible();
   await expect(page.locator('main')).not.toContainText('844/11/2026');
-  await page.goto('/kota/kab-pringsewu/');
-  await expect(page.locator('main')).toContainText('Kami belum menemukan sumber yang jelas');
+
+  const decisionsOf = (province) =>
+    page
+      .getByRole('listitem')
+      .filter({ hasText: /^UMK 2027/ })
+      .filter({ hasText: province });
+
+  await expect(
+    decisionsOf('Sumatera Utara').getByRole('link', { name: 'News of Antara', exact: true }),
+  ).toHaveAttribute('href', /antaranews\.com\/berita\/5923388\//);
+  // Three decisions of the governor, and news that names the other places.
+  await expect(decisionsOf('Sulawesi Selatan')).toContainText(
+    '1993/XI/Tahun 2026 of the governor of Sulawesi Selatan; News of',
+  );
+  await expect(
+    decisionsOf('Sulawesi Selatan').getByRole('link', { name: 'News of detikcom', exact: true }),
+  ).toHaveAttribute('href', /detik\.com\/sulsel\//);
+  await expect(page.locator('main')).not.toContainText('Decision UMK');
   await page.goto('/kota/jakarta-selatan/');
   await expect(page.locator('main')).toContainText('Upah ini berlaku di seluruh Jakarta.');
 });
@@ -118,6 +134,7 @@ test('the page of a city has the wage of this year with its source, and the year
   for (const [slug, code, name] of [
     ['banda-aceh', '11.71', 'Aceh'],
     ['padang', '13.71', 'Sumatera Barat'],
+    ['kab-pringsewu', '18.10', 'Lampung'],
   ]) {
     const province = code.slice(0, 2);
     const { year, wage, url } = umpOf(province);
@@ -132,7 +149,7 @@ test('the page of a city has the wage of this year with its source, and the year
     await expect(main.getByText('Kami belum menemukan sumber yang jelas')).toHaveCount(years.length ? 1 : 0);
 
     if (years.length) {
-      await expect(main).toContainText(`punya upah minimum sendiri (UMK) pada tahun ${years.join(' dan ')}.`);
+      await expect(main).toContainText(new RegExp(`\\(UMK\\) untuk .* pada tahun ${years.join(' dan ')}\\.`));
     }
   }
 });

@@ -148,7 +148,16 @@ test('a city that had a wage last year is not forgotten when the others of its p
   };
 
   assert.equal(withoutDecision(decisions, data, 2027).length, 1);
-  assert.equal(withoutDecision(decisions, { ...data, cityRows: [] }, 2027).length, 0);
+
+  const [earlier, now] = decisions;
+
+  // It had no wage last year either, so the province already has all that it had.
+  assert.equal(
+    withoutDecision([{ ...earlier, without: ['53.01', '53.71'] }, now], { ...data, cityRows: [] }, 2027).length,
+    0,
+  );
+  // A source says that it has none now.
+  assert.equal(withoutDecision([earlier, { ...now, without: ['53.01', '53.71'], unknown: [] }], data, 2027).length, 0);
 });
 
 test('the regulation of the ministry is read from the part about the province', () => {

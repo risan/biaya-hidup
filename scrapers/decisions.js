@@ -209,10 +209,10 @@ async function main() {
     }
 
     for (const file of decision.files) {
-      // Rows that were typed from a scan, or read before.
+      // Rows that were typed from a scan or from news, or read before. News can also name only places without a wage.
       const known = rows.filter((row) => isOfProvince(row) && row.decision === file.number);
 
-      if (known.length) {
+      if (known.length || file.paper || file.isNews) {
         files.push({ ...file, wages: new Map(known.map(({ code, wage }) => [code, Number(wage)])) });
         continue;
       }

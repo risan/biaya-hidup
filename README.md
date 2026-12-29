@@ -8,8 +8,8 @@ in a year for each December since 1979 and each month since 2024, and in a year 
 since 2024.
 
 The minimum wage of each province (UMP) comes from the Ministry of Manpower, by year since 2016. Cities and regencies
-can have one of their own (UMK), never lower, which comes from the decisions of the governors and a regulation of the
-ministry. We have 37 provinces so far, 29 of them for 2027, and some only in part.
+can have one of their own (UMK), never lower, which comes from the decisions of the governors, a regulation of the
+ministry, or news while we cannot find the decision. We have 37 provinces so far, 29 of them for 2027, and some only in part.
 In Jakarta and some others, no place has one.
 
 The cost of a decent life (KHL) of each province comes from the Ministry of Manpower. We have 2025, the basis of the
@@ -81,10 +81,10 @@ column `31` and in `/api/inflasi/jakarta.json`. `places.csv` in the zip has the 
 The minimum wages are in rupiah per month, with one row for each year and one column for each province:
 [`/csv/upah/provinsi.csv`](https://biayahidup.risanb.com/csv/upah/provinsi.csv), and with names in
 [`/api/upah/provinsi.json`](https://biayahidup.risanb.com/api/upah/provinsi.json). The minimum wages of cities and
-regencies have one row for each year and place, with the decision that they come from:
+regencies have one row for each year and place, with the decision or the news that they come from:
 [`/csv/upah/kota.csv`](https://biayahidup.risanb.com/csv/upah/kota.csv). A row without a wage: the place has none of its
-own, and the wage of the province applies. A place that the source does not name has no row. The cost of a decent life is
-in [`/csv/upah/khl.csv`](https://biayahidup.risanb.com/csv/upah/khl.csv), with one column for each province. Our estimate of
+own, and the wage of the province applies. A row without a number of a decision: the source is news. A place that no source
+names has no row. The cost of a decent life is in [`/csv/upah/khl.csv`](https://biayahidup.risanb.com/csv/upah/khl.csv), with one column for each province. Our estimate of
 what a family needs is in [`/csv/upah/layak.csv`](https://biayahidup.risanb.com/csv/upah/layak.csv), with one row for each
 place, the prices of its 11 foods in rupiah per kg or litre, and in `own_prices` how many of them are of the place itself.
 
@@ -135,9 +135,8 @@ them.
   poverty lines.
 - [Satudata Kemnaker](https://satudata.kemnaker.go.id), the data site of the Ministry of Manpower, for the minimum wages of
   provinces.
-- The decisions of the governors and a regulation of the Ministry of Manpower, for the minimum wages of cities and
-  regencies. The [list](data/wages/decisions.json) has
-  a link to each.
+- The decisions of the governors, a regulation of the Ministry of Manpower, and news of governments and newspapers, for
+  the minimum wages of cities and regencies. The [list](data/wages/decisions.json) has a link to each.
 - [Asia Floor Wage Alliance](https://asia.floorwage.org/living-wage/), for the method of our living wage, and its own number
   for Indonesia.
 - The [food composition data](https://www.panganku.org) of the Ministry of Health, for the energy of 11 foods.
@@ -209,7 +208,8 @@ so it is not a separate check.
   numbers it read, when the title names other years than the sheet, when a province has no wage in the newest year, or
   when a saved number is no longer there.
 - From April, it fails while the ministry has no wages of that year yet.
-- `data/wages/cities.csv` has the minimum wages of cities and regencies (UMK), from the PDF decisions of the governors.
+- `data/wages/cities.csv` has the minimum wages of cities and regencies (UMK), from the PDF decisions of the governors, or from
+  news.
   `data/wages/decisions.json` has one entry for each province and year: the `files` with their number and address, the UMP
   of that year, and the places `without` a wage of their own. The UMP applies there. In some provinces each place has its
   own decision, so the entry has more files. `unknown` has the places that no file names. `umpUrl` is the source
@@ -240,12 +240,12 @@ so it is not a separate check.
 - Files with `isNews` are news on the site of a provincial government that has all wages of the province, typed by hand.
   Their number comes from other news and only joins the two files; for East Kalimantan it is the number of an announcement,
   so the site does not show it. The amounts there can be without the cents. When the decision itself appears, use that one.
-- Files with `paper` are news of a newspaper or a city, for a decision that we could not find. Use a wage only when a second
-  source has the same amount, and when the news has the number of the decision, says that the governor signed it (Jambi), or
-  has a list whose other wages match their decisions (South Sumatra). A proposal of a wage council is not enough. "No decision found yet" does not mean
-  `without`. Look for the decision itself later: 15 provinces of 2027 have such a file. Some places are `unknown` on purpose: the
-  newspapers have a wage of 2027 for Tanjung Jabung Timur that does not match its own rise, and Antara could not verify
-  those of Bulungan, Malinau and Tana Tidung.
+- Files with `paper` are news of a newspaper or a local government, typed by hand, for a decision that we could not find.
+  Look for the decision itself later: 15 provinces of 2027 have such a file. Use a wage only when a second source has the
+  same amount, and when the news has the number of the decision, says that the governor signed it (Jambi), or has a list
+  whose other wages match their decisions (South Sumatra). A proposal of a wage council is not enough. "No decision found
+  yet" does not mean `without`. Some places are `unknown` on purpose: the newspapers have a wage of 2027 for Tanjung
+  Jabung Timur that does not match its own rise, and Antara could not verify those of Bulungan, Malinau and Tana Tidung.
 - A file with `namesOthers` says which places have no wage of their own in a province with more files.
 - The UMP of Central Sulawesi for 2027 is Rp3,452,372 in the list of the ministry, but its labour office says that it was
   rounded to Rp3,453,000. Compare it with the decision, or with the file of the ministry in January.
