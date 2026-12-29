@@ -11,7 +11,7 @@ import { formatDate, formatRupiah } from '../../../lib/format.js';
 import { anchor, localePaths, localizeHref } from '../../../lib/i18n.js';
 import { icon } from '../../../lib/icons.js';
 import { differenceFromBank, inBank, inMinistry, ministry, places } from '../../../lib/ministry.js';
-import { newestWageOf } from '../../../lib/umk.js';
+import { legalName, newestWageOf } from '../../../lib/umk.js';
 import * as m from '../../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths(places.map(({ slug }) => ({ params: { city: slug } })));
@@ -24,19 +24,19 @@ const hasMinistry = inMinistry(region);
 const newest = hasBank ? bank : ministry;
 const files = [hasBank && [`/api/cities/${slug}.json`, m.survey_bank()], hasMinistry && [`/api/kemendag/${slug}.json`, m.survey_ministry()]].filter(Boolean);
 const wage = newestWageOf(region);
-const facts = { count: newest.foods.length, name, province, date: formatDate(newest.date, locale) };
+const date = formatDate(newest.date, locale);
 
 // People search for the minimum wage of a year, so the page says it to search engines when we know it.
 function searchTexts() {
   if (wage === null) {
-    return { title: m.city_title({ name }), description: m.city_description({ ...facts, year: newest.dates[0].slice(0, 4) }) };
+    return { title: m.city_title({ name }), description: m.city_description({ count: newest.foods.length, name, province, date, year: newest.dates[0].slice(0, 4) }) };
   }
 
-  const wageFacts = { ...facts, year: wage.year, wage: formatRupiah(wage.wage, locale) };
+  const facts = { name: legalName(region), province, date, year: wage.year, wage: formatRupiah(wage.wage, locale) };
 
   return wage.isOwn
-    ? { title: m.umk_city_title(wageFacts), description: m.umk_city_description(wageFacts) }
-    : { title: m.ump_city_title(wageFacts), description: m.ump_city_description(wageFacts) };
+    ? { title: m.umk_city_title(facts), description: m.umk_city_description(facts) }
+    : { title: m.ump_city_title(facts), description: m.ump_city_description(facts) };
 }
 ---
 

@@ -13,7 +13,7 @@ const BASKET = ['beras-medium', 'telur-ayam', 'minyakita', 'daging-sapi'];
 
 // A new wage starts on 1 January, and is known weeks before. The site is built every day.
 const thisYear = new Date(Date.now() + 7 * 3_600_000).getUTCFullYear();
-const ministryRows = load('wages/provinces');
+export const ministryRows = load('wages/provinces');
 const rows = ministryRows.filter(({ year }) => year <= thisYear);
 
 export const MINISTRY_URL = 'https://satudata.kemnaker.go.id/data';
@@ -150,14 +150,14 @@ export function minimumWageOf({ code, provinceCode }, year = thisYear) {
 }
 
 // The wage of a province in exactly this year, and the page that has it: the one of the ministry, or else of our decision.
-export function umpOf(province, year, official = ministryRows) {
+export function umpOf(province, year, official = ministryRows, allDecisions = decisions) {
   const wage = official.find((row) => Number(row.year) === year)?.[province];
 
   if (wage) {
     return { year, wage: Number(wage), url: MINISTRY_URL };
   }
 
-  const { ump, umpUrl } = decisions.find((decision) => decision.province === province && decision.year === year);
+  const { ump, umpUrl } = allDecisions.find((decision) => decision.province === province && decision.year === year);
 
   return { year, wage: ump, url: umpUrl };
 }

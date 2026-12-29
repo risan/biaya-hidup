@@ -5,7 +5,7 @@ import { anchor, localizeHref } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
 import { decisionName } from '../lib/labels.js';
 import { livingMonth, livingWageOf } from '../lib/living-wage.js';
-import { umkListOf } from '../lib/umk.js';
+import { newestWageOf, umkListOf } from '../lib/umk.js';
 import { cityWage, cityWageChange, costYear, decisionsOf, fileOf, isUnknown, provinceWageIn, umpOf, wageOf } from '../lib/wages.js';
 import * as m from '../paraglide/messages.js';
 
@@ -42,6 +42,12 @@ function sentenceOf(decision) {
 }
 
 const known = [current, next].filter((decision) => decision && !isUnknown(region.code, decision));
+
+// Without a source about this year or the next one, the newest wage that we know, with its year.
+if (!known.length) {
+  known.push(...[newestWageOf(region)?.entry].filter(Boolean));
+}
+
 const sentences = known.map(sentenceOf);
 // The year of the wage of the province below can have no decision at all.
 const unknownYears = [province.year, next?.year].filter((year) => year && !known.some((decision) => decision.year === year));
@@ -72,5 +78,5 @@ const links = [
 <p class="muted small" set:html={m.city_wage_source({ links: formatList(links, locale) })} />
 <p class="actions">
   <a class="btn" href={localizeHref(`/upah/?provinsi=${region.provinceCode}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
-  <a class="btn" href={localizeHref(`/upah/umk/${list.slug}/`, locale)}>{m.umk_province_title({ year: list.year, province: list.name })}</a>
+  <a class="btn" href={localizeHref(`/upah/umk/${list.slug}/`, locale)}>{m.umk_province_link({ year: list.main.year, province: list.name })}</a>
 </p>

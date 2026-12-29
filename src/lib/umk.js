@@ -2,61 +2,88 @@
 import { provinces, slugOf } from './data.js';
 import { places } from './ministry.js';
 import { changeOf } from './prices.js';
-import { cityWage, decisions, decisionsOf, hasCities, isUnknown, umpOf } from './wages.js';
+import { cityRows, cityWage, decisions, isUnknown, ministryRows, umpOf } from './wages.js';
+
+// The newest year with a wage of a city or regency.
+export const umkYear = Math.max(...cityRows.map(({ year }) => Number(year)));
+
+// The legal name, because a wage counts in the whole regency: "Kab. Indragiri Hilir (Tembilahan)", "Kota Medan".
+export function legalName({ name, region }) {
+  const legal = region.replace('Administrasi ', '').replace('Kabupaten ', 'Kab. ');
+  const isSame = legal === name || legal === `Kota ${name}`;
+
+  return isSame ? legal : `${legal} (${name})`;
+}
 
 // `isOwn`: the place has an UMK. If not, the one of the province counts. Null: nobody says which one counts.
-function amountOf({ code, provinceCode }, decision) {
-  const own = cityWage(code, decision);
-
-  if (own === null && isUnknown(code, decision)) {
+function amountOf({ code }, entry) {
+  if (isUnknown(code, entry)) {
     return null;
   }
 
-  return { wage: own ?? umpOf(provinceCode, decision.year).wage, isOwn: own !== null };
+  const own = cityWage(code, entry);
+
+  return { wage: own ?? entry.ump.wage, isOwn: own !== null };
 }
 
-// `decisions` has the newest two that we know, `year` is the newest one that says something about a place, or else the newest
-// one, and `rows` go
-// from the highest wage in that year to the lowest.
-export const umkLists = provinces.map(({ code, name }) => {
-  const { current, next } = decisionsOf(code);
-  const before = decisions.findLast(({ province, year }) => province === code && year < (current ?? next).year);
-  const shown = [next, current, before].filter(Boolean).slice(0, 2);
-  const main = shown.find(hasCities) ?? shown[0];
-  const rows = places
-    .filter(({ provinceCode }) => provinceCode === code)
-    .map((place) => {
-      const amounts = shown.map((decision) => amountOf(place, decision));
-      const [newer, older] = amounts;
+// What we know about each year, the newest first. The ministry can have the wage of a province before we have a decision
+// about its cities: then all of them are unknown.
+function entriesOf(province, members, allDecisions, official) {
+  const ofProvince = allDecisions.filter((decision) => decision.province === province);
+  const newest = Math.max(...ofProvince.map(({ year }) => year));
+  const later = official
+    .filter((row) => Number(row.year) > newest && row[province])
+    .map((row) => ({ year: Number(row.year), files: [], unknown: members.map(({ code }) => code) }));
 
-      return { place, amounts, change: changeOf(newer?.wage ?? null, older?.wage ?? null) };
-    });
-  const wageIn = ({ amounts }) => amounts[shown.indexOf(main)]?.wage ?? 0;
+  return [...ofProvince, ...later]
+    .sort((a, b) => b.year - a.year)
+    .map((entry) => ({
+      ...entry,
+      ump: umpOf(province, entry.year, official, allDecisions),
+      own: members
+        .map((place) => ({ place, wage: cityWage(place.code, entry) }))
+        .filter(({ wage }) => wage !== null)
+        .sort((a, b) => b.wage - a.wage),
+      isSure: !entry.unknown?.length,
+    }));
+}
 
-  return {
-    code,
-    name,
-    slug: slugOf(name),
-    decisions: shown,
-    year: main.year,
-    rows: rows.toSorted((a, b) => wageIn(b) - wageIn(a)),
-    // The places with an UMK in `year`, and whether we know that the others have none.
-    own: rows
-      .map(({ place }) => ({ place, wage: cityWage(place.code, main) }))
-      .filter(({ wage }) => wage !== null)
-      .sort((a, b) => b.wage - a.wage),
-    isSure: !main.unknown?.length,
-  };
-});
+// `main` is the newest entry that says something about the cities as a whole, `shown` has the newest two entries, and
+// `rows` go from the highest wage in `main` to the lowest.
+export const createUmkLists = (allDecisions = decisions, official = ministryRows) =>
+  provinces.map(({ code, name }) => {
+    const members = places.filter(({ provinceCode }) => provinceCode === code);
+    const entries = entriesOf(code, members, allDecisions, official);
+    const main = entries.find(({ own, isSure }) => own.length || isSure) ?? entries[0];
+    const shown = entries.slice(0, 2);
+    const wageIn = (place) => amountOf(place, main)?.wage ?? 0;
 
-export const umkYear = Math.max(...umkLists.map(({ year }) => year));
+    return {
+      code,
+      name,
+      slug: slugOf(name),
+      entries,
+      main,
+      shown,
+      rows: members
+        .toSorted((a, b) => wageIn(b) - wageIn(a))
+        .map((place) => {
+          const amounts = shown.map((entry) => amountOf(place, entry));
+          const [newer, older] = amounts;
 
-export const umkListOf = (provinceCode) => umkLists.find(({ code }) => code === provinceCode);
+          return { place, amounts, change: changeOf(newer?.wage ?? null, older?.wage ?? null) };
+        }),
+    };
+  });
 
-// The newest year of which we know the minimum wage of a place: { year, wage, isOwn }, or null.
-export function newestWageOf(region) {
-  const { current, next } = decisionsOf(region.provinceCode);
-  const newest = [next, current].find((decision) => decision && !isUnknown(region.code, decision));
+export const umkLists = createUmkLists();
 
-  return newest ? { year: newest.year, ...amountOf(region, newest) } : null;
+export const umkListOf = (provinceCode, lists = umkLists) => lists.find(({ code }) => code === provinceCode);
+
+// The newest minimum wage of a place that we know: { entry, year, wage, isOwn }, or null. Not the one that counts today:
+// a newer year can be unknown, and the wage of the next year is known weeks before.
+export function newestWageOf(region, lists = umkLists) {
+  const entry = umkListOf(region.provinceCode, lists).entries.find((item) => !isUnknown(region.code, item));
+
+  return entry ? { entry, year: entry.year, ...amountOf(region, entry) } : null;
 }
