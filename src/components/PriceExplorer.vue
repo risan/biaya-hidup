@@ -230,7 +230,7 @@ onMounted(load);
 
 <template>
   <div class="map-page" :style="{ '--map-icon-filter': theme === 'dark' ? 'invert(1)' : 'none' }">
-    <section class="map-view" :aria-label="labels.mapLabel">
+    <div class="map-view">
       <div ref="canvas" class="map-canvas"></div>
       <p v-if="noMap" class="map-message">{{ labels.noMap }}</p>
       <div class="map-card">
@@ -259,11 +259,11 @@ onMounted(load);
         <p>{{ colors === 'price' ? labels.legendPrice[selectedFood.unit ?? 'kg'] : labels.legendChange[period] }}</p>
         <ol>
           <li v-for="step in legend" :key="step.color">
-            <span class="swatch" :style="{ background: step.color }"></span>{{ step.text }}
+            <span class="swatch" :style="{ background: step.color }"></span><span>{{ step.text }}</span>
           </li>
         </ol>
       </div>
-    </section>
+    </div>
     <section class="map-panel" :aria-label="labels.title">
       <div>
         <h1 class="page-title">{{ labels.title }}</h1>

@@ -11,3 +11,4 @@ src/paraglide/
 test-results/
 target/
 /.claude/
+project.inlang/cache/

@@ -1,5 +1,5 @@
 import { parseCsv } from '../src/lib/csv.js';
-import { expect, test, useEarly } from './fixtures.js';
+import { choose, expect, test, useEarly } from './fixtures.js';
 
 const rupiah = (value) => `Rp${Number(value).toLocaleString('id-ID')}`;
 const readCsv = async (request, file) => parseCsv(await (await request.get(`/csv/${file}.csv`)).text());
@@ -39,7 +39,7 @@ test('a reader sees if a salary is enough for a family in a city', async ({ page
   expect(afterRent).toBe(afterFood - rent);
 
   // A smaller family needs less. The salary is private, so it is not in the address.
-  await page.locator('#children').selectOption('0');
+  await choose(page.locator('#children'), 'Tanpa anak');
   await expect(answer).toContainText('kebutuhan 2 orang dewasa di Bandung');
   await expect(page).toHaveURL('/gaji/?kota=32.73');
 });
@@ -58,12 +58,12 @@ test('a salary below the cost of food, no salary, and a place without rent say s
   await expect(page.locator('main')).not.toContainText(/NaN|∞/);
 });
 
-test('a salary and a family that are there before the scripts start stay', async ({ page }) => {
-  await useEarly(page, '/en/gaji/', /\/_astro\/SalaryCalculator[^/]*\.js$/, async () => {
-    await page.locator('#salary').fill('90000000');
-    await page.locator('#adults').selectOption('1');
-    await page.locator('#children').selectOption('1');
-  });
+test('a salary typed before the scripts start stays', async ({ page }) => {
+  await useEarly(page, '/en/gaji/', /\/_astro\/SalaryCalculator[^/]*\.js$/, () =>
+    page.locator('#salary').fill('90000000'),
+  );
+  await choose(page.locator('#adults'), '1 adult');
+  await choose(page.locator('#children'), '1 child');
   await expect(page.locator('#salary')).toHaveValue('90,000,000');
   await expect(answerOf(page)).toContainText('Enough, by our estimate.');
   await expect(answerOf(page)).toContainText('the need of 1 adult and 1 child in');

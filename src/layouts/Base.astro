@@ -11,14 +11,16 @@ import { icon } from '../lib/icons.js';
 import { month } from '../lib/inflation.js';
 import { ministry, places } from '../lib/ministry.js';
 import { buildRelease } from '../vendor/ooops/upload-maps.mjs';
+import PageData from './PageData.astro';
 import * as m from '../paraglide/messages.js';
 
-const { title, description = m.site_description({ count: places.length }), section, indexable = true, isWide = false, missing = false, alternatePath } = Astro.props;
+const { title, description = m.site_description({ count: places.length }), section, indexable = true, isWide = false, missing = false, alternatePath, zips } = Astro.props;
 
 const locale = Astro.currentLocale ?? 'id';
 const pagePath = unlocalizedPath(Astro.url.pathname);
 const switchPath = alternatePath ?? pagePath;
 const absoluteUrl = (targetLocale) => new URL(localizeHref(pagePath, targetLocale), Astro.site).href;
+const pageTitle = `${title} · ${m.site_name()}`;
 
 const NAV_LINKS = [
   ['prices', '/pangan/', m.nav_prices(), 'scale'],
@@ -29,6 +31,11 @@ const NAV_LINKS = [
   ['electricity', '/listrik/', m.nav_electricity(), 'zap'],
   ['cities', '/kota/', m.nav_cities(), 'building-2'],
 ];
+
+// A phone has room for five.
+const TABS = ['prices', 'inflation', 'wage', 'cities'];
+const tabs = NAV_LINKS.filter(([key]) => TABS.includes(key));
+const moreTabs = NAV_LINKS.filter(([key]) => !TABS.includes(key));
 
 const LANGUAGE_NAMES = { en: 'English', id: 'Bahasa Indonesia' };
 
@@ -45,10 +52,8 @@ const CREDITS = [
   ['Wilayah ID', 'https://wilayah.risanb.com/'],
 ];
 
-// Four ellipses around a point: the kawung motif, drawn on a 24 x 24 grid.
-const KAWUNG_SHAPES = '<ellipse cx="12" cy="6.5" rx="3.6" ry="5"/><ellipse cx="12" cy="17.5" rx="3.6" ry="5"/><ellipse cx="6.5" cy="12" rx="5" ry="3.6"/><ellipse cx="17.5" cy="12" rx="5" ry="3.6"/>';
-const logoMark = `<svg class="logo-mark" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${KAWUNG_SHAPES}<circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>`;
-const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="4" fill="#2e3a8c"/><g transform="translate(4 4)" fill="none" stroke="#dc9a66" stroke-width="1.7">${KAWUNG_SHAPES}<circle cx="12" cy="12" r="1.4" fill="#dc9a66" stroke="none"/></g></svg>`;
+// A shopping basket, made of leaves of the kawung motif. favicon.svg, favicon.ico, apple-touch-icon.png and og.png in public/ have the same shape.
+const logoMark = '<svg class="logo-mark" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--accent)" d="M2 11h20v4a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7z"/><path fill="var(--soga)" d="M6 9a6 6 0 0 1 12 0h-3a3 3 0 0 0-6 0z"/></svg>';
 
 const themeLabel = (mode) => m.theme_label({ mode });
 ---
@@ -79,9 +84,12 @@ const themeLabel = (mode) => m.theme_label({ mode });
     {indexable && LOCALES.map((alternate) => <link rel="alternate" hreflang={alternate} href={absoluteUrl(alternate)} />)}
     {indexable && <link rel="alternate" hreflang="x-default" href={absoluteUrl('id')} />}
     {!indexable && <meta name="robots" content="noindex" />}
-    <link rel="icon" href={`data:image/svg+xml,${encodeURIComponent(faviconSvg)}`} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href={mainFont} as="font" type="font/woff2" crossorigin />
-    <title>{title === undefined ? m.site_name() : `${title} · ${m.site_name()}`}</title>
+    <title>{pageTitle}</title>
+    {indexable && <PageData siteName={m.site_name()} title={pageTitle} pageName={title} description={description} url={absoluteUrl(locale)} homeUrl={new URL(localizeHref('/', locale), Astro.site).href} zips={zips} />}
     {
       // Not `defer`: the scripts of the page would then wait for it.
       import.meta.env.PROD && (
@@ -165,11 +173,34 @@ const themeLabel = (mode) => m.theme_label({ mode });
         </p>
       </div>
     </footer>
-    <nav class="tab-bar" style={`grid-template-columns: repeat(${NAV_LINKS.length}, 1fr)`} aria-label={m.nav_main()}>
-      {NAV_LINKS.map(([key, href, label, iconName]) => (
+    <nav class="tab-bar" aria-label={m.nav_main()}>
+      {tabs.map(([key, href, label, iconName]) => (
         <a href={localizeHref(href, locale)} aria-current={section === key ? 'page' : undefined}><Fragment set:html={icon(iconName, { size: 18 })} />{label}</a>
       ))}
+      <details class="tab-more">
+        <summary class:list={{ 'is-current': moreTabs.some(([key]) => key === section) }}><Fragment set:html={icon('ellipsis', { size: 18 })} />{m.nav_more()}</summary>
+        <div>
+          {moreTabs.map(([key, href, label, iconName]) => (
+            <a href={localizeHref(href, locale)} aria-current={section === key ? 'page' : undefined}><Fragment set:html={icon(iconName, { size: 18 })} />{label}</a>
+          ))}
+        </div>
+      </details>
     </nav>
+    <script>
+      const more = document.querySelector('.tab-more');
+
+      document.addEventListener('click', ({ target }) => {
+        if (!more.contains(target)) {
+          more.open = false;
+        }
+      });
+      more.addEventListener('keydown', ({ key }) => {
+        if (key === 'Escape') {
+          more.open = false;
+          more.querySelector('summary').focus();
+        }
+      });
+    </script>
     <script>
       // The switcher keeps the query and hash of the page.
       for (const link of document.querySelectorAll('.lang-switch a[href]')) {

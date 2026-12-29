@@ -1,4 +1,4 @@
-import { PHONE, expect, test, useEarly } from './fixtures.js';
+import { choose, expect, PHONE, test, useEarly } from './fixtures.js';
 
 // The tests never reach the base map, so they also prove that the map works without it.
 const foodRow = (page, name) => page.locator('.food-list li').filter({ hasText: name });
@@ -67,30 +67,21 @@ test('a city that the browser restores with the address stays chosen', async ({ 
   await expect(page.getByRole('option')).toHaveCount(0);
 });
 
-test('choices made before the scripts start stay in the chart', async ({ page }) => {
-  const chart = /\/_astro\/PriceChart[^/]*\.js$/;
-
-  await useEarly(page, '/harga/bawang-merah/', chart, () => page.locator('#cities-city').selectOption('bandung'));
-  await expect(page.locator('#cities-city')).toHaveValue('bandung');
-  await expect(page.locator('.chart-legend')).toContainText('Bandung');
-});
-
 test('a chart downloads each file once, and an error goes away with the next choice', async ({ page }) => {
   const asked = [];
 
   page.on('request', (request) => asked.push(new URL(request.url()).pathname));
   await page.route('**/api/cities/medan.json', (route) => route.abort());
-  await useEarly(page, '/harga/bawang-merah/', /\/_astro\/PriceChart[^/]*\.js$/, () =>
-    page.locator('#cities-city').selectOption('bandung'),
-  );
+  await page.goto('/harga/bawang-merah/');
+  await choose(page.locator('#cities-city'), 'Bandung');
   await expect(page.locator('.chart-box canvas')).toBeVisible();
   expect(asked.filter((path) => path.startsWith('/api/cities/')).sort()).toEqual([
     '/api/cities/bandung.json',
     '/api/cities/indonesia.json',
   ]);
-  await page.locator('#cities-city').selectOption('medan');
+  await choose(page.locator('#cities-city'), 'Medan');
   await expect(page.getByRole('alert')).toBeVisible();
-  await page.locator('#cities-city').selectOption('bandung');
+  await choose(page.locator('#cities-city'), 'Bandung');
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.locator('.chart-box canvas')).toBeVisible();
 });
@@ -154,7 +145,7 @@ test('a failed download can be tried again', async ({ page }) => {
 test('the chart of a food compares the average with a city', async ({ page }) => {
   await page.goto('/en/harga/bawang-merah/');
   await expect(page.locator('.chart-box canvas')).toBeVisible();
-  await page.getByLabel('Compare with').selectOption('bandung');
+  await choose(page.locator('#cities-city'), 'Bandung');
   await expect(page.locator('.chart-legend')).toContainText('Bandung');
 
   const box = await page.locator('.chart-box').boundingBox();
@@ -179,7 +170,7 @@ test('the chart joins two files by day when one is from an older version of the 
     await route.fulfill({ response, json: { dates: file.dates.slice(0, -100), foods } });
   });
   await page.goto('/harga/bawang-merah/');
-  await page.getByLabel('Bandingkan dengan').selectOption('bandung');
+  await choose(page.locator('#cities-city'), 'Bandung');
   await expect(page.locator('.chart-legend')).toContainText('Bandung');
 
   const box = await page.locator('.chart-box .u-over').boundingBox();
@@ -205,7 +196,7 @@ test('a city has the price of each food', async ({ page }) => {
   expect(await page.locator('.tbl tbody tr').count()).toBeGreaterThan(15);
   // A chart starts when the reader scrolls to it.
   await page.locator('#cities-food').scrollIntoViewIfNeeded();
-  await page.locator('#cities-food').selectOption('gula-lokal');
+  await choose(page.locator('#cities-food'), 'Gula pasir lokal');
   await expect(chartOf(page, 'cities')).toBeVisible();
 });
 
@@ -338,7 +329,7 @@ test('the page of a city has a table and a chart for each survey', async ({ page
 
   for (const folder of ['cities', 'kemendag']) {
     await page.locator(`#${folder}-food`).scrollIntoViewIfNeeded();
-    await page.locator(`#${folder}-food`).selectOption('telur-ayam');
+    await choose(page.locator(`#${folder}-food`), 'Chicken eggs');
     await expect(chartOf(page, folder)).toBeVisible();
   }
 

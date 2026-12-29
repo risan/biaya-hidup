@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, ref, shallowRef } from 'vue';
+import ComboBox from './ComboBox.vue';
 import { parseCsv } from '../lib/csv.js';
 import { formatDate, formatRupiah } from '../lib/format.js';
 import { fuelHistory, fuelPrice } from '../lib/fuel-prices.js';
@@ -22,6 +23,7 @@ const rowsOf = Object.fromEntries(fuels.map(({ id, csv }) => [id, parseCsv(csv)]
 const fuel = ref(fuels[0].id);
 const region = ref(JAKARTA);
 const borders = shallowRef([]);
+const regionOptions = regions.map(({ code, name }) => ({ value: code, label: name }));
 const hasFailed = ref(false);
 const hovered = ref(null);
 const canvas = ref(null);
@@ -103,7 +105,7 @@ onMounted(load);
 
 <template>
   <div class="map-page" :style="{ '--map-icon-filter': theme === 'dark' ? 'invert(1)' : 'none' }">
-    <section class="map-view" :aria-label="labels.mapLabel">
+    <div class="map-view">
       <div ref="canvas" class="map-canvas"></div>
       <p v-if="noMap" class="map-message">{{ labels.noMap }}</p>
       <div class="map-card">
@@ -117,7 +119,7 @@ onMounted(load);
         <span>{{ hovered.target.name }}</span>
         <strong>{{ priceText(priceOf(hovered.target.code)) }}</strong>
       </div>
-      <div class="map-legend">
+      <div v-if="!noMap" class="map-legend">
         <p>{{ labels.legend }}</p>
         <ul class="exact">
           <li v-for="{ price, color } in legend" :key="price">
@@ -125,18 +127,13 @@ onMounted(load);
           </li>
         </ul>
       </div>
-    </section>
+    </div>
     <section class="map-panel" :aria-label="labels.title">
       <div>
         <h1 class="page-title">{{ labels.title }}</h1>
         <p class="lede">{{ labels.lede }}</p>
       </div>
-      <label class="region">
-        <span>{{ labels.region }}</span>
-        <select v-model="region" class="input">
-          <option v-for="{ code, name } in regions" :key="code" :value="code">{{ name }}</option>
-        </select>
-      </label>
+      <ComboBox id="region" v-model="region" :label="labels.region" :options="regionOptions" :texts="labels.picker" />
       <p v-if="hasFailed" role="alert">
         {{ labels.failed }} <button class="btn" type="button" @click="load">{{ labels.retry }}</button>
       </p>
@@ -182,15 +179,6 @@ onMounted(load);
 .periods .muted {
   grid-template-columns: minmax(0, 1fr) auto;
 }
-.region span {
-  display: block;
-  margin-bottom: var(--s-2);
-  color: var(--muted);
-  font-size: var(--fs-xs);
-}
-.region select {
-  width: 100%;
-}
 .fuel-list button {
   grid-template-columns: minmax(0, 1fr) auto;
 }
@@ -206,7 +194,6 @@ onMounted(load);
   align-items: center;
   gap: var(--s-2);
   width: auto;
-  text-indent: 0;
 }
 .map-legend .exact .swatch {
   width: 18px;
@@ -250,7 +237,7 @@ onMounted(load);
 .bar > span {
   display: block;
   height: 8px;
-  border-radius: 0 3px 3px 0;
+  border-radius: 0 var(--r-1) var(--r-1) 0;
   background: var(--accent);
 }
 </style>

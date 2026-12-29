@@ -35,7 +35,7 @@ const percent = (value) => formatPercent(value, locale);
       <a class="btn" href={`/api/inflasi/${place.slug}.json`} data-pagepulse-click="Download data"><Fragment set:html={icon('download', { size: 15 })} />JSON</a>
     </p>
     <div class="inflation-grid">
-      <div class="table-scroll">
+      <div class="table-scroll" tabindex="0">
         <table class="tbl">
           <thead>
             <tr>

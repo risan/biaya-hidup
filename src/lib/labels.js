@@ -308,6 +308,7 @@ export const fuelLabels = () => ({
   ...loadLabels(),
   ...mapLabels(),
   mapLabel: m.fuel_map_label(),
+  picker: { search: m.search_place(), noMatches: m.no_matches() },
   legend: m.fuel_legend(),
   region: m.fuel_region(),
   notSold: m.fuel_not_sold(),
@@ -379,6 +380,7 @@ export const chartLabels = (locale) => ({
   ranges: { '3m': m.range_3m(), '1y': m.range_1y(), '5y': m.range_5y(), all: m.range_all() },
   compareWith: m.compare_with(),
   noCity: m.no_city(),
+  picker: { search: m.search(), noMatches: m.no_matches_short(), clear: m.no_city() },
   average: m.average_line(),
   food: m.food_label(),
 });

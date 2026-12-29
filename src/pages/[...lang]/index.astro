@@ -5,7 +5,6 @@ import FuelPrices from '../../components/FuelPrices.astro';
 import CityPicker from '../../components/CityPicker.vue';
 import MoneyCalculator from '../../components/MoneyCalculator.vue';
 import PriceChart from '../../components/PriceChart.vue';
-import '../../styles/grid.css';
 import { rent, school, transport, waterMiddle, waterYear } from '../../lib/city-prices.js';
 import { bank } from '../../lib/data.js';
 import { currentPrices, POWERS } from '../../lib/electricity.js';
@@ -257,7 +256,7 @@ const fuelItems = fuels.map((fuel) => {
   .bar > span {
     display: block;
     height: 10px;
-    border-radius: 0 3px 3px 0;
+    border-radius: 0 var(--r-1) var(--r-1) 0;
     background: var(--accent);
   }
 

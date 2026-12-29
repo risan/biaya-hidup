@@ -1,4 +1,4 @@
-import { PHONE, expect, test } from './fixtures.js';
+import { checkSelect, choose, expect, PHONE, test } from './fixtures.js';
 
 const percent = (value) =>
   new Intl.NumberFormat('id-ID', { style: 'percent', minimumFractionDigits: 2 }).format(value / 100);
@@ -86,7 +86,7 @@ test('the calculator follows the amount and the year', async ({ page }) => {
   await expect(page.locator('#amount')).toHaveValue('');
   await expect(result).toHaveText('Rp0');
   await page.locator('#amount').fill('1000');
-  await page.locator('#since').selectOption('2026');
+  await choose(page.locator('#since'), '2026');
   expect(await rupiah()).toBeGreaterThan(1000);
   expect(await rupiah()).toBeLessThan(1200);
 });
@@ -95,7 +95,7 @@ test('the chart of a city shows its inflation beside that of the country', async
   await page.goto('/kota/jakarta-selatan/');
   await expect(page.locator('main')).toContainText('satu angka untuk seluruh Jakarta');
   await page.locator('#inflasi-food').scrollIntoViewIfNeeded();
-  await page.locator('#inflasi-food').selectOption('monthly');
+  await choose(page.locator('#inflasi-food'), 'Dalam 1 bulan');
 
   const chart = page.locator('.chart-card').filter({ has: page.locator('#inflasi-food') });
 
@@ -111,4 +111,9 @@ test('a phone shows the inflation of a city and of the country side by side', as
   await page.goto('/kota/bandung/');
   await page.getByRole('heading', { name: 'Inflasi', exact: true }).scrollIntoViewIfNeeded();
   await expect(page.getByRole('columnheader', { name: 'Indonesia', exact: true })).toBeInViewport({ ratio: 1 });
+});
+
+test('a long list works with the keyboard and with a click of a screen reader', async ({ page }) => {
+  await page.goto('/');
+  await checkSelect(page.locator('#since'), 'pada Januari');
 });

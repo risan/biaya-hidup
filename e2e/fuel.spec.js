@@ -1,5 +1,5 @@
 import { parseCsv } from '../src/lib/csv.js';
-import { expect, test } from './fixtures.js';
+import { choose, expect, test } from './fixtures.js';
 
 test('a reader chooses a fuel and a province, and the address keeps them', async ({ page, request }) => {
   const { regions } = await (await request.get('/api/bbm/latest.json')).json();
@@ -9,7 +9,7 @@ test('a reader chooses a fuel and a province, and the address keeps them', async
   await page.goto('/bbm/');
   await expect(page.locator('.maplibregl-canvas')).toBeVisible();
   await expect(pertamax).toContainText(rupiah(regions['31'].prices.pertamax));
-  await page.getByLabel('Provinsi atau kota').selectOption('Kota Batam');
+  await choose(page.locator('#region'), 'Kota Batam');
   await expect(pertamax).toContainText(rupiah(regions['21.71'].prices.pertamax));
   await pertamax.getByRole('button').click();
   await expect(page).toHaveURL('/bbm/?wilayah=21.71&bbm=pertamax');

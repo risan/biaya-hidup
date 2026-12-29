@@ -121,7 +121,7 @@ onMounted(load);
 
 <template>
   <div class="map-page" :style="{ '--map-icon-filter': theme === 'dark' ? 'invert(1)' : 'none' }">
-    <section class="map-view" :aria-label="labels.mapLabel">
+    <div class="map-view">
       <div ref="canvas" class="map-canvas"></div>
       <p v-if="noMap" class="map-message">{{ labels.noMap }}</p>
       <div
@@ -133,15 +133,15 @@ onMounted(load);
         <strong>{{ rupiah(valueOf(hovered.target)) }}</strong>
         <span class="muted">{{ labels.unit }}</span>
       </div>
-      <div class="map-legend">
+      <div v-if="!noMap" class="map-legend">
         <p>{{ labels.legends[kind] }}</p>
         <ol>
           <li v-for="step in legend" :key="step.color">
-            <span class="swatch" :style="{ background: step.color }"></span>{{ step.text }}
+            <span class="swatch" :style="{ background: step.color }"></span><span>{{ step.text }}</span>
           </li>
         </ol>
       </div>
-    </section>
+    </div>
     <section class="map-panel" :aria-label="labels.title">
       <div>
         <h1 class="page-title">{{ labels.title }}</h1>

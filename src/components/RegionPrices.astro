@@ -40,7 +40,7 @@ const chartFoods = foodOptions(locale, survey.foods).filter(({ id }) =>
 
 {!rows.length && <p class="notice">{m.no_prices()}</p>}
 {rows.length > 0 && (
-  <div class="table-scroll">
+  <div class="table-scroll" tabindex={hasFoodPages ? undefined : 0}>
     <table class="tbl">
       <thead>
         <tr>

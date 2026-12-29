@@ -91,7 +91,7 @@ const JSON_FILES = [
 ];
 ---
 
-<Base title={m.download_title()} description={m.download_lede()} section="download">
+<Base title={m.download_title()} description={m.download_lede()} section="download" zips={['/download/pangan.zip', '/download/pangan-kemendag.zip', '/download/inflasi.zip']}>
   <div class="download-page">
     <header class="download-header">
       <h1 class="page-title">{m.download_title()}</h1>
@@ -182,7 +182,7 @@ const JSON_FILES = [
     min-width: 0;
     padding: var(--s-4);
     border: 1px solid var(--rule);
-    border-radius: 7px;
+    border-radius: var(--r-2);
     background: var(--surface);
   }
 
@@ -247,7 +247,7 @@ const JSON_FILES = [
 
   .archive-facts dt {
     color: var(--muted);
-    font-size: var(--fs-2xs);
+    font-size: var(--fs-xs);
     font-weight: var(--fw-strong);
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -272,10 +272,10 @@ const JSON_FILES = [
       padding: var(--s-3) var(--s-4);
       border: 1px solid var(--rule);
       border-bottom: 0;
-      border-radius: 7px 7px 0 0;
+      border-radius: var(--r-2) var(--r-2) 0 0;
       background: var(--panel);
       color: var(--muted);
-      font-size: var(--fs-2xs);
+      font-size: var(--fs-xs);
       font-weight: var(--fw-strong);
       letter-spacing: 0.04em;
       text-transform: uppercase;
@@ -296,7 +296,7 @@ const JSON_FILES = [
     .archive-grid {
       gap: 0;
       border: 1px solid var(--rule);
-      border-radius: 0 0 7px 7px;
+      border-radius: 0 0 var(--r-2) var(--r-2);
       overflow: hidden;
     }
 

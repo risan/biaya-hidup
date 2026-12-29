@@ -486,3 +486,5 @@ npm run test:e2e
 | `scrapers/` | The collectors |
 | `src/lib/prices.js` | The calculations |
 | `src/` | The site: Astro, Vue and MapLibre |
+
+The design is shared with the sister sites: the list of equal files is in the README of [wilayah-id](https://github.com/risan/wilayah-id#deployment).

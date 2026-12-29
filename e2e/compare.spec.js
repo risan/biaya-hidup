@@ -4,7 +4,7 @@ import { expect, test, useEarly } from './fixtures.js';
 const COMPARE = '/kota/bandingkan/';
 const rowOf = (page, name) => page.getByRole('row').filter({ hasText: name });
 
-async function choose(page, id, name) {
+async function search(page, id, name) {
   await page.locator(id).fill(name);
   await page.getByRole('option', { name, exact: true }).click();
 }
@@ -19,7 +19,7 @@ test('a reader compares two cities, and the address keeps them', async ({ page, 
   await expect(page.locator('#first')).toHaveValue('Bandung');
   await expect(page.locator('#second')).toHaveValue('Surabaya');
 
-  await choose(page, '#second', 'Medan');
+  await search(page, '#second', 'Medan');
   await expect(page).toHaveURL(`${COMPARE}?kota=32.73&dengan=12.71`);
   await expect(page.getByRole('columnheader', { name: 'Medan' })).toBeVisible();
 
@@ -39,7 +39,7 @@ test('a reader compares two cities, and the address keeps them', async ({ page, 
     await expect(cells.nth(3)).toBeEmpty();
   }
 
-  await choose(page, '#second', 'Bandung');
+  await search(page, '#second', 'Bandung');
   await expect(answer).toHaveText('Pilih dua tempat yang berbeda.');
   await page.goto(`${COMPARE}?kota=35.78`);
   await expect(page.locator('#second')).toHaveValue('Jakarta Pusat');
@@ -185,5 +185,5 @@ test('a part of the name in the box, typed before the scripts start, is searched
   await page.locator('#second').click();
   await expect(page.getByRole('option').first()).toBeVisible();
   await expect(page.getByRole('option', { name: 'Semua kota' })).toHaveCount(0);
-  await expect(page.locator('.combo-clear')).toHaveCount(0);
+  await expect(page.locator('.picker-clear')).toHaveCount(0);
 });

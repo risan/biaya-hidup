@@ -1,6 +1,7 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import MoneyInput from './MoneyInput.vue';
+import SelectBox from './SelectBox.vue';
 import { formatNumber } from '../lib/format.js';
 
 const { cost, labels } = defineProps({
@@ -10,7 +11,9 @@ const { cost, labels } = defineProps({
 });
 
 const { locale } = labels;
-const years = Object.keys(cost).toReversed();
+const years = Object.keys(cost)
+  .toReversed()
+  .map((value) => ({ value, label: value }));
 const digits = ref('100000');
 const year = ref('2000');
 const amount = computed(() => (digits.value ? formatNumber(Number(digits.value), locale) : ''));
@@ -20,13 +23,6 @@ const texts = computed(() => ({
   result: shown(Number(digits.value) * cost[year.value]),
   worth: shown(Number(digits.value) / cost[year.value]),
 }));
-
-// On a slow phone, a reader can fill in the form before Vue starts, which then puts the first values back.
-const early = import.meta.env.SSR ? undefined : document.querySelector('#since')?.value;
-
-onMounted(() => {
-  year.value = early ?? year.value;
-});
 </script>
 
 <template>
@@ -34,10 +30,7 @@ onMounted(() => {
     <div class="calculator-form">
       <label for="amount">{{ labels.amount }}</label>
       <MoneyInput id="amount" v-model="digits" class="calculator-amount" :locale="locale" />
-      <label for="since">{{ labels.since }}</label>
-      <select id="since" v-model="year">
-        <option v-for="item in years" :key="item" :value="item">{{ item }}</option>
-      </select>
+      <SelectBox id="since" v-model="year" :label="labels.since" :options="years" is-inline />
     </div>
     <p class="calculator-result" role="status">{{ labels.now }} <strong>{{ texts.result }}</strong></p>
     <p class="muted small">
