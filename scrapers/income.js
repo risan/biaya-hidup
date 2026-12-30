@@ -116,14 +116,32 @@ const plain = (html) =>
 // The numbers of a table by period and region code. `names` has the code and name of each number of BPS for a place.
 export function readTable(answer, names, { id, title, column, periods, range, year }) {
   const table = answer.var?.[0];
-  const part = answer.turvar?.find(({ label }) => label.trim() === column);
-  const time = answer.tahun?.[0];
+  const only = (list, name) => {
+    const matches = (list ?? []).filter(({ label }) => label.trim() === name);
 
-  if (table?.val !== id || table.label.trim() !== title || !part || time?.label !== String(year)) {
-    throw new Error(`Table ${id} is not "${title}" of ${year}, but "${table?.label}" of ${time?.label}`);
+    return matches.length === 1 ? matches[0] : null;
+  };
+  const part = only(answer.turvar, column);
+  const missing = Object.keys(periods).filter((name) => !only(answer.turtahun, name));
+
+  if (table?.val !== id || table.label.trim() !== title || !part || missing.length || !answer.vervar?.length) {
+    throw new Error(
+      `Table ${id} is not "${title}" with the column "${column}" and the periods ${Object.keys(periods).join(', ')}, ` +
+        `but "${table?.label}"`,
+    );
   }
 
   const found = new Map();
+  const time = answer.tahun?.[0];
+
+  // A year without numbers still has the columns and periods of the table, but no year.
+  if (answer.tahun?.length === 0 && Object.keys(answer.datacontent ?? {}).length === 0) {
+    return found;
+  }
+
+  if (time?.label !== String(year)) {
+    throw new Error(`Table ${id} has ${time?.label}, not ${year}`);
+  }
 
   for (const { val, label } of answer.vervar) {
     const place = names.get(String(val));
@@ -146,7 +164,7 @@ export function readTable(answer, names, { id, title, column, periods, range, ye
         continue;
       }
 
-      if (!(value >= range.min && value <= range.max)) {
+      if (!(Number.isFinite(value) && value >= range.min && value <= range.max)) {
         throw new Error(`Unexpected number ${value} for ${label} in ${date}`);
       }
 
@@ -254,12 +272,21 @@ export function mergeNew(saved, found, isWrong = isWrongRupiah) {
   const last = {};
   const wasNew = {};
   let before = {};
+  const lastSaved = [...saved.keys()].sort().at(-1);
 
   for (const period of [...merged.keys()].sort()) {
     const row = merged.get(period);
+    const lacking = Object.keys(before).filter((code) => !(code in row));
 
-    if (!saved.has(period) && Object.keys(before).some((code) => !(code in row))) {
-      continue;
+    if (lacking.length) {
+      if (!saved.has(period)) {
+        continue;
+      }
+
+      // Somebody added the newest row by hand, and BPS does not have the other places yet.
+      if (period === lastSaved) {
+        throw new Error(`${period} does not have ${lacking.join(', ')}`);
+      }
     }
 
     for (const [code, value] of Object.entries(row)) {
@@ -322,8 +349,7 @@ async function main() {
     for (let year = Math.max(from, since); year <= thisYear; year += 1) {
       const answer = await download(table.id, year);
 
-      // The table of the wages has years without any number.
-      if (answer?.tahun?.length) {
+      if (answer) {
         found.set(file, mergeDays(found.get(file), readTable(answer, names, { ...table, year })));
       }
     }
