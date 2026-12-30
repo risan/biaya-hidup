@@ -75,8 +75,8 @@ test('the texts are ready in both languages, and the link is too', () => {
   }
 
   assert.deepEqual(doorJson(doorRegions.find(({ code }) => code === '35.78')).url, {
-    id: 'https://biayahidup.risanb.com/kota/surabaya/',
-    en: 'https://biayahidup.risanb.com/en/kota/surabaya/',
+    id: 'https://biayahidup.datatins.com/kota/surabaya/',
+    en: 'https://biayahidup.datatins.com/en/kota/surabaya/',
   });
-  assert.equal(doorJson(doorRegions[0]).url.en, 'https://biayahidup.risanb.com/en/upah/?provinsi=11');
+  assert.equal(doorJson(doorRegions[0]).url.en, 'https://biayahidup.datatins.com/en/upah/?provinsi=11');
 });

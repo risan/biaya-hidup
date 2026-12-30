@@ -5,7 +5,7 @@ export default defineConfig({
   worker: {
     name: 'biaya-hidup',
     compatibilityDate: '2026-12-01',
-    domains: ['biayahidup.risanb.com'],
+    domains: ['biayahidup.datatins.com'],
     workersDev: false,
     assets: { notFoundHandling: '404-page' },
   },

@@ -46,7 +46,7 @@ function searchTexts() {
   section="cities"
 >
   <h1 class="page-title">{m.city_title({ name })}</h1>
-  <p class="lede" set:html={m.city_lede({ region: anchor(`https://wilayah.risanb.com/kode/${code}/`, region.region), province })} />
+  <p class="lede" set:html={m.city_lede({ region: anchor(`https://wilayah.datatins.com/kode/${code}/`, region.region), province })} />
   <p class="actions"><a class="btn" href={localizeHref(`/gaji/?kota=${code}`, locale)}>{m.salary_title()}</a> <a class="btn" href={localizeHref(`/kota/bandingkan/?kota=${code}`, locale)}>{m.versus_city()}</a></p>
   <RegionWage region={region} />
   <RegionIncome region={region} />
