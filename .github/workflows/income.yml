@@ -29,7 +29,7 @@ jobs:
 
       # The collectors have no dependencies.
       - run: node --test scrapers/income.test.js
-      - run: node scrapers/income.js --from 2018
+      - run: node scrapers/income.js
         env:
           BPS_API_KEY: ${{ secrets.BPS_API_KEY }}
 
