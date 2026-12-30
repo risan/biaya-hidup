@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import vue from '@astrojs/vue';
 import { defineConfig } from 'astro/config';
-import { publishMaps } from './src/vendor/ooops/upload-maps.mjs';
+import { publishMaps } from './src/vendor/pagepatrol/upload-maps.mjs';
 
 const SITE = 'https://biayahidup.risanb.com';
 
@@ -41,7 +41,11 @@ const sitemap = {
 const sourceMaps = {
   name: 'source-maps',
   hooks: {
-    'astro:build:done': ({ dir }) => publishMaps(fileURLToPath(dir)),
+    // The upload token was made in Ooops!, which PagePatrol replaced, and the build secret keeps that name.
+    'astro:build:done': ({ dir }) =>
+      publishMaps(fileURLToPath(dir), {
+        env: { ...process.env, PAGEPATROL_UPLOAD_TOKEN: process.env.OOOPS_UPLOAD_TOKEN },
+      }),
   },
 };
 
