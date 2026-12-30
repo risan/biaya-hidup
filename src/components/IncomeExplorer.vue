@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue';
-import { formatChange, formatPercent, formatRupiah, formatShare, formatShort } from '../lib/format.js';
+import { formatChange, formatIndex, formatPercent, formatRupiah, formatShare, formatShort } from '../lib/format.js';
 import { priceColor, priceColors } from '../lib/map-colors.js';
 import { priceSteps } from '../lib/prices.js';
 import SegFilter from './SegFilter.vue';
@@ -9,8 +9,9 @@ import { useUrlState } from '../lib/use-url-state.js';
 import '../styles/explorer.css';
 
 const { country, provinces, labels } = defineProps({
-  // The country and each province: { code, name, foodShare, wageShare, cities: [{ code, name, slug, line, poor }] }, and
-  // for each measure { value, change, history }.
+  // The country and each province: { code, name, foodShare, wageShare, cities }, and for each measure
+  // { value, change, history }. A city: { code, name, slug, line, poor, unemployment, hdi, history }, with the history of the
+  // last two.
   country: { type: Object, required: true },
   provinces: { type: Array, required: true },
   labels: { type: Object, required: true },
@@ -20,6 +21,9 @@ const { locale } = labels;
 const cities = provinces.flatMap((province) => province.cities.map((city) => ({ ...city, province })));
 const rupiah = (value) => formatRupiah(value, locale);
 const percent = (value) => formatPercent(value, locale);
+const index = (value) => formatIndex(value, locale);
+const percentTick = (value) => `${value.toLocaleString(locale)}%`;
+const shortTick = (value) => formatShort(value, locale);
 // BPS has the wages and the spending only by province.
 const MEASURES = {
   upah: {
@@ -27,6 +31,7 @@ const MEASURES = {
     places: provinces,
     limits: priceSteps(provinces.map(({ wage }) => wage.value)),
     format: rupiah,
+    tick: shortTick,
     note: ({ wageShare }) => (wageShare ? labels.wageShare.replace('{share}', formatShare(wageShare, locale)) : ''),
   },
   pengeluaran: {
@@ -34,6 +39,7 @@ const MEASURES = {
     places: provinces,
     limits: priceSteps(provinces.map(({ spending }) => spending.value)),
     format: rupiah,
+    tick: shortTick,
     note: ({ foodShare }) => labels.foodShare.replace('{share}', formatShare(foodShare, locale)),
   },
   garis: {
@@ -41,6 +47,7 @@ const MEASURES = {
     places: cities,
     limits: priceSteps(cities.map(({ line }) => line)),
     format: rupiah,
+    tick: shortTick,
     note: ({ poor }) => `${labels.names.poor}: ${percent(poor)}`,
   },
   miskin: {
@@ -48,7 +55,24 @@ const MEASURES = {
     places: cities,
     limits: [5, 7, 10, 15, 25],
     format: percent,
+    tick: percentTick,
     note: ({ line }) => `${labels.names.line}: ${rupiah(line)}`,
+  },
+  pengangguran: {
+    key: 'unemployment',
+    places: cities,
+    limits: [2, 3, 4, 5, 7],
+    format: percent,
+    tick: percentTick,
+    note: ({ hdi }) => `${labels.names.hdi}: ${index(valueIn(hdi))}`,
+  },
+  ipm: {
+    key: 'hdi',
+    places: cities,
+    limits: [65, 70, 73, 76, 80],
+    format: index,
+    tick: (value) => value.toLocaleString(locale),
+    note: ({ unemployment }) => `${labels.names.unemployment}: ${percent(valueIn(unemployment))}`,
   },
 };
 const measureId = ref('upah');
@@ -72,7 +96,10 @@ const measure = computed(() => MEASURES[measureId.value]);
 const byCity = computed(() => measure.value.places === cities);
 const borderName = computed(() => (byCity.value ? 'regencies' : 'provinces'));
 const provinceCode = computed(() => place.value.split('.')[0]);
-const valueOf = (item) => item[measure.value.key].value ?? item[measure.value.key];
+// A province has { value, history } for each measure, and a city only the number.
+const valueIn = (entry) => (entry?.value === undefined ? entry : entry.value);
+const valueOf = (item) => valueIn(item[measure.value.key]);
+const hasChange = computed(() => ['wage', 'spending', 'line'].includes(measure.value.key));
 const rows = computed(() => [country, ...provinces.toSorted((a, b) => valueOf(b) - valueOf(a))]);
 const scene = computed(() => ({
   hasDots: false,
@@ -84,25 +111,37 @@ const scene = computed(() => ({
   selected: byCity.value ? place.value : provinceCode.value,
 }));
 const legend = computed(() => {
-  const { limits, key } = measure.value;
+  const { limits, tick } = measure.value;
 
-  return priceColors(limits, theme.value).map((color, index) => ({
+  return priceColors(limits, theme.value).map((color, step) => ({
     color,
-    text: index
-      ? key === 'poor'
-        ? `${limits[index - 1].toLocaleString(locale)}%`
-        : formatShort(limits[index - 1], locale)
-      : '',
+    text: step ? tick(limits[step - 1]) : '',
   }));
 });
 const highest = computed(() => Math.max(...rows.value.flatMap((item) => item[measure.value.key].history)));
 // The shares of BPS and of the World Bank are under each other for the country.
 const scaleOf = (item) => (item === country && measure.value.key === 'poor' ? 100 : highest.value);
-const historyOf = (item) =>
-  item[measure.value.key].history
-    .map((value, index) => ({ value, period: labels.periods[measure.value.key][index] }))
+const periodsOf = (history) =>
+  history
+    .map((value, step) => ({ value, period: labels.periods[measure.value.key][step] }))
     .filter(({ value }) => value !== null)
     .toReversed();
+const hasCityHistory = computed(() => ['unemployment', 'hdi'].includes(measure.value.key));
+// The history of the province, after that of the chosen city when the measure has one.
+const historiesOf = (item) => {
+  const city = hasCityHistory.value && item.cities?.find(({ code }) => code === place.value);
+  const key = measure.value.key;
+
+  // A city can be higher than every province, and the bars of both have one scale.
+  const scale = Math.max(scaleOf(item), ...(city ? city.history[key] : []));
+
+  return [city, item].filter(Boolean).map((target) => ({
+    code: target.code,
+    title: city ? `${labels.names[key]}, ${target.name}` : labels.names[key],
+    periods: periodsOf(target === city ? city.history[key] : item[key].history),
+    scale,
+  }));
+};
 const factsOf = (item) =>
   Object.values(MEASURES).map(({ key, format, note }) => ({
     key,
@@ -111,6 +150,10 @@ const factsOf = (item) =>
     note: ['wage', 'spending'].includes(key) ? note(item) : '',
   }));
 const citiesOf = (item) => item.cities.toSorted((a, b) => valueOf(b) - valueOf(a));
+// The two numbers of a city that belong to the measure of the map.
+const columns = computed(() =>
+  (hasCityHistory.value ? ['pengangguran', 'ipm'] : ['garis', 'miskin']).map((id) => MEASURES[id]),
+);
 
 async function load() {
   const name = borderName.value;
@@ -214,9 +257,7 @@ onMounted(load);
           >
             <component :is="item === country ? 'strong' : 'span'">{{ item.name }}</component>
             <span class="food-price">{{ measure.format(valueOf(item)) }}</span>
-            <span v-if="measure.key !== 'poor'" class="change">{{
-              formatChange(item[measure.key].change, locale)
-            }}</span>
+            <span v-if="hasChange" class="change">{{ formatChange(item[measure.key].change, locale) }}</span>
           </button>
           <div v-if="item.code === provinceCode" class="income-details">
             <dl class="facts">
@@ -234,8 +275,7 @@ onMounted(load);
                 <thead>
                   <tr>
                     <td></td>
-                    <th scope="col">{{ labels.names.line }}</th>
-                    <th scope="col">{{ labels.names.poor }}</th>
+                    <th v-for="column in columns" :key="column.key" scope="col">{{ labels.names[column.key] }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -243,22 +283,26 @@ onMounted(load);
                     <th scope="row">
                       <a :href="`${labels.cityHref}${city.slug}/`">{{ city.name }}</a>
                     </th>
-                    <td>{{ rupiah(city.line) }}</td>
-                    <td>{{ percent(city.poor) }}</td>
+                    <td v-for="column in columns" :key="column.key">{{ column.format(city[column.key]) }}</td>
                   </tr>
                 </tbody>
               </table>
             </template>
-            <h2 class="group-title">{{ labels.history }}: {{ labels.names[measure.key] }}</h2>
-            <ol class="years">
-              <li v-for="{ period, value } in historyOf(item)" :key="period">
-                <span>{{ period }}</span>
-                <span class="bar" aria-hidden="true"
-                  ><span :style="{ width: `${(value / scaleOf(item)) * 100}%` }"></span
-                ></span>
-                <span>{{ measure.format(value) }}</span>
-              </li>
-            </ol>
+            <template v-for="history in historiesOf(item)" :key="history.code">
+              <h2 class="group-title">{{ labels.history }}: {{ history.title }}</h2>
+              <ol class="years">
+                <li v-for="{ period, value } in history.periods" :key="period">
+                  <span>{{ period }}</span>
+                  <span class="bar" aria-hidden="true"
+                    ><span :style="{ width: `${(value / history.scale) * 100}%` }"></span
+                  ></span>
+                  <span>{{ measure.format(value) }}</span>
+                </li>
+              </ol>
+            </template>
+            <p v-if="labels.papuaNotes[measure.key]?.[item.code]" class="muted small">
+              {{ labels.papuaNotes[measure.key][item.code] }}
+            </p>
             <template v-if="item === country && measure.key === 'poor'">
               <h2 class="group-title world-bank">{{ labels.worldBank.title }}</h2>
               <ol class="years">
@@ -278,10 +322,23 @@ onMounted(load);
 </template>
 
 <style scoped>
+/* Six choices are wider than the map, so they have three rows. On a phone they scroll, as in the other lists. */
+@media (min-width: 760px) {
+  .map-card :deep(.seg) {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+  }
+  .map-card :deep(.seg button:nth-child(n + 3)) {
+    border-top: 1px solid var(--rule);
+  }
+  .map-card :deep(.seg button:nth-child(odd)) {
+    border-left: 0;
+  }
+}
 .income-list > li {
   flex-wrap: wrap;
 }
-/* The share of poor people has no change beside it. */
+/* A percentage or an index has no change beside it. */
 .income-list button:not(:has(.change)) {
   grid-template-columns: minmax(0, 1fr) auto;
 }
@@ -348,6 +405,9 @@ onMounted(load);
   width: auto;
   margin: 0;
   color: var(--accent);
+}
+.years + .group-title {
+  margin-top: var(--s-4);
 }
 .years {
   margin: 0;

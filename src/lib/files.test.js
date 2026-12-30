@@ -64,6 +64,8 @@ test('each file about income has its own numbers', () => {
       makanan: '766284',
       'garis-kemiskinan': '626363',
       'penduduk-miskin': '10.23',
+      pengangguran: '3.46',
+      ipm: '82.48',
     },
   );
 });

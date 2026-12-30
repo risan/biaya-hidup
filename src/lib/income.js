@@ -1,5 +1,5 @@
-// What people earn and spend, and the poverty line, from Statistics Indonesia (BPS): wages and spending of each province,
-// and the poverty line and the share of poor people also of each city and regency.
+// What people earn and spend, the poverty line, the unemployed and the human development index, from Statistics Indonesia
+// (BPS): wages and spending of each province, and the other numbers also of each city and regency.
 import { provinces, regencies } from './data.js';
 import { COUNTRY } from './inflation.js';
 import { changeOf } from './prices.js';
@@ -11,6 +11,8 @@ const FILES = {
   spending: 'spending',
   line: 'poverty-line',
   poor: 'poor-share',
+  unemployment: 'unemployment',
+  hdi: 'hdi',
 };
 const read = (file) => load(`income/${file}`);
 const rows = Object.fromEntries(Object.entries(FILES).map(([measure, file]) => [measure, read(file)]));
@@ -21,6 +23,14 @@ const numberOf = (row, code) => (row?.[code] ? Number(row[code]) : null);
 export const incomePeriods = (measure) => rows[measure].map(({ date }) => date);
 export const incomePeriod = (measure) => rows[measure].at(-1).date;
 export const incomeOf = (measure, code) => numberOf(rows[measure].at(-1), code);
+// One number for each period, or null.
+export const incomeHistory = (measure, code) => rows[measure].map((row) => numberOf(row, code));
+
+// The index is of a whole year, and the other numbers are of a month or of March.
+export const UNEMPLOYMENT_MONTH = '08';
+
+// New provinces of Papua have numbers from a later period. Before it, Papua and West Papua were larger.
+export const papuaSplit = (measure) => rows[measure].find((row) => numberOf(row, '93') !== null)?.date;
 
 const yearBefore = (period) => period.replace(/^\d+/, (year) => year - 1);
 
@@ -31,7 +41,7 @@ function measureOf(measure, code) {
   return {
     value,
     change: changeOf(value, numberOf(before, code)),
-    history: rows[measure].map((row) => numberOf(row, code)),
+    history: incomeHistory(measure, code),
   };
 }
 
@@ -80,5 +90,11 @@ export const incomeProvinces = provinces.map(({ code, name }) => ({
       slug: region.slug,
       line: incomeOf('line', region.code),
       poor: incomeOf('poor', region.code),
+      unemployment: incomeOf('unemployment', region.code),
+      hdi: incomeOf('hdi', region.code),
+      history: {
+        unemployment: incomeHistory('unemployment', region.code),
+        hdi: incomeHistory('hdi', region.code),
+      },
     })),
 }));

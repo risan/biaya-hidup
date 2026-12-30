@@ -4,10 +4,12 @@ import { regencies } from './data.js';
 import {
   foodShareOf,
   incomeCountry,
+  incomeHistory,
   incomeOf,
   incomePeriods,
   incomeProvinces,
   minimumYear,
+  papuaSplit,
   wageShareOf,
   WORLD_BANK_LINE,
   worldBankShares,
@@ -45,6 +47,39 @@ test('the numbers are those of BPS', () => {
   // The table of BPS repeats the wage of February here.
   assert.equal(at('wage', '31', '2025-08'), 5903603);
   assert.ok(incomeOf('line', '34.04') > 570_000);
+});
+
+test('every province, city and regency has its unemployed and its index of human development', () => {
+  const places = [incomeCountry, ...incomeProvinces];
+  const cities = incomeProvinces.flatMap((province) => province.cities);
+
+  for (const { name, unemployment, hdi } of places) {
+    assert.ok(unemployment.value > 0 && unemployment.value < 40, name);
+    assert.ok(hdi.value > 20 && hdi.value < 100, name);
+  }
+
+  // Some regencies of the highlands of Papua have no unemployed at all.
+  assert.ok(
+    cities.every(({ unemployment }) => Number.isFinite(unemployment) && unemployment >= 0 && unemployment < 40),
+  );
+  assert.ok(cities.every(({ hdi }) => hdi > 20 && hdi < 100));
+});
+
+test('the unemployed and the index are those of BPS, without the years before the current method', () => {
+  const at = (measure, code, year) => incomeHistory(measure, code)[incomePeriods(measure).indexOf(year)];
+
+  assert.equal(incomePeriods('unemployment')[0], '2018');
+  assert.equal(incomePeriods('hdi')[0], '2020');
+  assert.equal(at('unemployment', '00', '2025'), 4.85);
+  assert.equal(at('unemployment', '34.04', '2025'), 4.07);
+  assert.equal(at('hdi', '00', '2024'), 75.02);
+  assert.equal(at('hdi', '34.04', '2024'), 85.71);
+  // BPS has these two only under the number that the regency had before the split of Papua.
+  assert.ok(at('hdi', '96.01', '2020') > 50);
+  // The new provinces of Papua start later.
+  assert.equal(at('unemployment', '93', '2023'), null);
+  assert.equal(at('hdi', '93', '2021'), null);
+  assert.deepEqual([papuaSplit('unemployment'), papuaSplit('hdi')], ['2024', '2022']);
 });
 
 test('the World Bank has more people below its line than BPS', () => {

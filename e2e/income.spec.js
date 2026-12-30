@@ -75,6 +75,72 @@ test('the page of a city has its poverty line, and the wage of its province', as
   await expect(page.locator('.is-city')).toContainText('Kab. Sleman');
 });
 
+test('a reader sees the unemployed and the index of a city, with their history and in its province', async ({
+  page,
+  request,
+}) => {
+  const newest = async (file) => parseCsv(await (await request.get(`/csv/pendapatan/${file}.csv`)).text()).at(-1);
+  const unemployment = await newest('pengangguran');
+  const hdi = await newest('ipm');
+  const text = (value) => Number(value).toLocaleString('id-ID', { minimumFractionDigits: 2 });
+
+  await page.goto('/pendapatan/?peta=pengangguran&wilayah=34.04');
+  await expect(page.locator('.map-legend')).toContainText('Makin rendah, makin baik.');
+  await expect(page.locator('.is-city')).toContainText(
+    `Kab. Sleman${text(unemployment['34.04'])}%${text(hdi['34.04'])}`,
+  );
+  // The history of the city comes before that of its province.
+  await expect(page.locator('.is-selected .group-title')).toHaveText([
+    'Kota dan kabupaten',
+    'Riwayat: Pengangguran, Kab. Sleman',
+    'Riwayat: Pengangguran, DI Yogyakarta',
+  ]);
+  await expect(page.locator('.is-selected .years').first().locator('li').first()).toContainText(
+    new RegExp(`${unemployment.date}${text(unemployment['34.04'])}%`),
+  );
+  await expect(rowOf(page, 'DI Yogyakarta').getByRole('button').locator('.change')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'IPM', exact: true }).click();
+  await expect(page).toHaveURL('/pendapatan/?peta=ipm&wilayah=34.04');
+  await expect(page.locator('.map-legend')).toContainText('Makin tinggi, makin baik.');
+  await expect(rowOf(page, 'DI Yogyakarta').getByRole('button')).toContainText(text(hdi['34']));
+  await expect(page.locator('.is-selected .years').first().locator('li').first()).toContainText(
+    `${hdi.date}${text(hdi['34.04'])}`,
+  );
+
+  // A new province of Papua has no number for the first years.
+  await page.goto('/pendapatan/?peta=ipm&wilayah=93');
+  await expect(page.locator('.is-selected')).toContainText(/BPS punya angka provinsi baru ini sejak 20\d\d/);
+  // All six choices of the map are in sight on a wide screen.
+  for (const width of [800, 1100]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(page.getByRole('button', { name: 'Garis kemiskinan', exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: 'IPM', exact: true })).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test('the page of a city in a new province says why the province has no numbers before', async ({ page }) => {
+  await page.goto('/kota/kab-jayawijaya/');
+  await expect(page.locator('.work')).toContainText(/BPS punya angka provinsi baru ini sejak 20\d\d/);
+});
+
+test('the page of a city has its unemployed and its index, by year', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await page.goto('/kota/kab-sleman/');
+
+  const tables = page.locator('.work table');
+
+  await expect(tables).toHaveCount(2);
+  await expect(tables.first().locator('thead')).toContainText('Kab. SlemanDI YogyakartaIndonesia');
+  await expect(tables.first().locator('tbody tr').last()).toContainText('Agu 20184,41%3,37%5,30%');
+  await expect(tables.last().locator('tbody tr').last()).toContainText(/^2020\d\d,\d\d\d\d,\d\d72,81$/);
+  // All numbers of a phone are in sight.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('.work .actions a').last().click();
+  await expect(page).toHaveURL('/pendapatan/?peta=ipm&wilayah=34.04');
+  await expect(page.locator('.is-city')).toContainText('Kab. Sleman');
+});
+
 test('the share of poor people of the World Bank is next to that of BPS', async ({ page, request }) => {
   const newest = parseCsv(await (await request.get('/csv/pendapatan/bank-dunia.csv')).text()).at(-1);
   const share = `${Number(newest['usd_8.30']).toLocaleString('id-ID', { minimumFractionDigits: 2 })}%`;
