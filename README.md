@@ -1,6 +1,6 @@
 # Biaya Hidup
 
-The cost of living in Indonesia, by city: [biayahidup.risanb.com](https://biayahidup.risanb.com). It has inflation by
+The cost of living in Indonesia, by city: [biayahidup.datatins.com](https://biayahidup.datatins.com). It has inflation by
 month, minimum wages by year, what people earn and spend, fuel and electricity prices, and food prices by day.
 
 Inflation comes from Statistics Indonesia (BPS), for 150 cities and regencies and all 38 provinces: by month since 1979,
@@ -23,7 +23,7 @@ The rent of a house comes from BPS, for 150 cities and regencies: the average of
 without an end date (sewa). School fees and the fares of city transport come from BPS too, and the prices of tap water from the
 Ministry of Public Works.
 
-[Two cities](https://biayahidup.risanb.com/kota/bandingkan/) can be compared side by side: minimum wage, income, spending,
+[Two cities](https://biayahidup.datatins.com/kota/bandingkan/) can be compared side by side: minimum wage, income, spending,
 poverty, rent, food, fuel, school fees, transport, water and inflation. Unemployment and the HDI are not there.
 
 The fuel prices are those of Pertamina, for seven fuels in each province and in the free trade zones of Batam and Sabang,
@@ -46,14 +46,14 @@ This is an independent project. It is not a project of the government, BPS or Ba
 
 | What | Where |
 |---|---|
-| Everything | [`/download/pangan.zip`](https://biayahidup.risanb.com/download/pangan.zip) |
-| One food, all cities, all days | `/csv/<food>.csv`, such as [`/csv/telur-ayam.csv`](https://biayahidup.risanb.com/csv/telur-ayam.csv) |
-| One city, all foods, all days | `/api/cities/<city>.json`, such as [`/api/cities/bandung.json`](https://biayahidup.risanb.com/api/cities/bandung.json) |
-| The newest prices and changes | [`/api/latest.json`](https://biayahidup.risanb.com/api/latest.json) |
+| Everything | [`/download/pangan.zip`](https://biayahidup.datatins.com/download/pangan.zip) |
+| One food, all cities, all days | `/csv/<food>.csv`, such as [`/csv/telur-ayam.csv`](https://biayahidup.datatins.com/csv/telur-ayam.csv) |
+| One city, all foods, all days | `/api/cities/<city>.json`, such as [`/api/cities/bandung.json`](https://biayahidup.datatins.com/api/cities/bandung.json) |
+| The newest prices and changes | [`/api/latest.json`](https://biayahidup.datatins.com/api/latest.json) |
 
 These files have the survey of Bank Indonesia. The same files of the Ministry of Trade:
-[`/download/pangan-kemendag.zip`](https://biayahidup.risanb.com/download/pangan-kemendag.zip), `/csv/kemendag/<food>.csv`,
-`/api/kemendag/<city>.json` and [`/api/kemendag/latest.json`](https://biayahidup.risanb.com/api/kemendag/latest.json).
+[`/download/pangan-kemendag.zip`](https://biayahidup.datatins.com/download/pangan-kemendag.zip), `/csv/kemendag/<food>.csv`,
+`/api/kemendag/<city>.json` and [`/api/kemendag/latest.json`](https://biayahidup.datatins.com/api/kemendag/latest.json).
 
 The columns of a CSV:
 
@@ -70,23 +70,23 @@ Inflation is in percent, with one row for each month: 3.01 is 3.01%.
 
 | What | Where |
 |---|---|
-| Everything | [`/download/inflasi.zip`](https://biayahidup.risanb.com/download/inflasi.zip) |
-| All goods and services, all places | [`/csv/inflasi/bulanan.csv`](https://biayahidup.risanb.com/csv/inflasi/bulanan.csv) (in a month) and [`/csv/inflasi/tahunan.csv`](https://biayahidup.risanb.com/csv/inflasi/tahunan.csv) (in a year) |
-| One group, all places, in a year | `/csv/inflasi/<group>.csv`, such as [`/csv/inflasi/transportasi.csv`](https://biayahidup.risanb.com/csv/inflasi/transportasi.csv) |
-| One city, all months | `/api/inflasi/<city>.json`, such as [`/api/inflasi/bandung.json`](https://biayahidup.risanb.com/api/inflasi/bandung.json) |
-| The newest month | [`/api/inflasi/latest.json`](https://biayahidup.risanb.com/api/inflasi/latest.json) |
+| Everything | [`/download/inflasi.zip`](https://biayahidup.datatins.com/download/inflasi.zip) |
+| All goods and services, all places | [`/csv/inflasi/bulanan.csv`](https://biayahidup.datatins.com/csv/inflasi/bulanan.csv) (in a month) and [`/csv/inflasi/tahunan.csv`](https://biayahidup.datatins.com/csv/inflasi/tahunan.csv) (in a year) |
+| One group, all places, in a year | `/csv/inflasi/<group>.csv`, such as [`/csv/inflasi/transportasi.csv`](https://biayahidup.datatins.com/csv/inflasi/transportasi.csv) |
+| One city, all months | `/api/inflasi/<city>.json`, such as [`/api/inflasi/bandung.json`](https://biayahidup.datatins.com/api/inflasi/bandung.json) |
+| The newest month | [`/api/inflasi/latest.json`](https://biayahidup.datatins.com/api/inflasi/latest.json) |
 
 Column `00` is Indonesia, and other columns with two digits are provinces. BPS has one number for all of Jakarta, in
 column `31` and in `/api/inflasi/jakarta.json`. `places.csv` in the zip has the names. An empty cell means that BPS did not measure that place then.
 
 The minimum wages are in rupiah per month, with one row for each year and one column for each province:
-[`/csv/upah/provinsi.csv`](https://biayahidup.risanb.com/csv/upah/provinsi.csv), and with names in
-[`/api/upah/provinsi.json`](https://biayahidup.risanb.com/api/upah/provinsi.json). The minimum wages of cities and
+[`/csv/upah/provinsi.csv`](https://biayahidup.datatins.com/csv/upah/provinsi.csv), and with names in
+[`/api/upah/provinsi.json`](https://biayahidup.datatins.com/api/upah/provinsi.json). The minimum wages of cities and
 regencies have one row for each year and place, with the decision or the news that they come from:
-[`/csv/upah/kota.csv`](https://biayahidup.risanb.com/csv/upah/kota.csv). A row without a wage: the place has none of its
+[`/csv/upah/kota.csv`](https://biayahidup.datatins.com/csv/upah/kota.csv). A row without a wage: the place has none of its
 own, and the wage of the province applies. A row without a number of a decision: the source is news. A place that no source
-names has no row. The cost of a decent life is in [`/csv/upah/khl.csv`](https://biayahidup.risanb.com/csv/upah/khl.csv), with one column for each province. Our estimate of
-what a family needs is in [`/csv/upah/layak.csv`](https://biayahidup.risanb.com/csv/upah/layak.csv), with one row for each
+names has no row. The cost of a decent life is in [`/csv/upah/khl.csv`](https://biayahidup.datatins.com/csv/upah/khl.csv), with one column for each province. Our estimate of
+what a family needs is in [`/csv/upah/layak.csv`](https://biayahidup.datatins.com/csv/upah/layak.csv), with one row for each
 place, the prices of its 11 foods in rupiah per kg or litre, and in `own_prices` how many of them are of the place itself.
 
 What people earn and spend, in rupiah per month, the percentage of poor people, the unemployment rate and the human
@@ -94,40 +94,40 @@ development index, with one column for each region (`00` is Indonesia):
 
 | What | Where |
 |---|---|
-| The average net wage of employees, February and August | [`/csv/pendapatan/upah.csv`](https://biayahidup.risanb.com/csv/pendapatan/upah.csv) |
-| Spending per person, and its part for food | [`pengeluaran.csv`](https://biayahidup.risanb.com/csv/pendapatan/pengeluaran.csv) and [`makanan.csv`](https://biayahidup.risanb.com/csv/pendapatan/makanan.csv) |
-| The poverty line per person, and the percentage of poor people | [`garis-kemiskinan.csv`](https://biayahidup.risanb.com/csv/pendapatan/garis-kemiskinan.csv) and [`penduduk-miskin.csv`](https://biayahidup.risanb.com/csv/pendapatan/penduduk-miskin.csv) |
-| The percentage of the labour force aged 15 or older that is unemployed, in August of each year | [`pengangguran.csv`](https://biayahidup.risanb.com/csv/pendapatan/pengangguran.csv) |
-| The human development index, from 0 to 100 | [`ipm.csv`](https://biayahidup.risanb.com/csv/pendapatan/ipm.csv) |
+| The average net wage of employees, February and August | [`/csv/pendapatan/upah.csv`](https://biayahidup.datatins.com/csv/pendapatan/upah.csv) |
+| Spending per person, and its part for food | [`pengeluaran.csv`](https://biayahidup.datatins.com/csv/pendapatan/pengeluaran.csv) and [`makanan.csv`](https://biayahidup.datatins.com/csv/pendapatan/makanan.csv) |
+| The poverty line per person, and the percentage of poor people | [`garis-kemiskinan.csv`](https://biayahidup.datatins.com/csv/pendapatan/garis-kemiskinan.csv) and [`penduduk-miskin.csv`](https://biayahidup.datatins.com/csv/pendapatan/penduduk-miskin.csv) |
+| The percentage of the labour force aged 15 or older that is unemployed, in August of each year | [`pengangguran.csv`](https://biayahidup.datatins.com/csv/pendapatan/pengangguran.csv) |
+| The human development index, from 0 to 100 | [`ipm.csv`](https://biayahidup.datatins.com/csv/pendapatan/ipm.csv) |
 
-The rent of a house is in [`/csv/sewa.csv`](https://biayahidup.risanb.com/csv/sewa.csv), in rupiah per month, the average of
+The rent of a house is in [`/csv/sewa.csv`](https://biayahidup.datatins.com/csv/sewa.csv), in rupiah per month, the average of
 a year. It has a row for each year and `kind` (`kontrak` or `sewa`), the `url` of the book, and one column for each place. Column `31` is all of Jakarta.
-School fees per month ([`/csv/sekolah.csv`](https://biayahidup.risanb.com/csv/sekolah.csv), with `tk`, `sd`, `smp`, `sma` and
-`kuliah`) and the fare of a ride ([`/csv/angkutan.csv`](https://biayahidup.risanb.com/csv/angkutan.csv)) have the same columns.
+School fees per month ([`/csv/sekolah.csv`](https://biayahidup.datatins.com/csv/sekolah.csv), with `tk`, `sd`, `smp`, `sma` and
+`kuliah`) and the fare of a ride ([`/csv/angkutan.csv`](https://biayahidup.datatins.com/csv/angkutan.csv)) have the same columns.
 
 The average price of tap water, in rupiah per cubic metre, is in
-[`/csv/air.csv`](https://biayahidup.risanb.com/csv/air.csv), with one row for each place.
+[`/csv/air.csv`](https://biayahidup.datatins.com/csv/air.csv), with one row for each place.
 
-[`bank-dunia.csv`](https://biayahidup.risanb.com/csv/pendapatan/bank-dunia.csv) has the percentage of people in Indonesia
+[`bank-dunia.csv`](https://biayahidup.datatins.com/csv/pendapatan/bank-dunia.csv) has the percentage of people in Indonesia
 below each poverty line of the World Bank. The columns are the lines of US$3.00, US$4.20 and US$8.30 per person per day, in
 dollars of 2021 with the same buying power in each country.
 
 `/api/wilayah/<code>.json` has a few main numbers of a region as ready texts, for the pages of
-[Wilayah ID](https://wilayah.risanb.com).
+[Wilayah ID](https://wilayah.datatins.com).
 
 The electricity prices are in rupiah per kWh:
-[`/csv/listrik/rumah.csv`](https://biayahidup.risanb.com/csv/listrik/rumah.csv). The fuel prices of Shell, BP and Vivo are in
-[`/csv/bbm/spbu.csv`](https://biayahidup.risanb.com/csv/bbm/spbu.csv). The LPG prices of Pertamina are in
-[`/csv/bbm/lpg.csv`](https://biayahidup.risanb.com/csv/bbm/lpg.csv), with one row for each change and size of cylinder in
+[`/csv/listrik/rumah.csv`](https://biayahidup.datatins.com/csv/listrik/rumah.csv). The fuel prices of Shell, BP and Vivo are in
+[`/csv/bbm/spbu.csv`](https://biayahidup.datatins.com/csv/bbm/spbu.csv). The LPG prices of Pertamina are in
+[`/csv/bbm/lpg.csv`](https://biayahidup.datatins.com/csv/bbm/lpg.csv), with one row for each change and size of cylinder in
 kilograms. An empty cell: Pertamina has no price there. The prices of Maluku, Papua and Kalimantan Utara are those of
 Ambon, Jayapura and Tarakan.
 
 The fuel prices of Pertamina are in rupiah per litre, with one file for each fuel, such as
-[`/csv/bbm/pertamax.csv`](https://biayahidup.risanb.com/csv/bbm/pertamax.csv), and one row for each time that a price
+[`/csv/bbm/pertamax.csv`](https://biayahidup.datatins.com/csv/bbm/pertamax.csv), and one row for each time that a price
 changed. A row counts from `from` to `until`, which is empty for the newest prices. An empty cell: the fuel is not sold
 there, or, before September 2026, the region was not on the list. When the next row starts later than the day after `until`, nobody saved the
 prices between them. The newest prices are also in
-[`/api/bbm/latest.json`](https://biayahidup.risanb.com/api/bbm/latest.json), where `seen` is the last day when we saw
+[`/api/bbm/latest.json`](https://biayahidup.datatins.com/api/bbm/latest.json), where `seen` is the last day when we saw
 them.
 
 ## Source
@@ -413,7 +413,7 @@ an adult, is 45% of all. The calculation runs in the browser, and the pay is nev
 
 ## Comparison With an Online Shop
 
-[The comparison page](https://biayahidup.risanb.com/perbandingan/) shows the survey in Jakarta beside the prices of
+[The comparison page](https://biayahidup.datatins.com/perbandingan/) shows the survey in Jakarta beside the prices of
 [Sayurbox](https://www.sayurbox.com), an online shop that delivers there. The shop's prices are used only on that page,
 never in the averages, the map or the downloads.
 
@@ -475,11 +475,11 @@ line to `data/cities.csv`.
 
 ## Visits
 
-[PagePatrol](https://github.com/risan/pagepatrol), the site owner's own analytics at `patrol.risanb.com`, counts the visits without cookies, and clicks on the buttons with a name in `data-pagepulse-click`. The script tag is in [`src/layouts/Base.astro`](src/layouts/Base.astro). PagePatrol accepts visits only from `biayahidup.risanb.com`, and the script does nothing on localhost.
+[PagePatrol](https://github.com/risan/pagepatrol), the site owner's own analytics at `patrol.risanb.com`, counts the visits without cookies, and clicks on the buttons with a name in `data-pagepulse-click`. The script tag is in [`src/layouts/Base.astro`](src/layouts/Base.astro). PagePatrol accepts visits only from `biayahidup.datatins.com`, and the script does nothing on localhost.
 
 ## Error Reports
 
-Errors in the browser go to [PagePatrol](https://github.com/risan/pagepatrol), the site owner's own error tracker at `patrol.risanb.com`. This happens only on `biayahidup.risanb.com`, never on localhost or a preview. [`src/lib/errors.js`](src/lib/errors.js) starts it.
+Errors in the browser go to [PagePatrol](https://github.com/risan/pagepatrol), the site owner's own error tracker at `patrol.risanb.com`. This happens only on `biayahidup.datatins.com`, never on localhost or a preview. [`src/lib/errors.js`](src/lib/errors.js) starts it.
 
 A report holds the error and its stack, the page address without the part after `?` or `#`, the browser, the screen and window size, and up to 15 recent steps: pages opened, the kind of control clicked, and failed requests. Quoted text, links, email addresses and numbers are removed from error messages, because they can hold what a visitor typed.
 

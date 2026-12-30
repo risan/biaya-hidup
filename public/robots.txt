@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://biayahidup.risanb.com/sitemap.xml
+Sitemap: https://biayahidup.datatins.com/sitemap.xml

@@ -9,7 +9,7 @@ import { ministry, places } from './ministry.js';
 import { cityWage, decisionsOf, provinceWageIn, wageOf } from './wages.js';
 import * as m from '../paraglide/messages.js';
 
-const ORIGIN = 'https://biayahidup.risanb.com';
+const ORIGIN = 'https://biayahidup.datatins.com';
 const RICE = 'beras-medium';
 
 const inEach = (textOf) => Object.fromEntries(LOCALES.map((locale) => [locale, textOf(locale)]));
