@@ -1,5 +1,5 @@
 import { rent, transport, unusualFees, waterYear } from './city-prices.js';
-import { foodName, foods, GROUPS, provinces } from './data.js';
+import { foodName, foods, GROUPS } from './data.js';
 import {
   formatDate,
   formatList,
@@ -17,7 +17,7 @@ import {
   incomePeriods,
   incomeProvinces,
   minimumYear,
-  papuaSplit,
+  smallerFrom,
   UNEMPLOYMENT_MONTH,
   WORLD_BANK_LINE,
   worldBankShares,
@@ -255,18 +255,11 @@ export function minimumWageRow(region) {
 // The month of the survey that has the unemployed of one year, such as "August 2025".
 export const unemploymentMonth = (year, locale, style) => formatMonth(`${year}-${UNEMPLOYMENT_MONTH}`, locale, style);
 
-// About each province of Papua, whose history does not cover the same land or the same years as that of the others.
-export function papuaNotes(measure) {
-  const year = papuaSplit(measure);
+// About each new province of Papua, which has no numbers from before it was one.
+export function newProvinceNotes(measure) {
+  const note = m.income_papua_since({ year: incomePeriods(measure)[smallerFrom(measure, '91')] });
 
-  return Object.fromEntries(
-    provinces
-      .filter(({ code }) => code.startsWith('9'))
-      .map(({ code }) => [
-        code,
-        ['91', '92'].includes(code) ? m.income_papua_larger({ year }) : m.income_papua_since({ year }),
-      ]),
-  );
+  return Object.fromEntries(['93', '94', '95', '96'].map((code) => [code, note]));
 }
 
 // The name of each measure with its period, such as "Poverty line per person, 2026".
@@ -306,6 +299,17 @@ export function incomeLabels(locale) {
       hdi: m.income_hdi(),
     },
     facts,
+    // The name of each measure with the period of its number, short enough for a tooltip and the head of a column.
+    dated: {
+      wage: `${m.income_wage()}, ${formatMonth(incomePeriod('wage'), locale, 'short')}`,
+      spending: `${m.income_spending()} ${incomePeriod('spending')}`,
+      line: `${m.income_line()} ${incomePeriod('line')}`,
+      poor: `${m.income_poor()} ${incomePeriod('poor')}`,
+      unemployment: `${m.income_unemployment()}, ${unemploymentMonth(incomePeriod('unemployment'), locale, 'short')}`,
+      hdi: `${m.income_hdi()} ${incomePeriod('hdi')}`,
+    },
+    noData: m.fuel_no_data(),
+    largerArea: m.income_larger_area(),
     legends: {
       wage: m.income_legend({ name: facts.wage }),
       spending: m.income_legend({ name: facts.spending }),
@@ -323,7 +327,7 @@ export function incomeLabels(locale) {
       spending: m.income_spending_note({ share: formatShare(incomeCountry.foodShare, locale) }),
       line: `${m.income_line_note()} ${worldBankText(locale)}`,
       poor: `${m.income_poor_note()} ${worldBankText(locale)}`,
-      unemployment: m.income_unemployment_note(),
+      unemployment: m.income_unemployment_note({ definition: m.unemployment_definition() }),
       hdi: m.income_hdi_note(),
     },
     periods: {
@@ -334,7 +338,7 @@ export function incomeLabels(locale) {
       unemployment: incomePeriods('unemployment').map((year) => unemploymentMonth(year, locale, 'short')),
       hdi: incomePeriods('hdi'),
     },
-    papuaNotes: { unemployment: papuaNotes('unemployment'), hdi: papuaNotes('hdi') },
+    newProvinceNotes: { unemployment: newProvinceNotes('unemployment'), hdi: newProvinceNotes('hdi') },
     wageShare: m.income_wage_share({ share: '{share}', year: minimumYear }),
     foodShare: m.income_food_share({ share: '{share}' }),
     cities: m.income_cities(),

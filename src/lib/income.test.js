@@ -9,7 +9,7 @@ import {
   incomePeriods,
   incomeProvinces,
   minimumYear,
-  papuaSplit,
+  smallerFrom,
   wageShareOf,
   WORLD_BANK_LINE,
   worldBankShares,
@@ -79,7 +79,27 @@ test('the unemployed and the index are those of BPS, without the years before th
   // The new provinces of Papua start later.
   assert.equal(at('unemployment', '93', '2023'), null);
   assert.equal(at('hdi', '93', '2021'), null);
-  assert.deepEqual([papuaSplit('unemployment'), papuaSplit('hdi')], ['2024', '2022']);
+});
+
+test('the numbers of Papua and West Papua before the split are those of a larger area', () => {
+  for (const code of ['91', '92']) {
+    const firstSmaller = (measure) => incomePeriods(measure)[smallerFrom(measure, code)];
+
+    assert.deepEqual(['wage', 'spending', 'line', 'poor', 'unemployment', 'hdi'].map(firstSmaller), [
+      '2024-02',
+      '2024',
+      '2024',
+      '2024',
+      '2024',
+      '2022',
+    ]);
+  }
+
+  const papua = incomeProvinces.find(({ code }) => code === '91');
+
+  assert.equal(papua.hdi.smallerFrom, smallerFrom('hdi', '91'));
+  assert.equal(smallerFrom('hdi', '93'), 0);
+  assert.equal(smallerFrom('hdi', '00'), 0);
 });
 
 test('the World Bank has more people below its line than BPS', () => {

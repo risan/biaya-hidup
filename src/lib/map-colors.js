@@ -31,6 +31,15 @@ export const changeLimits = (period) => CHANGE_LIMITS[period];
 
 export const priceColor = (price, limits, theme) => priceColors(limits, theme)[stepOf(price, limits)];
 
+// The colour of each place by its code, from [code, number] pairs. A place without a number is left out, so that the map
+// gives it the colour of no data.
+export const numberColors = (entries, limits, theme) =>
+  Object.fromEntries(
+    entries
+      .filter(([, value]) => Number.isFinite(value))
+      .map(([code, value]) => [code, priceColor(value, limits, theme)]),
+  );
+
 export function changeColor(change, period, theme) {
   const step = stepOf(Math.abs(change), CHANGE_LIMITS[period]);
 

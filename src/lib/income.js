@@ -29,8 +29,13 @@ export const incomeHistory = (measure, code) => rows[measure].map((row) => numbe
 // The index is of a whole year, and the other numbers are of a month or of March.
 export const UNEMPLOYMENT_MONTH = '08';
 
-// New provinces of Papua have numbers from a later period. Before it, Papua and West Papua were larger.
-export const papuaSplit = (measure) => rows[measure].find((row) => numberOf(row, '93') !== null)?.date;
+// Papua and West Papua each lost land to new provinces, one of them this one.
+const NEW_NEIGHBOURS = { 91: '93', 92: '96' };
+
+// The index in the history of the first number for the smaller area, which is when the new province has its first one. 0 for
+// a place whose area did not change.
+export const smallerFrom = (measure, code) =>
+  code in NEW_NEIGHBOURS ? rows[measure].findIndex((row) => numberOf(row, NEW_NEIGHBOURS[code]) !== null) : 0;
 
 const yearBefore = (period) => period.replace(/^\d+/, (year) => year - 1);
 
@@ -42,6 +47,7 @@ function measureOf(measure, code) {
     value,
     change: changeOf(value, numberOf(before, code)),
     history: incomeHistory(measure, code),
+    smallerFrom: smallerFrom(measure, code),
   };
 }
 

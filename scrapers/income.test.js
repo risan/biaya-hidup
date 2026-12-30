@@ -259,7 +259,10 @@ test('a share of unemployed people can be 20 times as much, but not 10 points mo
 test('the index of human development moves slowly', () => {
   const read = (value) => mergeNew(new Map([['2025', { 31: 80 }]]), new Map([['2026', { 31: value }]]), CHECKS.hdi);
 
-  assert.deepEqual(read(81.5).get('2026'), { 31: 81.5 });
+  // A rise of a quarter and a fall of a fifth.
+  assert.deepEqual(read(100).get('2026'), { 31: 100 });
+  assert.deepEqual(read(64).get('2026'), { 31: 64 });
+  assert.throws(() => read(63.9), /31 has 63.9/);
   assert.throws(() => read(18.5), /31 has 18.5 in 2026/);
   assert.throws(() => read(60), /31 has 60/);
 });

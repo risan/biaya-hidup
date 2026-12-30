@@ -4,8 +4,8 @@ import { formatIndex, formatPercent } from '../lib/format.js';
 import { localizeHref } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
 import { COUNTRY } from '../lib/inflation.js';
-import { incomeHistory, incomePeriods } from '../lib/income.js';
-import { papuaNotes, unemploymentMonth } from '../lib/labels.js';
+import { incomeHistory, incomePeriods, smallerFrom } from '../lib/income.js';
+import { newProvinceNotes, unemploymentMonth } from '../lib/labels.js';
 import * as m from '../paraglide/messages.js';
 
 const { region } = Astro.props;
@@ -21,7 +21,7 @@ const tables = [
     measure: 'unemployment',
     peta: 'pengangguran',
     title: m.income_unemployment(),
-    note: m.work_unemployment_note(),
+    note: m.work_unemployment_note({ definition: m.unemployment_definition() }),
     period: (year) => unemploymentMonth(year, locale, 'short'),
     format: (value) => formatPercent(value, locale),
   },
@@ -39,13 +39,16 @@ const tables = [
     .map((year, index) => [period(year), histories.map((history) => format(history[index]))])
     .toReversed();
 
-  return { ...table, rows, papua: papuaNotes(measure)[provinceCode] };
+  // The row before which the numbers of the province are those of a larger area. No row has it for the other provinces.
+  const largerAt = rows.length - smallerFrom(measure, provinceCode);
+
+  return { ...table, rows, largerAt, newNote: newProvinceNotes(measure)[provinceCode] };
 });
 ---
 
 <h2>{m.work_title()}</h2>
 <div class="work">
-  {tables.map(({ peta, title, note, rows, papua }) => (
+  {tables.map(({ peta, title, note, rows, largerAt, newNote }) => (
     <div>
       <h3>{title}</h3>
       <p class="muted small">{note}</p>
@@ -53,11 +56,16 @@ const tables = [
         <table class="tbl">
           <thead><tr><th scope="col">{m.work_period()}</th>{columns.map(([, place]) => <th scope="col" class="num">{place}</th>)}</tr></thead>
           <tbody>
-            {rows.map(([time, texts], row) => <tr><th scope="row">{time}</th>{texts.map((text) => <td class="num">{row ? text : <strong>{text}</strong>}</td>)}</tr>)}
+            {rows.map(([time, texts], row) => (
+              <>
+                {row === largerAt && <tr class="larger-area"><td /><td /><td class="num muted small">{m.income_larger_area()}</td><td /></tr>}
+                <tr><th scope="row">{time}</th>{texts.map((text) => <td class="num">{row ? text : <strong>{text}</strong>}</td>)}</tr>
+              </>
+            ))}
           </tbody>
         </table>
       </div>
-      {papua && <p class="muted small">{papua}</p>}
+      {newNote && <p class="muted small">{newNote}</p>}
       <p class="actions">
         <a class="btn" href={localizeHref(`/pendapatan/?peta=${peta}&wilayah=${code}`, locale)}><Fragment set:html={icon('map-pin', { size: 15 })} />{m.view_map()}</a>
       </p>

@@ -23,7 +23,8 @@ The rent of a house comes from BPS, for 150 cities and regencies: the average of
 without an end date (sewa). School fees and the fares of city transport come from BPS too, and the prices of tap water from the
 Ministry of Public Works.
 
-[Two cities](https://biayahidup.risanb.com/kota/bandingkan/) can be compared, with all these numbers side by side.
+[Two cities](https://biayahidup.risanb.com/kota/bandingkan/) can be compared side by side: minimum wage, income, spending,
+poverty, rent, food, fuel, school fees, transport, water and inflation. Unemployment and the HDI are not there.
 
 The fuel prices are those of Pertamina, for seven fuels in each province and in the free trade zones of Batam and Sabang,
 since March 2022 with some gaps. Those of Shell, BP and Vivo in and around Jakarta start in September 2026 or later.
@@ -88,7 +89,7 @@ names has no row. The cost of a decent life is in [`/csv/upah/khl.csv`](https://
 what a family needs is in [`/csv/upah/layak.csv`](https://biayahidup.risanb.com/csv/upah/layak.csv), with one row for each
 place, the prices of its 11 foods in rupiah per kg or litre, and in `own_prices` how many of them are of the place itself.
 
-What people earn and spend, in rupiah per month, the percentage of poor and of unemployed people, and the human
+What people earn and spend, in rupiah per month, the percentage of poor people, the unemployment rate and the human
 development index, with one column for each region (`00` is Indonesia):
 
 | What | Where |
@@ -96,7 +97,7 @@ development index, with one column for each region (`00` is Indonesia):
 | The average net wage of employees, February and August | [`/csv/pendapatan/upah.csv`](https://biayahidup.risanb.com/csv/pendapatan/upah.csv) |
 | Spending per person, and its part for food | [`pengeluaran.csv`](https://biayahidup.risanb.com/csv/pendapatan/pengeluaran.csv) and [`makanan.csv`](https://biayahidup.risanb.com/csv/pendapatan/makanan.csv) |
 | The poverty line per person, and the percentage of poor people | [`garis-kemiskinan.csv`](https://biayahidup.risanb.com/csv/pendapatan/garis-kemiskinan.csv) and [`penduduk-miskin.csv`](https://biayahidup.risanb.com/csv/pendapatan/penduduk-miskin.csv) |
-| The unemployment rate in percent, in August of each year | [`pengangguran.csv`](https://biayahidup.risanb.com/csv/pendapatan/pengangguran.csv) |
+| The percentage of the labour force aged 15 or older that is unemployed, in August of each year | [`pengangguran.csv`](https://biayahidup.risanb.com/csv/pendapatan/pengangguran.csv) |
 | The human development index, from 0 to 100 | [`ipm.csv`](https://biayahidup.risanb.com/csv/pendapatan/ipm.csv) |
 
 The rent of a house is in [`/csv/sewa.csv`](https://biayahidup.risanb.com/csv/sewa.csv), in rupiah per month, the average of
@@ -189,9 +190,10 @@ so it is not a separate check.
 - Table 945 has no numbers for its cells, only HTML. The collector checks that food and other spending add up to the total.
 - It saves nothing when a table, place or column has another name, or when a new or changed number is twice as high or
   low as the one before it, or the same in rupiah. The unemployment rate of a small regency often doubles, so there the
-  limit is 10 points, and for the index it is a quarter more or less. When such a number is right, add it to the CSV by
-  hand, and run the workflow on that branch before the merge, so that the new row has every place. A new year waits until
-  BPS has it for every place that the year before has. The run fails when BPS is months later than in 2026.
+  limit is 10 points. The index may rise by a quarter at most, and fall by a fifth at most. When such a number is right,
+  add it to the CSV by hand, and run the workflow on that branch before the merge. A new year waits until BPS has it for
+  every place that the year before has. A newest row that was added by hand stops the run while it lacks one of those
+  places. The run fails when BPS is months later than in 2026.
 - One number is not from table 583: it repeats the wage of February 2025 in Jakarta in August. Table 2475, by industry, has
   Rp5,903,603 there. In December 2026, all other wages in both tables were the same, except that 2475 did not have West
   Kalimantan in February 2025. Two numbers are left out: the poverty line of
@@ -203,7 +205,8 @@ so it is not a separate check.
   can be later than table 543: a new year waits until every city has it.
 - The index is the one of the new method, with the life expectancy of the long form of the 2020 census, from 2020. Table
   413 has the older one up to 2024, with other numbers, and table 7 an even older method. The site never joins them.
-- Before the split of Papua (2022 for the index, 2024 for unemployment), Papua and West Papua were larger.
+- Before the split of Papua, Papua and West Papua were larger: before 2022 for the index, and before 2024 for the other
+  numbers. Their histories on the site have a line there.
 - BPS counts employees with a regular employer, whatever their working hours, and not casual workers. So the average can be
   lower than the minimum wage.
 - Some provincial offices of BPS publish spending or wages by city, each in its own form. The site does not have these.

@@ -105,7 +105,7 @@ const ministryPlaces = ministry.regions.filter(inMinistry).length;
     <p>{m.income_method()}</p>
     <p set:html={m.income_correction({ link: bpsTable('2/MjQ3NSMy', m.income_other_table()) })} />
     <p set:html={m.work_source(workLinks)} />
-    <p>{m.work_method()}</p>
+    <p>{m.work_method({ definition: m.unemployment_definition() })}</p>
     <p>{m.work_hdi_method()}</p>
 
     <h2 id="sewa">{m.rent_title()}</h2>

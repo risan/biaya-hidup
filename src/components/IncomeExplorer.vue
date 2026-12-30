@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue';
 import { formatChange, formatIndex, formatPercent, formatRupiah, formatShare, formatShort } from '../lib/format.js';
-import { priceColor, priceColors } from '../lib/map-colors.js';
+import { numberColors, priceColors, UNKNOWN } from '../lib/map-colors.js';
 import { priceSteps } from '../lib/prices.js';
 import SegFilter from './SegFilter.vue';
 import { tipSides, useMap } from '../lib/use-map.js';
@@ -19,7 +19,7 @@ const { country, provinces, labels } = defineProps({
 
 const { locale } = labels;
 const cities = provinces.flatMap((province) => province.cities.map((city) => ({ ...city, province })));
-const rupiah = (value) => formatRupiah(value, locale);
+const rupiah = (value) => (value === null ? '–' : formatRupiah(value, locale));
 const percent = (value) => formatPercent(value, locale);
 const index = (value) => formatIndex(value, locale);
 const percentTick = (value) => `${value.toLocaleString(locale)}%`;
@@ -48,7 +48,7 @@ const MEASURES = {
     limits: priceSteps(cities.map(({ line }) => line)),
     format: rupiah,
     tick: shortTick,
-    note: ({ poor }) => `${labels.names.poor}: ${percent(poor)}`,
+    note: ({ poor }) => `${labels.dated.poor}: ${percent(poor)}`,
   },
   miskin: {
     key: 'poor',
@@ -56,7 +56,7 @@ const MEASURES = {
     limits: [5, 7, 10, 15, 25],
     format: percent,
     tick: percentTick,
-    note: ({ line }) => `${labels.names.line}: ${rupiah(line)}`,
+    note: ({ line }) => `${labels.dated.line}: ${rupiah(line)}`,
   },
   pengangguran: {
     key: 'unemployment',
@@ -64,7 +64,7 @@ const MEASURES = {
     limits: [2, 3, 4, 5, 7],
     format: percent,
     tick: percentTick,
-    note: ({ hdi }) => `${labels.names.hdi}: ${index(valueIn(hdi))}`,
+    note: ({ hdi }) => `${labels.dated.hdi}: ${index(valueIn(hdi))}`,
   },
   ipm: {
     key: 'hdi',
@@ -72,7 +72,7 @@ const MEASURES = {
     limits: [65, 70, 73, 76, 80],
     format: index,
     tick: (value) => value.toLocaleString(locale),
-    note: ({ unemployment }) => `${labels.names.unemployment}: ${percent(valueIn(unemployment))}`,
+    note: ({ unemployment }) => `${labels.dated.unemployment}: ${percent(valueIn(unemployment))}`,
   },
 };
 const measureId = ref('upah');
@@ -104,8 +104,10 @@ const rows = computed(() => [country, ...provinces.toSorted((a, b) => valueOf(b)
 const scene = computed(() => ({
   hasDots: false,
   shapes: borders.value[borderName.value] ?? [],
-  colors: Object.fromEntries(
-    measure.value.places.map((item) => [item.code, priceColor(valueOf(item), measure.value.limits, theme.value)]),
+  colors: numberColors(
+    measure.value.places.map((item) => [item.code, valueOf(item)]),
+    measure.value.limits,
+    theme.value,
   ),
   cities: [],
   selected: byCity.value ? place.value : provinceCode.value,
@@ -118,14 +120,19 @@ const legend = computed(() => {
     text: step ? tick(limits[step - 1]) : '',
   }));
 });
+const hasNoData = computed(() => measure.value.places.some((item) => !Number.isFinite(valueOf(item))));
 const highest = computed(() => Math.max(...rows.value.flatMap((item) => item[measure.value.key].history)));
 // The shares of BPS and of the World Bank are under each other for the country.
 const scaleOf = (item) => (item === country && measure.value.key === 'poor' ? 100 : highest.value);
-const periodsOf = (history) =>
-  history
-    .map((value, step) => ({ value, period: labels.periods[measure.value.key][step] }))
+// The newest first. `largerAt` is the first number of a larger area, or -1.
+const periodsOf = (history, smallerFrom = 0) => {
+  const periods = history
+    .map((value, step) => ({ value, step, period: labels.periods[measure.value.key][step] }))
     .filter(({ value }) => value !== null)
     .toReversed();
+
+  return { periods, largerAt: periods.findIndex(({ step }) => step < smallerFrom) };
+};
 const hasCityHistory = computed(() => ['unemployment', 'hdi'].includes(measure.value.key));
 // The history of the province, after that of the chosen city when the measure has one.
 const historiesOf = (item) => {
@@ -138,7 +145,7 @@ const historiesOf = (item) => {
   return [city, item].filter(Boolean).map((target) => ({
     code: target.code,
     title: city ? `${labels.names[key]}, ${target.name}` : labels.names[key],
-    periods: periodsOf(target === city ? city.history[key] : item[key].history),
+    ...(target === city ? periodsOf(city.history[key]) : periodsOf(item[key].history, item[key].smallerFrom)),
     scale,
   }));
 };
@@ -227,6 +234,7 @@ onMounted(load);
           >{{ hovered.target.name
           }}<template v-if="hovered.target.province">, {{ hovered.target.province.name }}</template></span
         >
+        <span>{{ labels.dated[measure.key] }}</span>
         <strong>{{ measure.format(valueOf(hovered.target)) }}</strong>
         <span>{{ measure.note(hovered.target) }}</span>
       </div>
@@ -237,6 +245,9 @@ onMounted(load);
             <span class="swatch" :style="{ background: step.color }"></span><span>{{ step.text }}</span>
           </li>
         </ol>
+        <p v-if="hasNoData" class="no-data">
+          <span class="swatch" :style="{ background: UNKNOWN[theme] }"></span>{{ labels.noData }}
+        </p>
       </div>
     </div>
     <section class="map-panel" :aria-label="labels.title">
@@ -275,7 +286,7 @@ onMounted(load);
                 <thead>
                   <tr>
                     <td></td>
-                    <th v-for="column in columns" :key="column.key" scope="col">{{ labels.names[column.key] }}</th>
+                    <th v-for="column in columns" :key="column.key" scope="col">{{ labels.dated[column.key] }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -291,17 +302,20 @@ onMounted(load);
             <template v-for="history in historiesOf(item)" :key="history.code">
               <h2 class="group-title">{{ labels.history }}: {{ history.title }}</h2>
               <ol class="years">
-                <li v-for="{ period, value } in history.periods" :key="period">
-                  <span>{{ period }}</span>
-                  <span class="bar" aria-hidden="true"
-                    ><span :style="{ width: `${(value / history.scale) * 100}%` }"></span
-                  ></span>
-                  <span>{{ measure.format(value) }}</span>
-                </li>
+                <template v-for="({ period, value }, position) in history.periods" :key="period">
+                  <li v-if="position === history.largerAt" class="larger-area">{{ labels.largerArea }}</li>
+                  <li>
+                    <span>{{ period }}</span>
+                    <span class="bar" aria-hidden="true"
+                      ><span :style="{ width: `${(value / history.scale) * 100}%` }"></span
+                    ></span>
+                    <span>{{ measure.format(value) }}</span>
+                  </li>
+                </template>
               </ol>
             </template>
-            <p v-if="labels.papuaNotes[measure.key]?.[item.code]" class="muted small">
-              {{ labels.papuaNotes[measure.key][item.code] }}
+            <p v-if="labels.newProvinceNotes[measure.key]?.[item.code]" class="muted small">
+              {{ labels.newProvinceNotes[measure.key][item.code] }}
             </p>
             <template v-if="item === country && measure.key === 'poor'">
               <h2 class="group-title world-bank">{{ labels.worldBank.title }}</h2>
@@ -387,6 +401,7 @@ onMounted(load);
 .cities thead th {
   color: var(--muted);
   font-size: var(--fs-xs);
+  font-variant-numeric: normal;
 }
 .cities th[scope='row'] {
   padding-left: 0;
@@ -425,6 +440,26 @@ onMounted(load);
 }
 .years li > :last-child {
   text-align: right;
+}
+.years .larger-area {
+  display: block;
+  margin-top: var(--s-2);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: normal;
+}
+.years .larger-area + li {
+  border-top: 1px solid var(--rule-strong);
+}
+.map-legend .no-data {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: var(--s-2) 0 0;
+}
+.map-legend .no-data .swatch {
+  width: 18px;
+  height: 10px;
 }
 .bar > span {
   display: block;
