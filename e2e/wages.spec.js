@@ -86,6 +86,58 @@ test('a click on the map opens the province', async ({ page }) => {
   await expect(page).toHaveURL(/provinsi=6\d/);
 });
 
+test.describe('the lists of minimum wages, on a small phone without JavaScript', () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 360, height: 740 } });
+
+  const rowOf = (page, name) =>
+    page.locator('.umk tbody tr').filter({ has: page.getByRole('link', { name, exact: true }) });
+  const isTooWide = (page) => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  const cellIn = async (page, name, year) => {
+    const years = await page.locator('.umk thead th').allTextContents();
+
+    return rowOf(page, name).locator('th, td').nth(years.indexOf(year));
+  };
+
+  for (const { lang, title, medan } of [
+    { lang: '', title: /^UMK \d{4} Sumatera Utara · /, medan: 'Rp4.595.310' },
+    { lang: '/en', title: /^Minimum wages \(UMK\) \d{4} in Sumatera Utara · /, medan: 'Rp4,595,310' },
+  ]) {
+    test(`a reader goes from all provinces to a city${lang}`, async ({ page }) => {
+      await page.goto(`${lang}/upah/umk/`);
+      await expect(page.locator('.umk tbody tr')).toHaveCount(38);
+      expect(await isTooWide(page)).toBe(false);
+
+      // Every number has a link to its source.
+      const numbers = page.locator('.umk td').filter({ hasText: /Rp\d/ });
+
+      expect(await numbers.count()).toBeGreaterThan(38);
+      await expect(numbers.locator('a[href^="http"]')).toHaveCount(await numbers.count());
+      await page.getByRole('link', { name: 'Sumatera Utara', exact: true }).click();
+      await expect(page).toHaveTitle(title);
+      expect(await isTooWide(page)).toBe(false);
+      await expect(page.locator('.notes a[href^="http"]').first()).toBeVisible();
+      // The column of 2027 goes away when there are two newer years.
+      await expect(await cellIn(page, 'Kota Medan', '2027')).toHaveText(medan);
+      await expect(await cellIn(page, 'Kab. Nias', '2027')).toHaveText(/^Rp3[.,]410[.,]000\*$/);
+      await page.getByRole('link', { name: 'Kota Medan', exact: true }).click();
+      await expect(page).toHaveURL(`${lang}/kota/medan/`);
+      await expect(page).toHaveTitle(/UMK.* \d{4} .*Kota Medan · /);
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+        'content',
+        /Kota Medan, Sumatera Utara: Rp\d/,
+      );
+    });
+
+    test(`the longest name of a province fits${lang}`, async ({ page }) => {
+      await page.goto(`${lang}/kota/kab-bangka/`);
+      expect(await isTooWide(page)).toBe(false);
+      await page.locator('a[href*="/upah/umk/"]').click();
+      await expect(page).toHaveURL(`${lang}/upah/umk/kepulauan-bangka-belitung/`);
+      expect(await isTooWide(page)).toBe(false);
+    });
+  }
+});
+
 test('the page of a city has its own wage with the decision, and the one of its province', async ({ page }) => {
   await page.goto('/kota/surabaya/');
   await expect(page.locator('main')).toContainText(

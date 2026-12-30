@@ -1,7 +1,7 @@
 // The regions, and the survey of Bank Indonesia.
 import { createSurvey, load } from './survey.js';
 
-const slugOf = (name) =>
+export const slugOf = (name) =>
   name
     .toLowerCase()
     .replace(/[^a-z]+/g, '-')
