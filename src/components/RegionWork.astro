@@ -91,4 +91,12 @@ const tables = [
     font-weight: inherit;
     white-space: nowrap;
   }
+
+  /* Capitals make Padangsidimpuan and Pematangsiantar too wide for a phone. */
+  @media (max-width: 480px) {
+    .work .tbl thead th {
+      letter-spacing: 0;
+      text-transform: none;
+    }
+  }
 </style>

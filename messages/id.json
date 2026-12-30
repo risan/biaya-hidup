@@ -463,7 +463,7 @@
   "income_hdi_fact": "Indeks pembangunan manusia (IPM), {period}",
   "income_unemployment_legend": "{name}. Makin rendah, makin baik.",
   "income_hdi_legend": "{name}. Makin tinggi, makin baik.",
-  "unemployment_definition": "Persentase angkatan kerja berumur 15 tahun ke atas yang menganggur. Angkatan kerja adalah orang yang bekerja dan yang menganggur. Pelajar atau pengurus rumah tangga yang tidak mencari kerja tidak termasuk.",
+  "unemployment_definition": "Persentase angkatan kerja berumur 15 tahun ke atas yang menganggur. Angkatan kerja adalah orang yang bekerja dan yang menganggur.",
   "income_unemployment_note": "{definition} Makin rendah, makin baik. Angkanya dari survei bulan Agustus. Di daerah kecil, angkanya bisa banyak naik turun, karena hanya sebagian rumah tangga yang disurvei.",
   "income_hdi_note": "Indeks pembangunan manusia menggabungkan tiga hal: umur panjang, lama sekolah, dan pengeluaran per orang. Nilainya dari 0 sampai 100. Makin tinggi, makin baik.",
   "income_larger_area": "Sebelum pemekaran: wilayah lebih luas",

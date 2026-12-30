@@ -463,7 +463,7 @@
   "income_hdi_fact": "Human development index (HDI), {period}",
   "income_unemployment_legend": "{name}. Lower is better.",
   "income_hdi_legend": "{name}. Higher is better.",
-  "unemployment_definition": "The percentage of the labour force aged 15 or older that is unemployed. The labour force is the employed and the unemployed. A student or a person who keeps house and does not look for work is not in it.",
+  "unemployment_definition": "The percentage of the labour force aged 15 or older that is unemployed. The labour force is the employed and the unemployed.",
   "income_unemployment_note": "{definition} Lower is better. The numbers are from the survey of August. In small places they can move a lot, because the survey asks only some households.",
   "income_hdi_note": "The human development index puts three things together: a long life, years of school, and spending per person. It goes from 0 to 100. Higher is better.",
   "income_larger_area": "Before the split: a larger area",

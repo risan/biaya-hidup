@@ -250,6 +250,15 @@ for (const { prefix, august, split, since, definition, levels, decimal } of LANG
     expect(await fits()).toBe(true);
     await page.goto(`${prefix}/kota/kab-lombok-utara/`);
     await expect(cells(`${august} 2018`)).toHaveText(['–', percent('3.58'), percent('5.30')]);
+
+    // The longest name of a city, in a table that scrolls by itself when it is too wide.
+    await page.goto(`${prefix}/kota/padangsidimpuan/`);
+    await page.evaluate(() => document.fonts.ready);
+
+    for (const table of await page.locator('.work .table-scroll').all()) {
+      expect(await table.evaluate((box) => box.scrollWidth - box.clientWidth)).toBe(0);
+    }
+
     await page.goto(`${prefix}/sources/`);
     await expect(page.locator('.method')).toContainText(definition);
     await expect(page.locator('.method')).toContainText(levels);
