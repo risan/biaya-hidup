@@ -56,6 +56,12 @@ export const formatPercent = (value, locale) =>
         maximumFractionDigits: 2,
       }).format(value / 100);
 
+// The human development index, from 0 to 100, as BPS writes it: 76.59 is "76,59" in Indonesian.
+export const formatIndex = (value, locale) =>
+  value === null || value === undefined
+    ? '–'
+    : new Intl.NumberFormat(intlLocale(locale), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+
 // 2026-11 is "November 2026".
 export const formatMonth = (month, locale, style = 'long') =>
   new Intl.DateTimeFormat(intlLocale(locale), { month: style, year: 'numeric', timeZone: 'UTC' }).format(

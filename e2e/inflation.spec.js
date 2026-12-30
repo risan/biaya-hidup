@@ -110,7 +110,9 @@ test('a phone shows the inflation of a city and of the country side by side', as
   await page.setViewportSize(PHONE);
   await page.goto('/kota/bandung/');
   await page.getByRole('heading', { name: 'Inflasi', exact: true }).scrollIntoViewIfNeeded();
-  await expect(page.getByRole('columnheader', { name: 'Indonesia', exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.inflation-grid').getByRole('columnheader', { name: 'Indonesia' })).toBeInViewport({
+    ratio: 1,
+  });
 });
 
 test('a long list works with the keyboard and with a click of a screen reader', async ({ page }) => {

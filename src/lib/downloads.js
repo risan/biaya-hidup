@@ -136,6 +136,8 @@ export const INCOME_FILES = {
   makanan: 'spending-food',
   'garis-kemiskinan': 'poverty-line',
   'penduduk-miskin': 'poor-share',
+  pengangguran: 'unemployment',
+  ipm: 'hdi',
   'bank-dunia': 'world-bank',
 };
 export const incomeCsv = (id) => dataFile(`income/${INCOME_FILES[id]}.csv`).toString();

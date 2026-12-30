@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { changeColor, changeColors, priceColor, priceColors, inflationColor } from './map-colors.js';
+import { changeColor, changeColors, numberColors, priceColor, priceColors, inflationColor } from './map-colors.js';
 
 test('a higher price has a stronger colour', () => {
   const limits = [20_000, 30_000];
@@ -10,6 +10,19 @@ test('a higher price has a stronger colour', () => {
   assert.equal(priceColor(19_999, limits, 'light'), colors[0]);
   assert.equal(priceColor(20_000, limits, 'light'), colors[1]);
   assert.equal(priceColor(45_000, limits, 'light'), colors[2]);
+});
+
+test('a place without a number has no colour, and 0 has the lowest one', () => {
+  const places = [
+    ['94.05', 0],
+    ['31', null],
+    ['32', undefined],
+    ['33', Number.NaN],
+  ];
+
+  for (const theme of ['light', 'dark']) {
+    assert.deepEqual(numberColors(places, [2, 3], theme), { 94.05: priceColors([2, 3], theme)[0] });
+  }
 });
 
 test('a small change is grey, and a rise and a fall have their own sides', () => {

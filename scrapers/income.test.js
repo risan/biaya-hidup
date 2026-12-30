@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { duePeriod, lateFiles, mergeNew, readSpending, readTable } from './income.js';
+import { CHECKS, duePeriod, lateFiles, mergeNew, readSpending, readTable } from './income.js';
 
 const names = new Map([
   ['3400', { code: '34', names: ['D I YOGYAKARTA', 'DI YOGYAKARTA'] }],
@@ -80,12 +80,76 @@ test('a known mistake of BPS is corrected, until BPS corrects it', () => {
 test('another table, year or place, and an impossible number stop the update', () => {
   const read = (changes) => () => readTable(answer(changes), names, table);
 
-  assert.throws(read({ var: [{ val: 583, label: 'Upah per Jam' }] }), /is not "Upah" of 2025/);
-  assert.throws(read({ tahun: [{ val: 125, label: '2024' }] }), /of 2024/);
+  assert.throws(read({ var: [{ val: 583, label: 'Upah per Jam' }] }), /is not "Upah" with .* but "Upah per Jam"/);
+  assert.throws(read({ tahun: [{ val: 125, label: '2024' }] }), /has 2024, not 2025/);
   assert.throws(read({ turvar: [{ val: 752, label: 'Total' }] }), /is not/);
   assert.throws(read({ vervar: [{ val: 3400, label: 'BALI' }] }), /is "BALI", not "D I YOGYAKARTA" or/);
   assert.throws(read({ vervar: [{ val: 7, label: 'BALI' }] }), /is "BALI"/);
   assert.throws(read({ datacontent: { '9999583752125189': 3094 } }), /Unexpected number 3094/);
+});
+
+// Table 2824 as BPS answers it: one period for a year, three columns, and labels with spaces at the end.
+const yearly = {
+  id: 2824,
+  title: 'Tingkat Pengangguran Terbuka menurut Jenis Kelamin dan Kabupaten/Kota',
+  column: 'Jumlah',
+  periods: { Tahun: '' },
+  range: { min: 0, max: 40 },
+  year: 2025,
+};
+const sleman = new Map([['3404', { code: '34.04', names: ['Sleman'] }]]);
+const columns = [
+  { val: 583, label: 'Laki-Laki' },
+  { val: 584, label: 'Perempuan' },
+  { val: 585, label: 'Jumlah ' },
+];
+const annual = (changes = {}) => ({
+  var: [{ val: 2824, label: `${yearly.title} ` }],
+  turvar: columns,
+  tahun: [{ val: 125, label: '2025' }],
+  turtahun: [{ val: 0, label: 'Tahun' }],
+  vervar: [{ val: 3404, label: 'Sleman' }],
+  datacontent: { 340428245851250: 4.07 },
+  ...changes,
+});
+
+test('only a number is a number: not a text, a yes or no, or a list', () => {
+  const read = (value) => readTable(annual({ datacontent: { 340428245851250: value } }), sleman, yearly);
+
+  for (const value of ['', ' ', '4.07', false, true, [4], Number.NaN]) {
+    assert.throws(() => read(value), /Unexpected number/, JSON.stringify(value));
+  }
+
+  assert.deepEqual(read(0).get('2025'), { 34.04: 0 });
+  assert.equal(read(null).size, 0);
+  assert.equal(read().size, 0);
+});
+
+test('a table without the expected column, period or year stops the update', () => {
+  const read = (changes) => () => readTable(annual(changes), sleman, yearly);
+
+  for (const changes of [
+    { turtahun: [{ val: 0, label: 'Agustus' }] },
+    { turtahun: [] },
+    { turtahun: [...annual().turtahun, ...annual().turtahun] },
+    { turvar: columns.slice(0, 2) },
+    { turvar: [...columns, columns[2]] },
+    { vervar: [] },
+  ]) {
+    assert.throws(read(changes), /is not .* with the column "Jumlah" and the periods Tahun/, JSON.stringify(changes));
+  }
+
+  assert.throws(read({ tahun: undefined }), /has undefined, not 2025/);
+  assert.throws(read({ tahun: [{ val: 124, label: '2024' }] }), /has 2024, not 2025/);
+  assert.throws(read({ tahun: [] }), /has undefined, not 2025/);
+  // A year without numbers, which still must be the same table.
+  assert.equal(read({ tahun: [], datacontent: [] })().size, 0);
+  assert.throws(read({ tahun: [], datacontent: [], turtahun: [] }), /is not/);
+  // One of two periods is not enough.
+  assert.throws(
+    () => readTable(answer({ turtahun: [{ val: 189, label: 'Februari' }] }), names, table),
+    /periods Februari, Agustus/,
+  );
 });
 
 const cell = (text) => `<td class="x">${text}</td>`;
@@ -136,7 +200,7 @@ const saved = new Map([
   ['2025-02', { '00': 3_000_000, 31: 4_800_000 }],
   ['2025-08', { '00': 3_100_000, 31: 4_800_000 }],
 ]);
-const merge = (found, isRupiah = true) => mergeNew(saved, new Map(Object.entries(found)), { isRupiah });
+const merge = (found, isWrong) => mergeNew(saved, new Map(Object.entries(found)), isWrong);
 
 test('a new period waits until every place has it, and the other ones stay', () => {
   const full = { '00': 3_200_000, 31: 4_900_000 };
@@ -163,9 +227,61 @@ test('a new number that repeats or jumps stops the update, in every period', () 
   assert.throws(() => merge({ '2025-02': { '00': 3_100_000 } }), /00 has 3100000 in 2025-08, after 3100000/);
 });
 
+test('a row that was added by hand must have every place before the update goes on', () => {
+  const full = { '00': 3_200_000, 31: 4_900_000 };
+  const seeded = new Map([...saved, ['2026-02', { 31: 4_900_000 }]]);
+  const update = (found) => mergeNew(seeded, new Map(Object.entries(found)));
+
+  assert.throws(() => update({}), /2026-02 does not have 00/);
+  // Also when a later period is there, as incomplete as this one.
+  assert.throws(() => update({ '2026-08': { 31: 5_000_000 } }), /2026-02 does not have 00/);
+  assert.deepEqual(update({ '2026-02': full }).get('2026-02'), full);
+  // An old row can lack a place: BPS left some numbers of old years out.
+  const gap = new Map([...saved, ['2026-02', { 31: 4_900_000 }], ['2026-08', { '00': 3_300_000, 31: 5_000_000 }]]);
+
+  assert.equal(mergeNew(gap, new Map()).size, 4);
+});
+
 test('a share of poor people can stay the same, but not double', () => {
-  assert.equal(merge({ '2026-02': { '00': 3_100_000, 31: 4_800_000 } }, false).size, 3);
-  assert.throws(() => merge({ '2026-02': { '00': 31_000_000, 31: 4_800_000 } }, false), /00 has/);
+  assert.equal(merge({ '2026-02': { '00': 3_100_000, 31: 4_800_000 } }, CHECKS['poor-share']).size, 3);
+  assert.throws(() => merge({ '2026-02': { '00': 31_000_000, 31: 4_800_000 } }, CHECKS['poor-share']), /00 has/);
+});
+
+test('a share of unemployed people can be 20 times as much, but not 10 points more', () => {
+  const read = (value) =>
+    mergeNew(new Map([['2024', { 95: 0 }]]), new Map([['2025', { 95: value }]]), CHECKS.unemployment);
+
+  assert.deepEqual(read(0).get('2025'), { 95: 0 });
+  assert.deepEqual(read(9.5).get('2025'), { 95: 9.5 });
+  assert.throws(() => read(10.5), /95 has 10.5 in 2025, after 0/);
+});
+
+test('the index of human development moves slowly', () => {
+  const read = (value) => mergeNew(new Map([['2025', { 31: 80 }]]), new Map([['2026', { 31: value }]]), CHECKS.hdi);
+
+  // A rise of a quarter and a fall of a fifth.
+  assert.deepEqual(read(100).get('2026'), { 31: 100 });
+  assert.deepEqual(read(64).get('2026'), { 31: 64 });
+  assert.throws(() => read(63.9), /31 has 63.9/);
+  assert.throws(() => read(18.5), /31 has 18.5 in 2026/);
+  assert.throws(() => read(60), /31 has 60/);
+});
+
+test('the two numbers of BPS for a place that moved to a new province must be the same', () => {
+  const places = new Map([
+    ['9106', { code: '96.02', names: ['Sorong'] }],
+    ['9203', { code: '96.02', names: ['Sorong'] }],
+  ]);
+  const vervar = [
+    { val: 9106, label: 'Sorong' },
+    { val: 9203, label: 'Sorong' },
+  ];
+  const read = (old, now) =>
+    readTable(answer({ vervar, datacontent: { '9106583752125189': old, '9203583752125189': now } }), places, table);
+
+  assert.deepEqual(read(3000000, 3000000).get('2025-02'), { 96.02: 3000000 });
+  assert.deepEqual(read(3000000).get('2025-02'), { 96.02: 3000000 });
+  assert.throws(() => read(3000000, 3100000), /Sorong has 3000000 and 3100000 in 2025-02/);
 });
 
 test('the update fails when BPS is much later than before', () => {
