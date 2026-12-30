@@ -1,4 +1,5 @@
-// What people earn and spend, and the poverty line, from Statistics Indonesia (BPS).
+// What people earn and spend, the poverty line, the unemployed and the human development index, from Statistics Indonesia
+// (BPS).
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { parseCsv } from '../src/lib/csv.js';
@@ -65,6 +66,27 @@ const TABLES = [
     range: PERCENT,
     names: COUNTRY_ROWS,
   },
+  // The rates of August. For 2018 and later, the provinces are the same as in table 543. For 2017 they are not.
+  {
+    file: 'unemployment',
+    id: 2824,
+    title: 'Tingkat Pengangguran Terbuka menurut Jenis Kelamin dan Kabupaten/Kota',
+    column: 'Jumlah',
+    periods: { Tahun: '' },
+    since: 2018,
+    // Some regencies of the highlands of Papua have 0.
+    range: { min: 0, max: 40 },
+  },
+  // The method with the life expectancy of the 2020 census. Table 413 has the one before, with other numbers.
+  {
+    file: 'hdi',
+    id: 2205,
+    title: '[Metode Baru] Indeks Pembangunan Manusia (Umur Harapan Hidup Hasil Long Form SP2020)',
+    column: 'Tidak ada',
+    periods: { Tahun: '' },
+    since: 2020,
+    range: { min: 20, max: 100 },
+  },
 ];
 // Wrong numbers of BPS, by table, period and region code. When BPS corrects one, its new number counts.
 const MISTAKES = {
@@ -126,6 +148,13 @@ export function readTable(answer, names, { id, title, column, periods, range, ye
 
       if (!(value >= range.min && value <= range.max)) {
         throw new Error(`Unexpected number ${value} for ${label} in ${date}`);
+      }
+
+      const other = found.get(date)?.[place.code];
+
+      // BPS has two numbers for a place that moved to a new province of Papua.
+      if (other !== undefined && other !== value) {
+        throw new Error(`${label} has ${other} and ${value} in ${date}`);
       }
 
       found.set(date, { ...found.get(date), [place.code]: value });
@@ -206,10 +235,20 @@ export function readSpending({ title, table }, codes) {
   return { food, total };
 }
 
+const isDoubled = (value, last) => value > last * MAX_JUMP || value < last / MAX_JUMP;
+// Rupiah also never stays the same.
+const isWrongRupiah = (value, last) => isDoubled(value, last) || value === last;
+// How a number that is not in rupiah shows a mistake, next to the one before it. The share of unemployed people of a small
+// regency can be 20 times the one of the year before, but it never moved by more than 7 points. The index moves slowly.
+export const CHECKS = {
+  'poor-share': isDoubled,
+  unemployment: (value, last) => Math.abs(value - last) > 10,
+  hdi: (value, last) => value > last * 1.25 || value < last / 1.25,
+};
+
 // The saved numbers with the new ones. A new period waits until it has every place of the one before: BPS is still filling
-// it. Each number that is new or changed is compared with the ones before and after it, because BPS makes mistakes: twice
-// as much or as little stops the update, and in rupiah also the same number again.
-export function mergeNew(saved, found, { isRupiah }) {
+// it. Each number that is new or changed is compared with the ones before and after it, because BPS makes mistakes.
+export function mergeNew(saved, found, isWrong = isWrongRupiah) {
   const merged = mergeDays(saved, found);
   const rows = new Map();
   const last = {};
@@ -225,9 +264,7 @@ export function mergeNew(saved, found, { isRupiah }) {
 
     for (const [code, value] of Object.entries(row)) {
       const isNew = saved.get(period)?.[code] !== value;
-      const isJump = value > last[code] * MAX_JUMP || value < last[code] / MAX_JUMP;
-
-      if ((isNew || wasNew[code]) && (isJump || (isRupiah && value === last[code]))) {
+      if ((isNew || wasNew[code]) && isWrong(value, last[code])) {
         throw new Error(`${code} has ${value} in ${period}, after ${last[code]}`);
       }
 
@@ -271,7 +308,7 @@ async function main() {
     [COUNTRY_ID, { code: COUNTRY, names: ['RATA-RATA', 'INDONESIA'] }],
     ...places.map((place) => [
       place.bps_id,
-      { code: place.code, names: [place.bps_name, place.wage_name].filter(Boolean) },
+      { code: place.code, names: [place.bps_name, place.other_name].filter(Boolean) },
     ]),
   ]);
   // A file is also checked when BPS has no answer for it.
@@ -308,11 +345,7 @@ async function main() {
   for (const [file, rows] of found) {
     const path = `${DATA}${file}.csv`;
 
-    files.push({
-      file,
-      path,
-      rows: mergeNew(await readDays(path), rows, { isRupiah: file !== 'poor-share' }),
-    });
+    files.push({ file, path, rows: mergeNew(await readDays(path), rows, CHECKS[file]) });
   }
 
   for (const { path, rows } of files) {

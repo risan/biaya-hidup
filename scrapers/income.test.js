@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { duePeriod, lateFiles, mergeNew, readSpending, readTable } from './income.js';
+import { CHECKS, duePeriod, lateFiles, mergeNew, readSpending, readTable } from './income.js';
 
 const names = new Map([
   ['3400', { code: '34', names: ['D I YOGYAKARTA', 'DI YOGYAKARTA'] }],
@@ -136,7 +136,7 @@ const saved = new Map([
   ['2025-02', { '00': 3_000_000, 31: 4_800_000 }],
   ['2025-08', { '00': 3_100_000, 31: 4_800_000 }],
 ]);
-const merge = (found, isRupiah = true) => mergeNew(saved, new Map(Object.entries(found)), { isRupiah });
+const merge = (found, isWrong) => mergeNew(saved, new Map(Object.entries(found)), isWrong);
 
 test('a new period waits until every place has it, and the other ones stay', () => {
   const full = { '00': 3_200_000, 31: 4_900_000 };
@@ -164,8 +164,42 @@ test('a new number that repeats or jumps stops the update, in every period', () 
 });
 
 test('a share of poor people can stay the same, but not double', () => {
-  assert.equal(merge({ '2026-02': { '00': 3_100_000, 31: 4_800_000 } }, false).size, 3);
-  assert.throws(() => merge({ '2026-02': { '00': 31_000_000, 31: 4_800_000 } }, false), /00 has/);
+  assert.equal(merge({ '2026-02': { '00': 3_100_000, 31: 4_800_000 } }, CHECKS['poor-share']).size, 3);
+  assert.throws(() => merge({ '2026-02': { '00': 31_000_000, 31: 4_800_000 } }, CHECKS['poor-share']), /00 has/);
+});
+
+test('a share of unemployed people can be 20 times as much, but not 10 points more', () => {
+  const read = (value) =>
+    mergeNew(new Map([['2024', { 95: 0 }]]), new Map([['2025', { 95: value }]]), CHECKS.unemployment);
+
+  assert.deepEqual(read(0).get('2025'), { 95: 0 });
+  assert.deepEqual(read(9.5).get('2025'), { 95: 9.5 });
+  assert.throws(() => read(10.5), /95 has 10.5 in 2025, after 0/);
+});
+
+test('the index of human development moves slowly', () => {
+  const read = (value) => mergeNew(new Map([['2025', { 31: 80 }]]), new Map([['2026', { 31: value }]]), CHECKS.hdi);
+
+  assert.deepEqual(read(81.5).get('2026'), { 31: 81.5 });
+  assert.throws(() => read(18.5), /31 has 18.5 in 2026/);
+  assert.throws(() => read(60), /31 has 60/);
+});
+
+test('the two numbers of BPS for a place that moved to a new province must be the same', () => {
+  const places = new Map([
+    ['9106', { code: '96.02', names: ['Sorong'] }],
+    ['9203', { code: '96.02', names: ['Sorong'] }],
+  ]);
+  const vervar = [
+    { val: 9106, label: 'Sorong' },
+    { val: 9203, label: 'Sorong' },
+  ];
+  const read = (old, now) =>
+    readTable(answer({ vervar, datacontent: { '9106583752125189': old, '9203583752125189': now } }), places, table);
+
+  assert.deepEqual(read(3000000, 3000000).get('2025-02'), { 96.02: 3000000 });
+  assert.deepEqual(read(3000000).get('2025-02'), { 96.02: 3000000 });
+  assert.throws(() => read(3000000, 3100000), /Sorong has 3000000 and 3100000 in 2025-02/);
 });
 
 test('the update fails when BPS is much later than before', () => {
