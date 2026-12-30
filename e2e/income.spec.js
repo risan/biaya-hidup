@@ -259,6 +259,7 @@ for (const { prefix, august, split, since, definition, levels, decimal } of LANG
 test('the page of a city has its unemployed and its index, by year', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await page.goto('/kota/kab-sleman/');
+  await expect(page.locator('.work')).toContainText('Di daerah kecil, angkanya bisa banyak naik turun');
 
   const tables = page.locator('.work table');
 

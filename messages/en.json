@@ -469,7 +469,6 @@
   "income_larger_area": "Before the split: a larger area",
   "income_papua_since": "BPS has numbers for this new province since {year}.",
   "work_title": "Unemployment and human development",
-  "work_unemployment_note": "{definition} The numbers are from the survey of August. Lower is better.",
   "work_hdi_note": "The HDI puts a long life, years of school and spending per person together, from 0 to 100. Higher is better.",
   "work_period": "Year",
   "csv_income_unemployment": "The percentage of the labour force aged 15 or older that is unemployed, by city, regency and province, in August of each year",

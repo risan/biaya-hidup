@@ -21,7 +21,7 @@ const tables = [
     measure: 'unemployment',
     peta: 'pengangguran',
     title: m.income_unemployment(),
-    note: m.work_unemployment_note({ definition: m.unemployment_definition() }),
+    note: m.income_unemployment_note({ definition: m.unemployment_definition() }),
     period: (year) => unemploymentMonth(year, locale, 'short'),
     format: (value) => formatPercent(value, locale),
   },
