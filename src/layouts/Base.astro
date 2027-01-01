@@ -7,6 +7,7 @@ import mainFont from '@fontsource-variable/schibsted-grotesk/files/schibsted-gro
 import { bank } from '../lib/data.js';
 import { formatDate, formatMonth } from '../lib/format.js';
 import { LOCALES, localizeHref, unlocalizedPath } from '../lib/i18n.js';
+import SiteFamily from '../components/SiteFamily.astro';
 import { icon } from '../lib/icons.js';
 import { month } from '../lib/inflation.js';
 import { ministry, places } from '../lib/ministry.js';
@@ -52,8 +53,8 @@ const CREDITS = [
   ['Wilayah ID', 'https://wilayah.datatins.com/'],
 ];
 
-// A shopping basket, made of leaves of the kawung motif. favicon.svg, favicon.ico, apple-touch-icon.png and og.png in public/ have the same shape.
-const logoMark = '<svg class="logo-mark" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--accent)" d="M2 11h20v4a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7z"/><path fill="var(--soga)" d="M6 9a6 6 0 0 1 12 0h-3a3 3 0 0 0-6 0z"/></svg>';
+// A receipt and a coin. favicon.svg, favicon.ico, apple-touch-icon.png and og.png in public/ have the same shape.
+const logoMark = '<svg class="logo-mark" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--accent)" d="M2.5 2H17v9.1a6.4 6.4 0 0 0-5.7 9.5L9.8 22l-2.4-2L5 22l-2.5-2zM5.5 6v2H14V6zM5.5 10.5v2H10v-2z"/><path fill="var(--soga)" d="M17 12.7a4.7 4.7 0 1 1 0 9.4a4.7 4.7 0 0 1 0-9.4z"/></svg>';
 
 const themeLabel = (mode) => m.theme_label({ mode });
 ---
@@ -148,6 +149,7 @@ const themeLabel = (mode) => m.theme_label({ mode });
     </main>
     <footer class="site-footer">
       <div class="wrap footer-body">
+        <SiteFamily host="biayahidup.datatins.com" locale={locale} />
         <div class="footer-top">
           <p>{m.footer_disclaimer()}</p>
           <nav class="footer-links" aria-label={m.nav_footer()}>
