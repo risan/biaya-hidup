@@ -1,5 +1,6 @@
 // The share of people in Indonesia below the three poverty lines of the World Bank, in percent. It uses the household
 // survey of BPS too, but the same lines for all countries.
+import './browser.js';
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseCsv, toCsv } from '../src/lib/csv.js';
 import { wait } from './pihps.js';

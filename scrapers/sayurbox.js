@@ -1,4 +1,5 @@
 // Daily prices of some foods in Sayurbox, an online shop, for a comparison with the survey in Jakarta.
+import './browser.js';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { parseCsv, toCsv } from '../src/lib/csv.js';
 
@@ -97,7 +98,6 @@ async function getPage(slug) {
 
     try {
       const response = await fetch(`https://www.sayurbox.com/product/${slug}`, {
-        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; price-research)' },
         signal: AbortSignal.timeout(15_000),
       });
 

@@ -1,4 +1,5 @@
 // Daily retail prices in all cities and regencies, from the survey of the Ministry of Trade (SP2KP).
+import './browser.js';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';

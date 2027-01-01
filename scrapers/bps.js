@@ -1,4 +1,5 @@
 // Inflation in 150 cities and regencies, and in all provinces, from Statistics Indonesia (BPS).
+import './browser.js';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';

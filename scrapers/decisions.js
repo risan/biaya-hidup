@@ -2,6 +2,7 @@
 // provinces with a wage above 3,500,000 rupiah, a regulation of the Ministry of Manpower has all places (`isMinistry`).
 // `node scrapers/decisions.js` reads the decisions in data/wages/decisions.json that do not have all their wages yet.
 // `node scrapers/decisions.js --check` fails when a province with a decision of last year has none of this year.
+import './browser.js';
 import { readFile, writeFile } from 'node:fs/promises';
 import { extractText } from 'unpdf';
 import { parseCsv, toCsv } from '../src/lib/csv.js';
