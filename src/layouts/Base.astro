@@ -7,6 +7,7 @@ import mainFont from '@fontsource-variable/schibsted-grotesk/files/schibsted-gro
 import { bank } from '../lib/data.js';
 import { formatDate, formatMonth } from '../lib/format.js';
 import { LOCALES, localizeHref, unlocalizedPath } from '../lib/i18n.js';
+import SiteFamily from '../components/SiteFamily.astro';
 import { icon } from '../lib/icons.js';
 import { month } from '../lib/inflation.js';
 import { ministry, places } from '../lib/ministry.js';
@@ -49,11 +50,11 @@ const CREDITS = [
   ['Kementerian Ketenagakerjaan', 'https://satudata.kemnaker.go.id'],
   ['Pertamina', 'https://mypertamina.id/about/product-price'],
   ['PLN', 'https://www.pln.co.id/pelanggan-id/tarif-tenaga-listrik-id/penyesuaian-tarif-id'],
-  ['Wilayah ID', 'https://wilayah.datatins.com/'],
+  ['Wilayah ID', `https://wilayah.datatins.com${locale === 'en' ? '/en/' : '/'}`],
 ];
 
-// A shopping basket, made of leaves of the kawung motif. favicon.svg, favicon.ico, apple-touch-icon.png and og.png in public/ have the same shape.
-const logoMark = '<svg class="logo-mark" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--accent)" d="M2 11h20v4a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7z"/><path fill="var(--soga)" d="M6 9a6 6 0 0 1 12 0h-3a3 3 0 0 0-6 0z"/></svg>';
+// A shopping basket. favicon.svg, favicon.ico, apple-touch-icon.png and og.png in public/ have the same shape.
+const logoMark = '<svg class="logo-mark" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--accent)" d="M2 10H22L20 19.3A3.4 3.4 0 0 1 16.7 22H7.3A3.4 3.4 0 0 1 4 19.3zM8 13V19H10V13zM14 13V19H16V13z"/><path fill="var(--soga)" d="M4.6 8A7.5 6 0 0 1 19.4 8H16.6A4.8 3.4 0 0 0 7.4 8z"/></svg>';
 
 const themeLabel = (mode) => m.theme_label({ mode });
 ---
@@ -148,6 +149,7 @@ const themeLabel = (mode) => m.theme_label({ mode });
     </main>
     <footer class="site-footer">
       <div class="wrap footer-body">
+        <SiteFamily host="biayahidup.datatins.com" locale={locale} />
         <div class="footer-top">
           <p>{m.footer_disclaimer()}</p>
           <nav class="footer-links" aria-label={m.nav_footer()}>
