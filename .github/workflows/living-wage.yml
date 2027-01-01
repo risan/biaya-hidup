@@ -33,7 +33,9 @@ jobs:
         with:
           node-version-file: .node-version
 
-      # The collector has no dependencies, and writes only when every food is good.
+      - run: npm ci --ignore-scripts
+
+      # The collector writes only when every food is good.
       - run: node --test scrapers/living-wage.test.js
       - run: node scrapers/living-wage.js ${MONTH:+--month "$MONTH"} ${ACCEPT:+--accept "$ACCEPT"}
         env:

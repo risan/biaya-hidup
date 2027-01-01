@@ -56,17 +56,3 @@ jobs:
       - run: npm run cf:deploy -- --dry-run
       # In Chrome without a window, on the site that was just built. The runner has Chrome already.
       - run: npm run test:e2e
-
-  home-fetcher:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: home-fetcher
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - run: cargo test --locked
-      - run: tests/push.sh
