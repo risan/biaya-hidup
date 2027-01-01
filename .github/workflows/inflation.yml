@@ -27,7 +27,7 @@ jobs:
         with:
           node-version-file: .node-version
 
-      # The collector has no dependencies.
+      - run: npm ci --ignore-scripts
       - run: node --test scrapers/bps.test.js
       - run: node scrapers/bps.js
         env:

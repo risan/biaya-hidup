@@ -1,5 +1,5 @@
 // Daily retail prices of 21 foods in the traditional markets that Bank Indonesia surveys (PIHPS). Bank Indonesia refuses
-// GitHub, so the container at home saves its answers in data/retail/source (home-fetcher/README.md), and this reads them.
+// GitHub, so the container at home saves its answers in data/retail/source (datatins-scraper), and this reads them.
 // With --from, it downloads the days itself, which only works from a home connection.
 import './browser.js';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -209,7 +209,7 @@ export function lastDay(days, today) {
 
   if (!last || Date.parse(today) - Date.parse(last) > MAX_AGE * DAY) {
     throw new Error(
-      `A food has no new prices since ${last || 'the start'}. Check the container at home: home-fetcher/README.md.`,
+      `A food has no new prices since ${last || 'the start'}. Check the container at home: datatins-scraper.`,
     );
   }
 

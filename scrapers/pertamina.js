@@ -1,5 +1,5 @@
-// The fuel prices of Pertamina by region. Its address does not answer GitHub, so `home-fetcher/` saves the answer here
-// first. Each file has a row for each time that a price changed.
+// The fuel prices of Pertamina by region. Its address does not answer GitHub, so the home fetcher in `datatins-scraper`
+// saves the answer here first. Each file has a row for each time that a price changed.
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseCsv, toCsv } from '../src/lib/csv.js';
 import { addDays, isUnseen } from '../src/lib/fuel-prices.js';
@@ -171,7 +171,9 @@ export async function update(directory, today) {
   console.log(files.length ? `New prices: ${files.map(([id]) => id).join(', ')}` : 'No new prices');
 
   if (isUnseen(checked, today)) {
-    throw new Error(`The container at home last checked the prices on ${checked}. See home-fetcher/README.md.`);
+    throw new Error(
+      `The container at home last checked the prices on ${checked}. See the datatins-scraper repository.`,
+    );
   }
 }
 

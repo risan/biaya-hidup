@@ -214,7 +214,7 @@ so it is not a separate check.
 ## The Minimum Wages
 
 - The data site of the Ministry of Manpower does not answer GitHub. A small Rust program in a container at home saves its
-  Excel files with the UMP in `data/wages/files`, once a day: see [`home-fetcher`](home-fetcher/README.md).
+  Excel files with the UMP in `data/wages/files`, once a day: see the `datatins-scraper` repository.
 - `scrapers/kemnaker.js` reads all these files, and writes `data/wages/provinces.csv` again. The four provinces of 2022 start in 2024. The ministry has no UMP for Central Java,
   Yogyakarta and East Java in 2016.
 - Each file also has the average of all provinces. The collector saves nothing when that is not the average of the
@@ -341,8 +341,8 @@ an adult, is 45% of all. The calculation runs in the browser, and the pay is nev
 ## The Fuel Prices
 
 - The price page of Pertamina reads `https://api.web.mypertamina.id/price`, which needs no login. It refuses GitHub's
-  runners, so the container at home saves the answer in `data/fuel/source` when it changed: see
-  [`home-fetcher`](home-fetcher/README.md). It saves the date in
+  runners, so the container at home saves the answer in `data/fuel/source` when it changed: see the `datatins-scraper`
+  repository. It saves the date in
   `checked.txt` with each new answer, and every Monday.
 - `scrapers/pertamina.js` reads that answer, and adds a row to the files in `data/fuel/prices` when a price changed. It
   saves nothing when a region or a fuel has another name than in `data/fuel/regions.csv` and `fuels.csv`, when the list
@@ -468,7 +468,7 @@ node scrapers/books.js                                  # rent, school fees and 
 node scrapers/living-wage.js                            # the food prices of our living wage, the last month
 ```
 
-GitHub Actions reads the survey of Bank Indonesia when the container at home sends it in the evening (see [`home-fetcher`](home-fetcher/README.md)). It collects the Ministry of Trade and the shop once a day, inflation on the first ten days of each month, income and spending and the food of the living wage once a month, and reads the minimum wages when a new file arrives. It commits the changes. Cloudflare then builds the site.
+GitHub Actions reads the survey of Bank Indonesia when the container at home sends it in the evening (see the `datatins-scraper` repository). It collects the Ministry of Trade and the shop once a day, inflation on the first ten days of each month, income and spending and the food of the living wage once a month, and reads the minimum wages when a new file arrives. It commits the changes. Cloudflare then builds the site.
 
 The collector of Bank Indonesia stops at an unknown city, a price it cannot read, or when a food has no price for 10 days. For a new city, add a
 line to `data/cities.csv`.

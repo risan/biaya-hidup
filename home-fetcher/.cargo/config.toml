@@ -1,3 +1,0 @@
-[env]
-CC_x86_64_unknown_linux_musl = { value = "tools/zig-cc", relative = true }
-AR_x86_64_unknown_linux_musl = { value = "tools/zig-ar", relative = true }

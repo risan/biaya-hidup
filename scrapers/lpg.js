@@ -1,5 +1,5 @@
-// The prices of Bright Gas (LPG) at the agents of Pertamina, by region. The site does not answer GitHub, so `home-fetcher/`
-// saves the page here first. Each change of a price has two rows, one for each cylinder.
+// The prices of Bright Gas (LPG) at the agents of Pertamina, by region. The site does not answer GitHub, so the home
+// fetcher in `datatins-scraper` saves the page here first. Each change of a price has two rows, one for each cylinder.
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseCsv, toCsv } from '../src/lib/csv.js';
 import { isUnseen } from '../src/lib/fuel-prices.js';
@@ -168,7 +168,9 @@ export async function update(directory, today) {
   console.log(`${newRows === rows ? 'The same' : 'New'} prices, list of ${date}`);
 
   if (isUnseen(checked, today)) {
-    throw new Error(`The container at home last checked the prices on ${checked}. See home-fetcher/README.md.`);
+    throw new Error(
+      `The container at home last checked the prices on ${checked}. See the datatins-scraper repository.`,
+    );
   }
 }
 

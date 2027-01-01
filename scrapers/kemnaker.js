@@ -1,5 +1,5 @@
 // The minimum wage of each province (UMP) by year, from the Excel files of the Ministry of Manpower. Its site does not
-// answer GitHub, so `home-fetcher/` saves the files here first.
+// answer GitHub, so the home fetcher in `datatins-scraper` saves the files here first.
 import { readFile, writeFile } from 'node:fs/promises';
 import { strFromU8, unzipSync } from 'fflate';
 import { parseCsv, toCsv } from '../src/lib/csv.js';

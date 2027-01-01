@@ -27,7 +27,7 @@ jobs:
         with:
           node-version-file: .node-version
 
-      # The collectors have no dependencies.
+      - run: npm ci --ignore-scripts
       - run: node --test scrapers/income.test.js
       - run: node scrapers/income.js
         env:
