@@ -1,6 +1,7 @@
 // Daily retail prices of 21 foods in the traditional markets that Bank Indonesia surveys (PIHPS). Bank Indonesia refuses
 // GitHub, so the container at home saves its answers in data/retail/source (home-fetcher/README.md), and this reads them.
 // With --from, it downloads the days itself, which only works from a home connection.
+import './browser.js';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';

@@ -1,5 +1,6 @@
 // The fuel prices of Shell, from its own page, and of BP and Vivo, from two newspapers. The site of BP does not answer
 // programs, and we found no site of Vivo.
+import './browser.js';
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseCsv, toCsv } from '../src/lib/csv.js';
 import { BRANDS, KINDS } from '../src/lib/station-names.js';
@@ -211,7 +212,6 @@ async function getSlowly(url) {
 
     try {
       const response = await fetch(url, {
-        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; price-research)' },
         signal: AbortSignal.timeout(20_000),
       });
 

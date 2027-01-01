@@ -1,5 +1,6 @@
 // The rent of a house, school fees and the fare of city transport in 150 cities and regencies, from two yearly books with
 // consumer prices of Statistics Indonesia (BPS). They are PDF files, and BPS has no table with these numbers.
+import './browser.js';
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { extractText } from 'unpdf';
